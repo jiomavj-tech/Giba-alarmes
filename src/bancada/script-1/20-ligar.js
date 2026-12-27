@@ -14,6 +14,7 @@ function ligReceitas(){
    {t:"Cerca avisa a central quando dispara", a:"elc6012", b:"amt2018eg"},
    {t:"Cerca JFL na central Intelbras", a:"ecr18", b:"amt2018eg"},
    {t:"Central JFL arma a cerca JFL", a:"active32", b:"ecr18"},
+   {t:"Central Intelbras arma o módulo de choque XEL 5001", a:"amt2018eg", b:"xel5001"},
    {t:"Porteiro IP abre o portão da garagem", a:"kv6113", b:"cp1001"},
    {t:"Central abre o portão pelo app (PGM)", a:"amt2018eg", b:"cp1001"},
    {t:"Central de portão aciona o eletroímã do portão social", a:"cp1001", b:"fe20150"},

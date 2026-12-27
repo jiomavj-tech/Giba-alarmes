@@ -67,7 +67,8 @@ function ligRegra(A,s,B,e){
         r.passos.push("Ligue o COM e o contato "+(nf?"NF":"NA ou NF")+" de "+ligQ(s.nome)+" "+destino+".");
         r.passos.push("Coloque o resistor de fim de linha que a central pede junto do "+cA+", e não no borne da central.");
         r.passos.push("Programe a zona com o mesmo tipo de contato ("+(nf?"NF":"o que você usou")+").");
-        if(A.tipo==="cerca") r.passos.push(A.id==="elc6012"
+        if(A.tipo==="cerca"&&s.estado==="arme") r.passos.push("Esta saída só informa se a cerca está armada. Escolha o tipo da zona pelo que o cliente quer: a central disparar quando a cerca for desligada, ou só registrar.");
+        else if(A.tipo==="cerca") r.passos.push(A.id==="elc6012"
           ?"Programe a zona como disparo de cerca elétrica, se a central tiver, ou como 24 horas (manual do ELC 6012 NET, item 4.1)."
           :"Programe como zona 24 horas, para a cerca avisar mesmo com o alarme desarmado.");
       } else if(e.tipo==="contato"){
@@ -169,6 +170,13 @@ function ligRegra(A,s,B,e){
     if(B.id==="fe20150") r.avisos.push("Instale o circuito de proteção que acompanha a FE 20150: o guia diz que é obrigatório.");
   }
   else return null;
+  // Aparelho alimentado pela saída auxiliar da central (ex.: módulo de choque XEL 5001)
+  [[A,B],[B,A]].forEach(([C,X])=>{
+    if(C.tipo==="central"&&X.consomeAux){
+      r.avisos.push("O "+ligCurto(X)+" é alimentado pela saída auxiliar do "+ligCurto(C)+" e puxa "+ligA(X.consomeAux)+
+        (C.aux&&C.aux.i?(". A auxiliar aguenta "+ligA(C.aux.i)+" no total"+(X.consomeAux>=C.aux.i*0.6?": sobra pouco para sensores e teclados.":", some o resto antes de ligar.")):"."));
+    }
+  });
   return r;
 }
 
