@@ -19,6 +19,8 @@ function ligReceitas(){
    {t:"Central de portão aciona o eletroímã do portão social", a:"cp1001", b:"fe20150"},
    {t:"Central CS arma a cerca Intelbras", a:"superia", b:"elc6012"},
    {t:"Porteiro analógico comanda a fonte FA 1220S (modo interfone)", a:"iv7010hs", b:"fa1220s"},
+   {t:"Controle de acesso abre o eletroímã", a:"idtouch", b:"fe20150"},
+   {t:"Controle de acesso abre o portão", a:"ca2000s", b:"cp1001"},
    {t:"Porteiro IV 4010 HS abre o portão", a:"iv4010hs", b:"cp1001"},
    {t:"Módulo Wi-Fi Izzy abre o eletroímã pela fonte", a:"izzy", b:"fc1210t"}
   ];
