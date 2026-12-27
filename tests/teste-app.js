@@ -151,5 +151,37 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
   ok(erros.length == 0, "Bancada (testes de função) sem erro de script");
 }
 
+// ---------- Bancada: ligar dois aparelhos ----------
+{
+  const { w, d, erros } = abrir("consulta.html");
+  const AP = w.eval("APARELHOS"), par = w.ligarPar, by = id => AP.find(a => a.id === id);
+  ok(AP.length >= 12 && AP.every(a => a.fonte && a.fonte.length > 10), "Ligar: todo aparelho tem fonte (manual)");
+  let total = 0;
+  AP.forEach(A => AP.forEach(B => { if (A !== B) par(A, B).forEach(r => { total++;
+    ok(r.passos.length > 0 && r.serve && ["direto", "rele", "nao"].includes(r.nivel), "Ligar: resultado completo " + r.chave); }); }));
+  ok(total > 20, "Ligar: combinações geradas (" + total + ")");
+  const kf = par(by("kv6113"), by("fe20150"))[0];
+  ok(kf && kf.nivel == "direto" && kf.passos.join(" ").includes("NF no + da fechadura"), "Ligar: porteiro IP no eletroímã usa o NF");
+  const fa = par(by("iv7010hs"), by("fe20150")).find(r => r.s.id == "fa");
+  ok(fa && fa.nivel == "nao", "Ligar: saída FA (pulso) não serve para eletroímã");
+  const kb = par(by("kb2411"), by("fe20150"))[0];
+  ok(kb && kb.nivel == "rele", "Ligar: relé sem corrente informada não alimenta a fechadura");
+  const pk = par(by("amt2018eg"), by("kv6113"))[0];
+  ok(pk && pk.nivel == "rele" && pk.passos.join(" ").includes("290 Ω"), "Ligar: PGM de 50 mA pede relé e calcula a bobina");
+  const el = par(by("amt2018eg"), by("elc6012")).find(r => r.e.id == "entliga");
+  ok(el && el.nivel == "direto" && el.conf == "doc", "Ligar: PGM Intelbras no ENT. LIGA é direto e documentado");
+  ok(par(by("elc6012"), by("amt2018eg")).every(r => r.nivel == "direto"), "Ligar: status do ELC na zona é direto");
+  w.ligReceitas().forEach(r => ok(par(by(r.a), by(r.b)).length > 0, "Ligar: receita tem resultado: " + r.t));
+  w.location.hash = "#lig=amt2018eg:elc6012"; w.eval("abrirAtalho();render();");
+  ok(d.body.textContent.includes("ENT. LIGA") && d.body.textContent.includes("Liga direto"), "Ligar: atalho #lig abre o par");
+  const bt = d.querySelector("[data-lgt]"); clicar(w, bt);
+  ok(Object.keys(w.lsGet("lig_testes", {})).length == 1 && d.body.textContent.includes("Testado em campo"), "Ligar: marca testado em campo");
+  clicar(w, d.querySelector("[data-lgt]"));
+  ok(Object.keys(w.lsGet("lig_testes", {})).length == 0, "Ligar: desmarca o teste");
+  clicar(w, d.querySelector('[data-go="lig:manuais"]'));
+  ok(d.body.textContent.includes("Faltam") && d.body.textContent.includes("PPA"), "Ligar: tela de manuais lista o que falta");
+  ok(erros.length == 0, "Ligar sem erro de script:\n  " + erros.slice(0, 3).join("\n  "));
+}
+
 if (falhas) { console.log(falhas + " falha(s)"); process.exit(1); }
 console.log("tudo certo");

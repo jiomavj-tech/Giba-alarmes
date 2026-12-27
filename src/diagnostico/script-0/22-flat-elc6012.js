@@ -30,7 +30,7 @@ Object.assign(FLAT,{
       <tr><td>Perímetro</td><td class="v">7.000 m (inox 0,9 mm) ou 5.000 m (0,6 mm) em 18 kV</td></tr>
       <tr><td>Sirene</td><td class="v">14,5 V · 1,5 A com bateria · 300 mA sem bateria</td></tr>
       <tr><td>AUX+</td><td class="v">14,5 Vdc · 250 mA</td></tr>
-      <tr><td>Saídas de status</td><td class="v">15 Vdc · 50 mA · até 100 m, 80 Ω</td></tr>
+      <tr><td>Saídas de status</td><td class="v">contato seco (DISP. atua NF; CERCA NA com o sistema desativado) · até 100 m, 80 Ω · como PGM: máx. 15 Vdc / 50 mA</td></tr>
       <tr><td>Fusível F1</td><td class="v">1 A · 5×20 mm · retardo</td></tr>
       <tr><td>Sem fio</td><td class="v">433,92 MHz · 7 sensores + 21 controles</td></tr>
       <tr><td>Wi-Fi</td><td class="v">2,4 GHz · 802.11 b/g</td></tr>
