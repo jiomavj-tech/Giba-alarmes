@@ -19,6 +19,7 @@ const LIG_TIPOS={
  central:{t:"Centrais de alarme",n:"Central"},
  cerca:{t:"Eletrificadores de cerca",n:"Eletrificador"},
  porteiro:{t:"Vídeo porteiros",n:"Vídeo porteiro"},
+ acesso:{t:"Controles de acesso",n:"Controle de acesso"},
  portao:{t:"Centrais de portão",n:"Central de portão"},
  fonte:{t:"Fontes de fechadura",n:"Fonte"},
  fechadura:{t:"Fechaduras",n:"Fechadura"}
@@ -246,6 +247,30 @@ const APARELHOS=[
   {id:"bot",nome:"Botoeira",tipo:"contato",doc:["rele"],
    efeito:"o porteiro abre a fechadura como se apertassem a tecla",
    obs:"Botoeira padrão NA."}]},
+
+{id:"idtouch", tipo:"acesso", marca:"Control iD", nome:"iDTouch (controle de acesso)",
+ aux:null,
+ fonte:"Manual do usuário iDTouch (Control iD, revisão 6), itens 2, 6.2 e 6.3",
+ saidas:[
+  {id:"rele",nome:"Relé (NO, CO, NC)",tipo:"rele",v:24,i:5,dc:true,doc:["carga"],
+   quando:"alguém se identifica com cartão ou senha",
+   obs:"Relé de 5 A / 24 Vcc (também 5 A em 125 e 240 Vca). O manual traz o esquema com fechadura por eletroímã e com fechadura eletromecânica. Alimentação 12 V, 150 mA."}],
+ entradas:[
+  {id:"bt",nome:"BT (botão)",tipo:"contato",doc:["rele"],
+   efeito:"o controle aciona o relé como se fosse um acesso liberado",
+   obs:"Entrada para botão (fio azul no conector X2)."}]},
+
+{id:"ca2000s", tipo:"acesso", marca:"AGL", nome:"CA 2000s Wi-Fi (controle de acesso)",
+ aux:null,
+ fonte:"Manual de instruções CA 2000s Wi-Fi (AGL, rev. 2), especificações e diagramas 5.1 a 5.3",
+ saidas:[
+  {id:"rele",nome:"Saída relé (NA, NF, COMUM)",tipo:"rele",v:30,i:1,doc:["carga","contato"],
+   quando:"alguém se identifica com cartão ou pelo app",
+   obs:"Contato seco de no máximo 30 V / 1 A. O manual traz diagrama para fechadura 12 V, eletroímã e sistema de interfonia. Alimentação 9 a 14 Vdc, 80 mA."}],
+ entradas:[
+  {id:"bot",nome:"Botoeira",tipo:"contato",doc:["rele"],
+   efeito:"o controle aciona o relé como se fosse um acesso liberado",
+   obs:"Tem também entrada para sensor de porta aberta."}]},
 
 {id:"cp1001", tipo:"portao", marca:"Intelbras", nome:"CP 1001 / CP 1000 (portão)",
  aux:{v:12,i:0.3},
