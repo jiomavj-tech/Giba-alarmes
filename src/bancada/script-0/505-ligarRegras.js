@@ -97,6 +97,14 @@ function ligRegra(A,s,B,e){
         if(s.eletroima) r.passos.push("A "+cA+" mantém a fechadura energizada e corta a energia pelo tempo do jumper. É o uso previsto pelo fabricante da fonte.");
         r.passos.push("Consumo da fechadura: "+ligA(e.i)+". A saída aguenta "+ligA(s.i)+".");
       }
+    } else if(s.tipo==="rele"&&s.i==null&&docA){
+      r.passos.push("Alimente a "+cB+" com "+fonteTxt+". O manual do "+cA+" pede alimentação externa.");
+      r.passos.push(e.failsafe
+        ?"Passe o + da fonte pelo contato: COM no + da fonte e NF no + da fechadura. Assim ela fica energizada (travada) e o relé corta a energia só no pulso de abrir."
+        :"Passe o + da fonte pelo contato: COM no + da fonte e NA no + da fechadura.");
+      r.passos.push("Ligue o − da fonte direto no − da fechadura.");
+      r.avisos.push("O manual do "+cA+" não diz quanto o contato aguenta. Leia a corrente escrita no corpo do relé da placa antes: precisa passar de "+ligA(e.i)+".");
+      r.mat.push("Fonte "+ligV(e.v)+" com bateria");
     } else if(s.tipo==="rele"&&s.i==null){
       r.nivel="rele";
       r.passos.push("O manual do "+cA+" não diz quanto o contato aguenta. Não passe a corrente da fechadura por ele.");

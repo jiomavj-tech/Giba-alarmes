@@ -19,6 +19,7 @@ const LIG_TIPOS={
  central:{t:"Centrais de alarme",n:"Central"},
  cerca:{t:"Eletrificadores de cerca",n:"Eletrificador"},
  porteiro:{t:"Vídeo porteiros",n:"Vídeo porteiro"},
+ portao:{t:"Centrais de portão",n:"Central de portão"},
  fonte:{t:"Fontes de fechadura",n:"Fonte"},
  fechadura:{t:"Fechaduras",n:"Fechadura"}
 };
@@ -167,6 +168,45 @@ const APARELHOS=[
   {id:"botoeira",nome:"Botoeira",tipo:"contato",doc:["rele"],
    efeito:"o porteiro abre a fechadura como se apertassem a botoeira",
    obs:"Cabo mínimo 1,0 mm² até 100 m. Chave S2 pino 7 em On."}]},
+
+{id:"cp1001", tipo:"portao", marca:"Intelbras", nome:"CP 1001 / CP 1000 (portão)",
+ aux:{v:12,i:0.3},
+ fonte:"Manual das centrais CP 1000 e CP 1001 (Intelbras, 02-22), itens 1, 2, 3.3 e 3.4",
+ saidas:[
+  {id:"aux",nome:"AUX1 ou AUX2 (relé NA, NF, C)",tipo:"rele",v:null,i:null,doc:["carga"],
+   quando:"a saída auxiliar aciona (no modo Auxiliar, o botão do controle aciona a saída por 2 s; também há o modo sinaleira)",
+   obs:"Contato seco. O manual mostra uma fechadura eletromagnética de 12 V e uma sinaleira de 127/220 Vca nessas saídas, sempre com alimentação externa, mas não informa a corrente do contato. Na CP 1000, as saídas vêm pela placa de relés CA-1000 ligada nas PGM1 e PGM2."}],
+ entradas:[
+  {id:"bota",nome:"BotA (botoeira de abertura)",tipo:"contato",doc:["rele"],
+   efeito:"o portão abre",
+   obs:"Entrada NA, comum no GND. O manual aceita interfone, controladora de acesso ou qualquer dispositivo com saída de contato seco."},
+  {id:"botf",nome:"BotF (botoeira de fechamento)",tipo:"contato",doc:["rele"],info:true,
+   efeito:"o portão fecha",
+   obs:"Entrada NA, comum no GND."},
+  {id:"foto",nome:"Foto (fotocélula)",tipo:"contato",info:true,doc:[],
+   efeito:"o portão para ou reverte",
+   obs:"Entrada NA do sensor de barreira. Confira se a fotocélula cabe nos 12 Vcc / 300 mA da fonte auxiliar."}]},
+
+{id:"rqc08st", tipo:"portao", marca:"Compatec", nome:"RQC08ST (quadro de comando)",
+ aux:null,
+ fonte:"Manual de instalação e operação RQC08ST (Compatec), itens 2 e 4",
+ saidas:[],
+ entradas:[
+  {id:"bot",nome:"Botoeira (borne 12, comum no borne 11)",tipo:"contato",doc:[],
+   efeito:"o portão abre ou fecha (botoeira comum)",
+   obs:"Entrada de botoeira comum: abre e fecha no mesmo comando, conforme o modo de trabalho (reversão direta ou abre-para-fecha)."}]},
+
+{id:"mixxg6", tipo:"portao", marca:"MKN", nome:"Mixx G6 / Hall G6 (portão)",
+ aux:{v:12,i:0.5},
+ fonte:"Manual da central monofásica Mixx / Hall G6 (MKN, rev. 05), conexões",
+ saidas:[],
+ entradas:[
+  {id:"bota",nome:"BOT.A (só abre)",tipo:"contato",doc:[],
+   efeito:"o portão só abre",
+   obs:"Botoeira externa exclusiva para só abrir. Comum no GND. Em alguns modelos não há o borne BOT e o jumper UNIFICA BOTOEIRAS transforma BOT.A ou BOT.F em abre-para-fecha."},
+  {id:"bot",nome:"BOT (abre, para e fecha)",tipo:"contato",doc:[],
+   efeito:"o portão abre, para ou fecha a cada toque",
+   obs:"Saída 12 V auxiliar: 500 mA no máximo, somando os módulos opcionais. Trava, luz e sinaleira dependem do módulo relé ou do opcional 8/9F da MKN."}]},
 
 {id:"fc1210t", tipo:"fonte", marca:"CS Comunicação e Segurança", nome:"FC 1210T (fonte com temporizador)",
  aux:null,
