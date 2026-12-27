@@ -184,6 +184,11 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
   ok(Object.keys(w.lsGet("lig_testes", {})).length == 1 && d.body.textContent.includes("Testado em campo"), "Ligar: marca testado em campo");
   clicar(w, d.querySelector("[data-lgt]"));
   ok(Object.keys(w.lsGet("lig_testes", {})).length == 0, "Ligar: desmarca o teste");
+  const sa = d.getElementById("lga"); sa.value = "kv6113"; sa.dispatchEvent(new w.Event("change", { bubbles: true }));
+  const sb = d.getElementById("lgb"); sb.value = "fc1210t"; sb.dispatchEvent(new w.Event("change", { bubbles: true }));
+  ok(d.getElementById("ligres").textContent.includes("Botão (NA)"), "Ligar: escolher pelos menus mostra a ligação");
+  clicar(w, d.querySelector("[data-lgw]"));
+  ok(w.eval("S.lig.a") == "fc1210t" && w.eval("S.lig.b") == "kv6113", "Ligar: trocar a ordem");
   clicar(w, d.querySelector('[data-go="lig:manuais"]'));
   ok(d.body.textContent.includes("Faltam") && d.body.textContent.includes("PPA"), "Ligar: tela de manuais lista o que falta");
   ok(erros.length == 0, "Ligar sem erro de script:\n  " + erros.slice(0, 3).join("\n  "));

@@ -23,12 +23,12 @@ function ligReceitas(){
    {t:"Módulo Wi-Fi Izzy abre o eletroímã pela fonte", a:"izzy", b:"fc1210t"}
   ];
 }
-function ligChips(sel,attr){
-  return Object.keys(LIG_TIPOS).map(t=>{
-    const lista=APARELHOS.filter(x=>x.tipo===t); if(!lista.length) return "";
-    return `<div class="block-t" style="margin:12px 0 6px">${esc(LIG_TIPOS[t].t)}</div>
-      <div class="chips">${lista.map(x=>`<button class="chip cbtn${sel===x.id?" sel":""}" ${attr}="${x.id}">${esc(x.marca==="CS Comunicação e Segurança"?"CS":x.marca.split(" (")[0])} ${esc(ligCurto(x))}</button>`).join("")}</div>`;
-  }).join("");
+function ligSelect(sel,id,rotulo){
+  return `<select class="search" id="${id}" aria-label="${esc(rotulo)}" style="margin-bottom:8px">
+    <option value="">${esc(rotulo)}…</option>
+    ${Object.keys(LIG_TIPOS).map(t=>{const l=APARELHOS.filter(x=>x.tipo===t); return l.length?`<optgroup label="${esc(LIG_TIPOS[t].t)}">${
+      l.map(x=>`<option value="${x.id}"${sel===x.id?" selected":""}>${esc(x.marca==="CS Comunicação e Segurança"?"CS":x.marca.split(" (")[0])} ${esc(x.nome)}</option>`).join("")}</optgroup>`:"";}).join("")}
+  </select>`;
 }
 function ligBadge(r){
   if(r.nivel==="direto") return `<span class="badge b-ok">Liga direto</span>`;
@@ -116,8 +116,10 @@ function renderLig(v,b){
     <h2>Ligações comuns</h2>
     ${ligReceitas().map(r=>`<button class="card" data-lgr="${r.a}:${r.b}"><span class="tag t-out">⇄</span><span class="card-b">
       <span class="card-t">${esc(r.t)}</span><span class="card-s">${esc(ligCurto(ligAp(r.a)))} → ${esc(ligCurto(ligAp(r.b)))}</span></span><span class="chev">›</span></button>`).join("")}
-    <h2>1 · Primeiro aparelho</h2>${ligChips(L.a,"data-lga")}
-    <h2>2 · Segundo aparelho</h2>${ligChips(L.b,"data-lgb")}
+    <h2>Escolher os dois aparelhos</h2>
+    ${ligSelect(L.a,"lga","Primeiro aparelho")}
+    ${ligSelect(L.b,"lgb","Segundo aparelho")}
+    ${A&&B?`<button class="chip cbtn" data-lgw="1">⇄ Trocar a ordem</button>`:""}
     <div id="ligres">${A&&B?(A.id===B.id?`<p class="empty">Escolha dois aparelhos diferentes.</p>`:ligResultados(A,B)):`<p class="empty">Escolha os dois aparelhos para ver as ligações.</p>`}</div>
     <h2>Consultar</h2>
     <button class="card" data-go="lig:fichas"><span class="tag t-int">☰</span><span class="card-b"><span class="card-t">Fichas dos aparelhos</span><span class="card-s">Bornes, tensão e corrente de cada um</span></span><span class="chev">›</span></button>
@@ -125,7 +127,7 @@ function renderLig(v,b){
   b.innerHTML=`<button class="btn" data-go="home:home">Início</button>${A||B?`<button class="btn" data-lgx="1">Limpar</button>`:""}`;
 }
 function ligClique(e){
-  const el=e.target.closest("[data-lga],[data-lgb],[data-lgr],[data-lgf],[data-lgt],[data-lgx]");
+  const el=e.target.closest("[data-lga],[data-lgb],[data-lgr],[data-lgf],[data-lgt],[data-lgx],[data-lgw]");
   if(!el) return;
   const d=el.dataset, L=ligEstado();
   S.mod="lig";
@@ -135,6 +137,7 @@ function ligClique(e){
     render(); const r=document.getElementById("ligres"); if(r&&r.scrollIntoView) r.scrollIntoView(); return;}
   else if(d.lgf){L.ficha=d.lgf; S.tela="ficha";}
   else if(d.lgx){L.a=null; L.b=null;}
+  else if(d.lgw){const t=L.a; L.a=L.b; L.b=t;}
   else if(d.lgt){
     const t=lsGet("lig_testes",{});
     if(t[d.lgt]) delete t[d.lgt];
@@ -144,6 +147,11 @@ function ligClique(e){
   render();
 }
 document.addEventListener("click",ligClique);
+document.addEventListener("change",e=>{
+  const id=e.target&&e.target.id; if(id!=="lga"&&id!=="lgb") return;
+  const L=ligEstado(); L[id==="lga"?"a":"b"]=e.target.value||null; S.mod="lig"; S.tela="home"; render();
+  const r=document.getElementById("ligres"); if(L.a&&L.b&&r&&r.scrollIntoView) r.scrollIntoView();
+});
 
 // ── Esquema desenhado de cada ligação (SVG simples, fio por fio) ──
 // Caixas em colunas; cada borne fica do lado que encara o fio.
