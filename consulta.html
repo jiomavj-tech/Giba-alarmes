@@ -5732,6 +5732,21 @@ const APARELHOS=[
    efeito:"a fonte destrava a fechadura pelo tempo do jumper JP1 (2, 5, 11 ou 60 s)",
    obs:"Botão normalmente aberto. Qualquer contato seco NA em paralelo faz o mesmo papel."}]},
 
+{id:"fa1220s", tipo:"fonte", marca:"Intelbras", nome:"FA 1220S (fonte ininterrupta)",
+ aux:null,
+ fonte:"Datasheet FA 1220S (Intelbras, página do produto)",
+ saidas:[
+  {id:"fech",nome:"Saída para fechadura eletromagnética",tipo:"tensao",v:14.4,i:2,eletroima:true,doc:["carga"],
+   quando:"a fonte é acionada (contato ou comando do interfone)",
+   obs:"14,4 Vdc, 2 A no máximo (28,8 W). Saída temporizada de 1, 5, 15, 30 ou 60 s. Bateria de 7 Ah (XB 1270). Tem também saída auxiliar para controle de acesso."}],
+ entradas:[
+  {id:"contato",nome:"Acionamento por contato (configuração contato seco)",tipo:"contato",doc:["rele"],
+   efeito:"a fonte destrava a fechadura pelo tempo programado",
+   obs:"Contato NA, pulso negativo. Use quando quem comanda tem relé ou botoeira."},
+  {id:"interfone",nome:"Acionamento por tensão (configuração interfone)",tipo:"pulso",vmin:12,vmax:24,doc:["tensao"],
+   efeito:"a fonte destrava a fechadura pelo tempo programado",
+   obs:"Comando de 12 a 24 V, contínua ou alternada (pulso positivo). Serve para a saída de fechadura de porteiro e interfone."}]},
+
 {id:"fe20150", tipo:"fechadura", marca:"Intelbras", nome:"FE 20150 (eletroímã 150 kgf)",
  aux:null,
  fonte:"Guia de instalação FE 20150 (Intelbras, rev. 01.25)",
@@ -5749,7 +5764,7 @@ const LIG_FALTAM=[
  {n:"Atuador PGM 8000 (Intelbras)", d:"O manual da AMT 8000 não diz a corrente do contato. O manual próprio do PGM 8000 resolve."},
  {n:"JFL ECR-18 Plus", d:"O manual não traz a corrente das saídas DISP e ARME. Para zona de alarme isso não importa."},
  {n:"Hikvision DS-KV6113 (manual completo)", d:"Tenho o datasheet e o guia. O manual completo confirma o uso do AIN1 e AIN3 e a programação do relé."},
- {n:"Intelbras FA 1220S (fonte do eletroímã)", d:"O manual do IV 4010 HS manda usar essa fonte com o relé em NF. Com o manual dela, a ligação entra aqui como a da CS FC 1210T."},
+ {n:"Intelbras FA 1220S (guia de instalação)", d:"Entrou pelo datasheet. O guia de instalação dá o nome dos bornes de acionamento, que aqui estão descritos pela função."},
  {n:"Intelbras IPR 1010", d:"O manual não informa a corrente da saída NA. Para portão (botoeira) não importa."},
  {n:"Hikvision AX PRO (módulo de saída)", d:"A central é sem fio e as saídas dependem do módulo de relé sem fio. Falta o manual desse módulo."}
 ];
@@ -5841,6 +5856,18 @@ function ligRegra(A,s,B,e){
     if(e.tipo==="zona"&&A.tipo==="cerca") r.avisos.push("Os fios da zona não podem passar junto com os cabos de alta tensão da cerca.");
   }
 
+  // ── ENTRADA DE COMANDO POR TENSÃO (fonte no modo interfone) ──
+  else if(e.tipo==="pulso"){
+    if(s.tipo!=="tensao") return null; // contato seco vai na entrada de contato
+    if(s.v==null||s.v<e.vmin||s.v>e.vmax){
+      r.nivel="nao";
+      r.passos.push("A saída "+ligQ(s.nome)+" dá "+ligV(s.v)+" e a entrada "+ligQ(e.nome)+" pede de "+ligNum(e.vmin)+" a "+ligNum(e.vmax)+" V.");
+    } else {
+      r.esq="tensao_carga";
+      r.passos.push("Ligue o + e o − de "+ligQ(s.nome)+" do "+cA+" na "+ligQ(e.nome)+" do "+cB+", no lugar da fechadura.");
+      r.passos.push("O pulso de "+ligV(s.v)+" que abria a fechadura passa a comandar a "+cB+", e quem alimenta a fechadura é a fonte, com bateria.");
+    }
+  }
   // ── ENTRADA DE FORÇA: fechadura ──
   else if(e.tipo==="carga"){
     const fonteTxt="uma fonte própria de "+ligV(e.v)+" com bateria, só para a fechadura";
@@ -5849,14 +5876,14 @@ function ligRegra(A,s,B,e){
         r.nivel="nao"; r.conf="deduz"; r.docDe="";
         r.passos.push("A saída "+ligQ(s.nome)+" dá energia só no pulso de abrir: é feita para fechadura elétrica comum.");
         r.passos.push("O eletroímã precisa de energia o tempo todo e abre quando a energia corta. Ligado aqui, ele fica destravado.");
-        r.passos.push("Use um contato de relé (NF) ou uma fonte com temporizador para o eletroímã.");
+        r.passos.push("Use um contato de relé (NF), ou ligue esta saída numa fonte que aceite comando por tensão (ex.: Intelbras FA 1220S no modo interfone).");
       } else if(e.i!=null&&s.i!=null&&e.i>s.i){
         r.nivel="nao";
         r.passos.push("A fechadura puxa "+ligA(e.i)+" e a saída "+ligQ(s.nome)+" dá no máximo "+ligA(s.i)+". Use uma fonte maior.");
       } else {
         r.esq="tensao_carga";
         r.passos.push("Ligue o + e o − de "+ligQ(s.nome)+" do "+cA+" no + e − da "+cB+".");
-        if(s.eletroima) r.passos.push("A "+cA+" mantém a fechadura energizada e corta a energia pelo tempo do jumper. É o uso previsto pelo fabricante da fonte.");
+        if(s.eletroima) r.passos.push("A "+cA+" mantém a fechadura energizada e corta a energia pelo tempo programado. É o uso previsto pelo fabricante da fonte.");
         r.passos.push("Consumo da fechadura: "+ligA(e.i)+". A saída aguenta "+ligA(s.i)+".");
       }
     } else if(s.tipo==="rele"&&s.semNF&&e.failsafe){
@@ -5928,7 +5955,7 @@ function ligPapel(A,s){
 }
 function ligAceita(e){
   if(e.aceita) return e.aceita;
-  return {zona:["comando","status","abrir"],contato:["comando","abrir"],liga:["comando"],carga:["comando","abrir"]}[e.tipo]||[];
+  return {zona:["comando","status","abrir"],contato:["comando","abrir"],liga:["comando"],carga:["comando","abrir"],pulso:["abrir"]}[e.tipo]||[];
 }
 // Tudo o que A pode comandar em B.
 function ligarPar(A,B){
@@ -8148,6 +8175,7 @@ function ligReceitas(){
    {t:"Central abre o portão pelo app (PGM)", a:"amt2018eg", b:"cp1001"},
    {t:"Central de portão aciona o eletroímã do portão social", a:"cp1001", b:"fe20150"},
    {t:"Central CS arma a cerca Intelbras", a:"superia", b:"elc6012"},
+   {t:"Porteiro analógico comanda a fonte FA 1220S (modo interfone)", a:"iv7010hs", b:"fa1220s"},
    {t:"Porteiro IV 4010 HS abre o portão", a:"iv4010hs", b:"cp1001"},
    {t:"Módulo Wi-Fi Izzy abre o eletroímã pela fonte", a:"izzy", b:"fc1210t"}
   ];
@@ -8199,14 +8227,14 @@ function ligResultados(A,B){
 function ligFicha(x){
   const lin=(k,v)=>`<tr><td>${esc(k)}</td><td class="v">${esc(v)}</td></tr>`;
   const tipoS={rele:"contato seco (relé)",neg:"chaveada no negativo",tensao:"entrega tensão"};
-  const tipoE={zona:"zona de alarme (contato seco)",contato:"espera contato seco",liga:"liga ao fechar no negativo",carga:"consome energia"};
+  const tipoE={zona:"zona de alarme (contato seco)",contato:"espera contato seco",liga:"liga ao fechar no negativo",carga:"consome energia",pulso:"comando por tensão"};
   return `<div class="hd"><div class="eyebrow">${esc(LIG_TIPOS[x.tipo].n)} · ${esc(x.marca)}</div><h3>${esc(x.nome)}</h3></div>
     ${x.aux?`<div class="tbl"><table><tr><th>Saída auxiliar</th><th>Valor</th></tr>${lin("Tensão",ligV(x.aux.v))}${lin("Corrente máxima",ligA(x.aux.i))}</table></div>`:""}
     ${x.saidas.length?`<h2>Saídas</h2>`+x.saidas.map(s=>`<div class="block"><div class="block-t">${esc(s.nome)}</div>
       <div class="tbl"><table>${lin("Tipo",tipoS[s.tipo])}${lin("Tensão máxima",ligV(s.v))}${lin("Corrente máxima",ligA(s.i))}${s.ac?lin("Em corrente alternada",s.ac):""}</table></div>
       <p class="porque">${esc(s.obs||"")}</p></div>`).join(""):""}
     ${x.entradas.length?`<h2>Entradas</h2>`+x.entradas.map(e=>`<div class="block"><div class="block-t">${esc(e.nome)}</div>
-      <div class="tbl"><table>${lin("Tipo",tipoE[e.tipo])}${e.tipo==="carga"?lin("Tensão",ligV(e.v))+lin("Consumo",ligA(e.i))+lin("Sem energia",e.failsafe?"destrava":"trava"):""}</table></div>
+      <div class="tbl"><table>${lin("Tipo",tipoE[e.tipo])}${e.tipo==="carga"?lin("Tensão",ligV(e.v))+lin("Consumo",ligA(e.i))+lin("Sem energia",e.failsafe?"destrava":"trava"):""}${e.tipo==="pulso"?lin("Tensão do comando",ligNum(e.vmin)+" a "+ligNum(e.vmax)+" V"):""}</table></div>
       <p class="porque">${esc(e.obs||"")}</p></div>`).join(""):""}
     <p class="src">Fonte: ${esc(x.fonte)}</p>`;
 }

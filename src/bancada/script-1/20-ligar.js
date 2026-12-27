@@ -18,6 +18,7 @@ function ligReceitas(){
    {t:"Central abre o portão pelo app (PGM)", a:"amt2018eg", b:"cp1001"},
    {t:"Central de portão aciona o eletroímã do portão social", a:"cp1001", b:"fe20150"},
    {t:"Central CS arma a cerca Intelbras", a:"superia", b:"elc6012"},
+   {t:"Porteiro analógico comanda a fonte FA 1220S (modo interfone)", a:"iv7010hs", b:"fa1220s"},
    {t:"Porteiro IV 4010 HS abre o portão", a:"iv4010hs", b:"cp1001"},
    {t:"Módulo Wi-Fi Izzy abre o eletroímã pela fonte", a:"izzy", b:"fc1210t"}
   ];
@@ -69,14 +70,14 @@ function ligResultados(A,B){
 function ligFicha(x){
   const lin=(k,v)=>`<tr><td>${esc(k)}</td><td class="v">${esc(v)}</td></tr>`;
   const tipoS={rele:"contato seco (relé)",neg:"chaveada no negativo",tensao:"entrega tensão"};
-  const tipoE={zona:"zona de alarme (contato seco)",contato:"espera contato seco",liga:"liga ao fechar no negativo",carga:"consome energia"};
+  const tipoE={zona:"zona de alarme (contato seco)",contato:"espera contato seco",liga:"liga ao fechar no negativo",carga:"consome energia",pulso:"comando por tensão"};
   return `<div class="hd"><div class="eyebrow">${esc(LIG_TIPOS[x.tipo].n)} · ${esc(x.marca)}</div><h3>${esc(x.nome)}</h3></div>
     ${x.aux?`<div class="tbl"><table><tr><th>Saída auxiliar</th><th>Valor</th></tr>${lin("Tensão",ligV(x.aux.v))}${lin("Corrente máxima",ligA(x.aux.i))}</table></div>`:""}
     ${x.saidas.length?`<h2>Saídas</h2>`+x.saidas.map(s=>`<div class="block"><div class="block-t">${esc(s.nome)}</div>
       <div class="tbl"><table>${lin("Tipo",tipoS[s.tipo])}${lin("Tensão máxima",ligV(s.v))}${lin("Corrente máxima",ligA(s.i))}${s.ac?lin("Em corrente alternada",s.ac):""}</table></div>
       <p class="porque">${esc(s.obs||"")}</p></div>`).join(""):""}
     ${x.entradas.length?`<h2>Entradas</h2>`+x.entradas.map(e=>`<div class="block"><div class="block-t">${esc(e.nome)}</div>
-      <div class="tbl"><table>${lin("Tipo",tipoE[e.tipo])}${e.tipo==="carga"?lin("Tensão",ligV(e.v))+lin("Consumo",ligA(e.i))+lin("Sem energia",e.failsafe?"destrava":"trava"):""}</table></div>
+      <div class="tbl"><table>${lin("Tipo",tipoE[e.tipo])}${e.tipo==="carga"?lin("Tensão",ligV(e.v))+lin("Consumo",ligA(e.i))+lin("Sem energia",e.failsafe?"destrava":"trava"):""}${e.tipo==="pulso"?lin("Tensão do comando",ligNum(e.vmin)+" a "+ligNum(e.vmax)+" V"):""}</table></div>
       <p class="porque">${esc(e.obs||"")}</p></div>`).join(""):""}
     <p class="src">Fonte: ${esc(x.fonte)}</p>`;
 }

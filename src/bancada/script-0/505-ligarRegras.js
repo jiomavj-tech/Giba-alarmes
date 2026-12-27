@@ -86,6 +86,18 @@ function ligRegra(A,s,B,e){
     if(e.tipo==="zona"&&A.tipo==="cerca") r.avisos.push("Os fios da zona não podem passar junto com os cabos de alta tensão da cerca.");
   }
 
+  // ── ENTRADA DE COMANDO POR TENSÃO (fonte no modo interfone) ──
+  else if(e.tipo==="pulso"){
+    if(s.tipo!=="tensao") return null; // contato seco vai na entrada de contato
+    if(s.v==null||s.v<e.vmin||s.v>e.vmax){
+      r.nivel="nao";
+      r.passos.push("A saída "+ligQ(s.nome)+" dá "+ligV(s.v)+" e a entrada "+ligQ(e.nome)+" pede de "+ligNum(e.vmin)+" a "+ligNum(e.vmax)+" V.");
+    } else {
+      r.esq="tensao_carga";
+      r.passos.push("Ligue o + e o − de "+ligQ(s.nome)+" do "+cA+" na "+ligQ(e.nome)+" do "+cB+", no lugar da fechadura.");
+      r.passos.push("O pulso de "+ligV(s.v)+" que abria a fechadura passa a comandar a "+cB+", e quem alimenta a fechadura é a fonte, com bateria.");
+    }
+  }
   // ── ENTRADA DE FORÇA: fechadura ──
   else if(e.tipo==="carga"){
     const fonteTxt="uma fonte própria de "+ligV(e.v)+" com bateria, só para a fechadura";
@@ -94,14 +106,14 @@ function ligRegra(A,s,B,e){
         r.nivel="nao"; r.conf="deduz"; r.docDe="";
         r.passos.push("A saída "+ligQ(s.nome)+" dá energia só no pulso de abrir: é feita para fechadura elétrica comum.");
         r.passos.push("O eletroímã precisa de energia o tempo todo e abre quando a energia corta. Ligado aqui, ele fica destravado.");
-        r.passos.push("Use um contato de relé (NF) ou uma fonte com temporizador para o eletroímã.");
+        r.passos.push("Use um contato de relé (NF), ou ligue esta saída numa fonte que aceite comando por tensão (ex.: Intelbras FA 1220S no modo interfone).");
       } else if(e.i!=null&&s.i!=null&&e.i>s.i){
         r.nivel="nao";
         r.passos.push("A fechadura puxa "+ligA(e.i)+" e a saída "+ligQ(s.nome)+" dá no máximo "+ligA(s.i)+". Use uma fonte maior.");
       } else {
         r.esq="tensao_carga";
         r.passos.push("Ligue o + e o − de "+ligQ(s.nome)+" do "+cA+" no + e − da "+cB+".");
-        if(s.eletroima) r.passos.push("A "+cA+" mantém a fechadura energizada e corta a energia pelo tempo do jumper. É o uso previsto pelo fabricante da fonte.");
+        if(s.eletroima) r.passos.push("A "+cA+" mantém a fechadura energizada e corta a energia pelo tempo programado. É o uso previsto pelo fabricante da fonte.");
         r.passos.push("Consumo da fechadura: "+ligA(e.i)+". A saída aguenta "+ligA(s.i)+".");
       }
     } else if(s.tipo==="rele"&&s.semNF&&e.failsafe){
@@ -173,7 +185,7 @@ function ligPapel(A,s){
 }
 function ligAceita(e){
   if(e.aceita) return e.aceita;
-  return {zona:["comando","status","abrir"],contato:["comando","abrir"],liga:["comando"],carga:["comando","abrir"]}[e.tipo]||[];
+  return {zona:["comando","status","abrir"],contato:["comando","abrir"],liga:["comando"],carga:["comando","abrir"],pulso:["abrir"]}[e.tipo]||[];
 }
 // Tudo o que A pode comandar em B.
 function ligarPar(A,B){
