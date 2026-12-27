@@ -16,14 +16,17 @@ function ligReceitas(){
    {t:"Central JFL arma a cerca JFL", a:"active32", b:"ecr18"},
    {t:"Porteiro IP abre o portão da garagem", a:"kv6113", b:"cp1001"},
    {t:"Central abre o portão pelo app (PGM)", a:"amt2018eg", b:"cp1001"},
-   {t:"Central de portão aciona o eletroímã do portão social", a:"cp1001", b:"fe20150"}
+   {t:"Central de portão aciona o eletroímã do portão social", a:"cp1001", b:"fe20150"},
+   {t:"Central CS arma a cerca Intelbras", a:"superia", b:"elc6012"},
+   {t:"Porteiro IV 4010 HS abre o portão", a:"iv4010hs", b:"cp1001"},
+   {t:"Módulo Wi-Fi Izzy abre o eletroímã pela fonte", a:"izzy", b:"fc1210t"}
   ];
 }
 function ligChips(sel,attr){
   return Object.keys(LIG_TIPOS).map(t=>{
     const lista=APARELHOS.filter(x=>x.tipo===t); if(!lista.length) return "";
     return `<div class="block-t" style="margin:12px 0 6px">${esc(LIG_TIPOS[t].t)}</div>
-      <div class="chips">${lista.map(x=>`<button class="chip cbtn${sel===x.id?" sel":""}" ${attr}="${x.id}">${esc(x.marca==="CS Comunicação e Segurança"?"CS":x.marca)} ${esc(ligCurto(x))}</button>`).join("")}</div>`;
+      <div class="chips">${lista.map(x=>`<button class="chip cbtn${sel===x.id?" sel":""}" ${attr}="${x.id}">${esc(x.marca==="CS Comunicação e Segurança"?"CS":x.marca.split(" (")[0])} ${esc(ligCurto(x))}</button>`).join("")}</div>`;
   }).join("");
 }
 function ligBadge(r){

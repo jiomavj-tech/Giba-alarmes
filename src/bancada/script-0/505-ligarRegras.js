@@ -53,10 +53,12 @@ function ligRegra(A,s,B,e){
     if(s.tipo==="neg"&&e.tipo==="liga"&&docB){
       r.passos.push("Ligue a saída "+ligQ(s.nome)+" do "+cA+" no borne "+ligQ(e.nome)+" do "+cB+".");
       r.passos.push("Ligue o negativo (−) do "+cA+" no negativo (−) do "+cB+". Sem esse fio o comando não funciona.");
-      r.passos.push("Programe essa saída para acionar no arme (ou no evento que você quiser) e deixe ligada enquanto o evento durar.");
+      r.passos.push(e.modo||"Programe essa saída para acionar no arme (ou no evento que você quiser) e deixe ligada enquanto o evento durar.");
     } else if(s.tipo==="neg"){
       r.nivel="rele";
+      if(s.releDoc){r.conf="doc";r.docDe=ligNome(A);}
       const x=ligPassosRele(A,s,destino,e.tipo==="zona"?"NA ou NF":"NA"); r.passos.push(...x.p); r.mat.push(...x.m);
+      if(e.tipo==="liga"&&e.modo) r.passos.push(e.modo);
     } else { // contato seco
       if(e.tipo==="zona"){
         const nf=s.nf;
@@ -71,7 +73,7 @@ function ligRegra(A,s,B,e){
         r.passos.push("Programe a saída do "+cA+" em pulso. Se ela ficar fechada direto, o "+cB+" fica acionado o tempo todo.");
       } else {
         r.passos.push("Ligue o COM do contato no negativo (−) do "+cB+" e o NA no borne "+ligQ(e.nome)+".");
-        r.passos.push("Programe a saída do "+cA+" para ficar ligada enquanto o sistema estiver armado (liga/desliga, não pulso).");
+        r.passos.push(e.modo||("Programe a saída do "+cA+" para ficar ligada enquanto o sistema estiver armado (liga/desliga, não pulso)."));
       }
     }
     if(negComum&&!(s.tipo==="neg"&&e.tipo==="liga"&&docB)){
@@ -97,6 +99,11 @@ function ligRegra(A,s,B,e){
         if(s.eletroima) r.passos.push("A "+cA+" mantém a fechadura energizada e corta a energia pelo tempo do jumper. É o uso previsto pelo fabricante da fonte.");
         r.passos.push("Consumo da fechadura: "+ligA(e.i)+". A saída aguenta "+ligA(s.i)+".");
       }
+    } else if(s.tipo==="rele"&&s.semNF&&e.failsafe){
+      r.nivel="rele";
+      r.passos.push("A saída "+ligQ(s.nome)+" só tem contato NA. O eletroímã precisa de um contato que abra para destravar (NF).");
+      r.passos.push("Ligue o COM e o NA no botão de uma fonte com temporizador para eletroímã (ex.: CS FC 1210T). A fonte alimenta a "+cB+" e corta a energia pelo tempo programado.");
+      r.mat.push("Fonte com temporizador para eletroímã");
     } else if(s.tipo==="rele"&&s.i==null&&docA){
       r.passos.push("Alimente a "+cB+" com "+fonteTxt+". O manual do "+cA+" pede alimentação externa.");
       r.passos.push(e.failsafe
@@ -130,6 +137,7 @@ function ligRegra(A,s,B,e){
         r.passos.push("Ligue o + da fechadura no AUX+ e o − na saída "+ligQ(s.nome)+".");
       } else {
         r.nivel="rele";
+        if(s.releDoc){r.conf="doc";r.docDe=ligNome(A);}
         const x=ligPassosRele(A,s,"no + da fechadura: COM no + da fonte e o outro no + da fechadura",e.failsafe?"NF":"NA");
         r.passos.push(...x.p); r.mat.push(...x.m);
         r.passos.push("A fechadura fica numa fonte própria de "+ligV(e.v)+" com bateria. A saída "+ligQ(s.nome)+" só comanda o relé.");

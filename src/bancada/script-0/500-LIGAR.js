@@ -29,7 +29,7 @@ const APARELHOS=[
  aux:{v:14.5,i:1.2},
  fonte:"Manual AMT 2018 E, 2018 EG, 2118 EG e 2018 E3G (rev. 03-26), itens 4.2, 4.9 e 4.10; datasheet AMT 2018 E (01-23)",
  saidas:[
-  {id:"pgm",nome:"PGM 1 ou PGM 2",tipo:"neg",v:13,i:0.05,doc:["carga"],
+  {id:"pgm",nome:"PGM 1 ou PGM 2",tipo:"neg",v:13,i:0.05,doc:["carga"],releDoc:true,
    quando:"a PGM aciona (pelo evento programado, pelo teclado ou pelo app)",
    obs:"Modos do item 4.10: liga/desliga, pulso de 1 a 8 s ou tempo de sirene. O equipamento vai com o + no AUX+ e o − na PGM. Acima de 13 V ou 50 mA, o manual manda usar relé (figura B: relé de 12 V / 10 A)."}],
  entradas:[
@@ -97,6 +97,22 @@ const APARELHOS=[
    efeito:"a central recebe o evento na zona",
    obs:"Zona dupla: 1K nas zonas 1 a 5 e 2K2 nas zonas 6 a 10, em série com cada sensor."}]},
 
+{id:"superia", tipo:"central", marca:"CS Comunicação e Segurança", nome:"Supéria 4000 (D2 a D8)",
+ aux:{v:13.8,i:0.6},
+ fonte:"Manual de referência e instalação Supéria 4000 modelos D2, D3, D4, D6 e D8 (CS, doc. 02.009.008.004.08), do Drive da Giba",
+ saidas:[
+  {id:"pgm",nome:"PGM",tipo:"neg",v:13.8,i:0.05,doc:[],releDoc:true,
+   quando:"a PGM aciona (segue o controle, o arme, o pânico, a sirene ou o chime, conforme o Prog 5 0)",
+   obs:"Saída de 50 mA. No desenho do manual a bobina do relé vai entre a PGM e o + da saída auxiliar. Modo pulso ou retenção (Prog 5 1), pulso de 1 a 255 s ou min (Prog 5 2 e 5 3)."}],
+ entradas:[
+  {id:"zona",nome:"Zona com fio (Z1 a Z4)",tipo:"zona",doc:["rele"],
+   efeito:"a central recebe o evento na zona",
+   obs:"Resistor de fim de linha de 2K2 (incluso) em série com o fio da zona, dentro ou perto do sensor. Zona sem uso: 2K2 entre a zona e o negativo."},
+  {id:"lig",nome:"LIG (borne ARME)",tipo:"liga",doc:["rele"],
+   modo:"Escolha o modo do borne no Prog 6 5: pulso (cada fechamento arma ou desarma) ou retenção (fica armada enquanto o contato estiver fechado). Programe a saída que comanda do mesmo jeito.",
+   efeito:"a central arma e desarma (ou dispara pânico, se o borne for programado assim)",
+   obs:"No desenho do manual, uma chave entre LIG e o negativo. Função do borne no Prog 6 4 (arma-desarma total ou pânico) e modo no Prog 6 5 (pulso ou retenção). Capacidade da auxiliar: 450 mA no D2 e 600 mA nos demais."}]},
+
 {id:"ecr18", tipo:"cerca", marca:"JFL", nome:"ECR-18 Plus / 18i Plus",
  aux:{v:14,i:0.3}, negComum:true,
  fonte:"Manual do usuário JFL ECR-18 Plus e 18i Plus (versão 2.3 ou superior), itens 7.1 a 7.3",
@@ -109,6 +125,7 @@ const APARELHOS=[
    obs:"Contato seco que informa o arme e o desarme. Não junte DISP e ARME na mesma zona."}],
  entradas:[
   {id:"liga",nome:"Entrada LIGA",tipo:"liga",doc:["rele"],
+   modo:"A entrada LIGA pode ser com ou sem retenção (PROGRAMAR + tecla 2 do controle). Com retenção, deixe a saída que comanda ligada enquanto o alarme estiver armado; sem retenção, use pulso.",
    efeito:"o eletrificador arma junto (e desarma quando o comando abre)",
    obs:"Referenciada ao negativo. Pode ser programada com ou sem retenção (PROGRAMAR + tecla 2 do controle)."}]},
 
@@ -124,6 +141,7 @@ const APARELHOS=[
    obs:"Contato seco que atua como NA com o sistema desativado. Pelo app pode virar PGM 2. Limite como PGM: 15 Vdc / 50 mA."}],
  entradas:[
   {id:"entliga",nome:"ENT. LIGA",tipo:"liga",doc:["rele","neg"],
+   modo:"O manual liga o ENT. LIGA numa PGM, botoeira retentiva ou chave liga/desliga: deixe a saída que comanda ligada enquanto quiser o choque ligado (retenção, não pulso).",
    efeito:"o choque da cerca liga (só o choque: o alarme do eletrificador não muda)",
    obs:"O manual liga a PGM da central no ENT. LIGA e o negativo da central no negativo do eletrificador. Também aceita botoeira retentiva ou chave liga/desliga."},
   {id:"z1",nome:"Zona Z1",tipo:"zona",doc:[],info:true,
@@ -169,6 +187,54 @@ const APARELHOS=[
    efeito:"o porteiro abre a fechadura como se apertassem a botoeira",
    obs:"Cabo mínimo 1,0 mm² até 100 m. Chave S2 pino 7 em On."}]},
 
+{id:"iv4010hs", tipo:"porteiro", marca:"Intelbras", nome:"IV 4010 HS (analógico)",
+ aux:null,
+ fonte:"Manual de instalação IV 4010 HS (Intelbras, 03-18), itens 1, 7.4, 7.5 e 7.6",
+ saidas:[
+  {id:"fa",nome:"Saída Fechadura (fechadura elétrica)",tipo:"tensao",v:12,i:1,pulso:true,doc:["carga"],
+   quando:"alguém abre a fechadura 1 pelo monitor",
+   obs:"Fechadura elétrica de 12 V / 1 A, só no pulso de abrir."},
+  {id:"rele",nome:"Relé NA/NF (portão de garagem)",tipo:"rele",v:24,i:1,doc:["carga","contato"],
+   quando:"alguém abre a fechadura 2 ou o portão pelo monitor",
+   obs:"Contato seco 24 V / 1 A. JP1 em 1-2 = NA (padrão) e 2-3 = NF. Para eletroímã, o manual (7.6) manda usar fonte carregadora com bateria, JP1 em NF e o pino 6 da S2 em On."}],
+ entradas:[
+  {id:"bot",nome:"Botoeira",tipo:"contato",doc:["rele"],
+   efeito:"o porteiro abre a fechadura como se apertassem a botoeira",
+   obs:"Botoeira NA no módulo externo (item 7.4.1)."}]},
+
+{id:"xpe1001", tipo:"porteiro", marca:"Intelbras", nome:"XPE 1001 Plus / 1013 Plus (porteiro de ramal)",
+ aux:null,
+ fonte:"Manual do usuário XPE 1001 PLUS e XPE 1013 PLUS (Intelbras, 01-22), itens 1 e 2",
+ saidas:[
+  {id:"fa",nome:"FA (fechadura eletromecânica)",tipo:"tensao",v:12,i:1,pulso:true,doc:["carga"],
+   quando:"alguém abre a fechadura pelo ramal ou pela senha",
+   obs:"Fechadura eletromecânica de 12 V / 1 A, só no pulso de abrir."},
+  {id:"aux",nome:"AUX (contato seco)",tipo:"rele",v:24,i:1,doc:["contato"],
+   quando:"alguém aciona a segunda saída pelo ramal ou pela senha",
+   obs:"Contato seco de no máximo 24 V / 1 A. O tipo de saída é programado no item 5.15."}],
+ entradas:[
+  {id:"bot",nome:"BOT1 ou BOT2 (botoeira)",tipo:"contato",doc:["rele"],
+   efeito:"o porteiro aciona a saída ligada àquela botoeira",
+   obs:"Comum no GND. As botoeiras são configuradas no item 5.17."},
+  {id:"sensor",nome:"SENSOR1 ou SENSOR2 (porta aberta)",tipo:"contato",info:true,doc:["rele"],
+   efeito:"o porteiro avisa quando o portão fica aberto",
+   obs:"Sensor de contato seco para o alerta de porta aberta (itens 5.9 e 5.10)."}]},
+
+{id:"ipr1010", tipo:"porteiro", marca:"Intelbras", nome:"IPR 1010 (porteiro residencial)",
+ aux:null,
+ fonte:"Manual do usuário IPR 1010 (Intelbras, 01-23), itens 1 e 6.2",
+ saidas:[
+  {id:"fech",nome:"Saída Fechadura (módulo externo)",tipo:"tensao",v:12,i:1,pulso:true,doc:["carga"],
+   quando:"alguém aperta a tecla de abrir no fone",
+   obs:"Fechadura elétrica de 12 V / 1 A. A mesma tecla aciona esta saída e a saída NA ao mesmo tempo: instale só uma das duas."},
+  {id:"na",nome:"Saída NA - C (módulo interno)",tipo:"rele",v:null,i:null,semNF:true,doc:["contato"],
+   quando:"alguém aperta a tecla de abrir no fone",
+   obs:"Contato normalmente aberto para portão de garagem ou para a fonte ininterrupta do eletroímã. O manual não informa a corrente. Aciona junto com a saída Fechadura."}],
+ entradas:[
+  {id:"bot",nome:"Botoeira",tipo:"contato",doc:["rele"],
+   efeito:"o porteiro abre a fechadura como se apertassem a tecla",
+   obs:"Botoeira padrão NA."}]},
+
 {id:"cp1001", tipo:"portao", marca:"Intelbras", nome:"CP 1001 / CP 1000 (portão)",
  aux:{v:12,i:0.3},
  fonte:"Manual das centrais CP 1000 e CP 1001 (Intelbras, 02-22), itens 1, 2, 3.3 e 3.4",
@@ -208,6 +274,18 @@ const APARELHOS=[
    efeito:"o portão abre, para ou fecha a cada toque",
    obs:"Saída 12 V auxiliar: 500 mA no máximo, somando os módulos opcionais. Trava, luz e sinaleira dependem do módulo relé ou do opcional 8/9F da MKN."}]},
 
+{id:"izzy", tipo:"portao", marca:"AGL", nome:"Izzy Open 1 canal (módulo Wi-Fi)",
+ aux:null,
+ fonte:"Manual de instruções Izzy Open módulo Wi-Fi 01 canal (AGL, rev. 1), especificações e diagramas",
+ saidas:[
+  {id:"rele",nome:"Saída relé (NA e COMUM)",tipo:"rele",v:null,i:2,semNF:true,doc:["contato","carga"],
+   quando:"alguém abre pelo app AGL Home, assistente de voz ou botoeira",
+   obs:"Contato NA, 2 A no máximo, pulso de 1 a 5 s (fábrica 1 s). O manual tem diagrama para fechadura 12 V e para automatizador. Alimentação 12 Vdc, fonte de 1,5 A."}],
+ entradas:[
+  {id:"bt1",nome:"BT1 (botoeira de saída)",tipo:"contato",doc:["rele"],
+   efeito:"o módulo aciona o relé como se fosse pelo app",
+   obs:"Entrada para botoeira de saída. O SN1 é para o sensor magnético NF que vem junto."}]},
+
 {id:"fc1210t", tipo:"fonte", marca:"CS Comunicação e Segurança", nome:"FC 1210T (fonte com temporizador)",
  aux:null,
  fonte:"Guia rápido de instalação FC 1210T (CS, doc. 02.009.016.030.04), do Drive da Giba",
@@ -237,5 +315,7 @@ const LIG_FALTAM=[
  {n:"Atuador PGM 8000 (Intelbras)", d:"O manual da AMT 8000 não diz a corrente do contato. O manual próprio do PGM 8000 resolve."},
  {n:"JFL ECR-18 Plus", d:"O manual não traz a corrente das saídas DISP e ARME. Para zona de alarme isso não importa."},
  {n:"Hikvision DS-KV6113 (manual completo)", d:"Tenho o datasheet e o guia. O manual completo confirma o uso do AIN1 e AIN3 e a programação do relé."},
+ {n:"Intelbras FA 1220S (fonte do eletroímã)", d:"O manual do IV 4010 HS manda usar essa fonte com o relé em NF. Com o manual dela, a ligação entra aqui como a da CS FC 1210T."},
+ {n:"Intelbras IPR 1010", d:"O manual não informa a corrente da saída NA. Para portão (botoeira) não importa."},
  {n:"Hikvision AX PRO (módulo de saída)", d:"A central é sem fio e as saídas dependem do módulo de relé sem fio. Falta o manual desse módulo."}
 ];
