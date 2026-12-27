@@ -414,6 +414,7 @@ function buildReport(){
   const line=(k,v)=>{if(v&&v.trim())L.push(k+": "+v.trim());};
   L.push("RELATÓRIO DE ATENDIMENTO TÉCNICO");
   L.push("Sistema de alarme");
+  L.push(GIBA.nome+" · "+GIBA.fone);
   L.push("");
   line("Data",fmtDate(r.data));line("Técnico",r.tecnico);line("Cliente",r.cliente);line("Endereço",r.endereco);line("Fabricante / modelo",modelLabel());line("Equipamento",r.equip);
   if(r.relato&&r.relato.trim()){L.push("");L.push("RELATO DO CLIENTE");L.push(r.relato.trim());}
@@ -430,7 +431,7 @@ function buildReport(){
   if(tl.length){L.push("");L.push("TESTES E MEDIÇÕES");L.push(...tl);}
   [["DIAGNÓSTICO",r.diag],["SERVIÇOS REALIZADOS",r.serv],["RECOMENDAÇÕES",r.recom]].forEach(([h,v])=>{if(v&&v.trim()){L.push("");L.push(h);L.push(v.trim());}});
   L.push("");
-  L.push("Referências: Manual Intelbras AMT 2010/2110/2018; ABNT NBR 5410; NR-10.");
+  L.push("Referências: "+manualDoModelo()+"; ABNT NBR 5410; NR-10.");
   $("preview").value=L.join("\n");
   return $("preview").value;
 }
