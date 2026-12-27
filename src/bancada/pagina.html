@@ -286,6 +286,16 @@ a.card{text-decoration:none;box-sizing:border-box}
  background:#13233a;color:#CFE2FF;font:600 12.5px -apple-system,Segoe UI,sans-serif;text-decoration:none;
  box-shadow:0 6px 20px rgba(0,0,0,.45)}
 #voltadiag:active{background:#1b3254}
+#lig-print{display:none}
+@media print{
+  body>*{display:none!important}
+  #lig-print{display:block!important;color:#111;background:#fff;font:12pt/1.45 Arial,Helvetica,sans-serif;padding:0}
+  #lig-print h1{font-size:16pt;margin:0 0 2pt} #lig-print .lp-sub{color:#555;font-size:10pt;margin-bottom:10pt}
+  #lig-print h2{font-size:12pt;margin:12pt 0 4pt;border-bottom:1px solid #999}
+  #lig-print ol{margin:0 0 0 16pt;padding:0} #lig-print li{margin:2pt 0}
+  #lig-print .lp-esq{border:1px solid #ccc;padding:6pt;margin:6pt 0}
+  #lig-print .lp-foot{color:#555;font-size:9pt;margin-top:14pt;border-top:1px solid #999;padding-top:4pt}
+}
 </style>
 </head>
 <body>
@@ -298,6 +308,7 @@ a.card{text-decoration:none;box-sizing:border-box}
 </div></div>
 <div class="wrap" id="view"></div>
 <div class="bar"><div class="bar-in" id="bar"></div></div>
+<div id="lig-print"></div>
 <script>@@SCRIPT 0@@</script>
 <script>@@SCRIPT 1@@</script>
 <a id="voltadiag" href="index.html">← Diagnóstico de centrais</a>

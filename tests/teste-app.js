@@ -184,6 +184,8 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
   ok(Object.keys(w.lsGet("lig_testes", {})).length == 1 && d.body.textContent.includes("Testado em campo"), "Ligar: marca testado em campo");
   clicar(w, d.querySelector("[data-lgt]"));
   ok(Object.keys(w.lsGet("lig_testes", {})).length == 0, "Ligar: desmarca o teste");
+  w.__imprimiu = 0; clicar(w, d.querySelector("[data-lgp]"));
+  ok(w.__imprimiu == 1 && d.getElementById("lig-print").textContent.includes("98476-2698") && d.getElementById("lig-print").innerHTML.includes("<svg"), "Ligar: salvar em PDF monta a folha com esquema e telefone");
   const sa = d.getElementById("lga"); sa.value = "kv6113"; sa.dispatchEvent(new w.Event("change", { bubbles: true }));
   const sb = d.getElementById("lgb"); sb.value = "fc1210t"; sb.dispatchEvent(new w.Event("change", { bubbles: true }));
   ok(d.getElementById("ligres").textContent.includes("Botão (NA)"), "Ligar: escolher pelos menus mostra a ligação");

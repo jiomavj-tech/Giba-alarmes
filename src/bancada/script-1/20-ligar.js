@@ -53,7 +53,8 @@ function ligCard(r,testes){
       <p class="porque"><strong>${esc(ligNome(r.A))}, ${esc(r.s.nome)}:</strong> ${esc(r.s.obs||"")}</p>
       <p class="porque"><strong>${esc(ligNome(r.B))}, ${esc(r.e.nome)}:</strong> ${esc(r.e.obs||"")}</p>
       <p class="src">Fontes: ${esc(r.A.fonte)} · ${esc(r.B.fonte)}</p></details>
-    <div style="margin-top:10px"><button class="btn" data-lgt="${esc(r.chave)}">${t?"Desmarcar o teste em campo":"Testei em campo e funcionou"}</button></div>
+    <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-lgt="${esc(r.chave)}">${t?"Desmarcar o teste em campo":"Testei em campo e funcionou"}</button>
+      ${r.nivel==="nao"?"":`<button class="btn" data-lgp="${esc(r.chave)}">Salvar em PDF</button>`}</div>
   </div>`;
 }
 function ligResultados(A,B){
@@ -126,8 +127,29 @@ function renderLig(v,b){
     <button class="card" data-go="lig:manuais"><span class="tag t-hik">§</span><span class="card-b"><span class="card-t">Manuais</span><span class="card-s">Os que o app usa e os que faltam</span></span><span class="chev">›</span></button>`;
   b.innerHTML=`<button class="btn" data-go="home:home">Início</button>${A||B?`<button class="btn" data-lgx="1">Limpar</button>`:""}`;
 }
+// Folha de ligação para salvar em PDF ou imprimir (cabeçalho da Giba).
+function ligFolha(r){
+  const esqClaro=ligEsquema(r).replace(/#1E222A/g,"#ffffff").replace(/#2A2F38/g,"#999999").replace(/#EDEFF2/g,"#111111").replace(/#8992A0/g,"#444444").replace(/#F5C518/g,"#B58900");
+  return `<h1>Ligação: ${esc(ligNome(r.A))} → ${esc(ligNome(r.B))}</h1>
+    <div class="lp-sub">Giba Soluções · (48) 98476-2698 · ${esc(new Date().toLocaleDateString("pt-BR"))}</div>
+    <p><strong>${esc(r.s.nome)}</strong> → <strong>${esc(r.e.nome)}</strong>. ${esc(r.serve)}</p>
+    <div class="lp-esq">${esqClaro}</div>
+    <h2>Passo a passo</h2><ol>${r.passos.map(p=>`<li>${esc(p)}</li>`).join("")}</ol>
+    ${r.mat.length?`<h2>Material</h2><p>${r.mat.map(esc).join(" · ")}</p>`:""}
+    ${r.avisos.length?`<h2>Atenção</h2><ol>${r.avisos.map(a=>`<li>${esc(a)}</li>`).join("")}</ol>`:""}
+    <h2>O que cada manual diz</h2>
+    <p><strong>${esc(ligNome(r.A))}:</strong> ${esc(r.s.obs||"")}</p>
+    <p><strong>${esc(ligNome(r.B))}:</strong> ${esc(r.e.obs||"")}</p>
+    <div class="lp-foot">${r.conf==="doc"?"Descrito no manual do "+esc(r.docDe)+".":"Dedução a partir dos dois manuais: teste na bancada antes."}
+      Fontes: ${esc(r.A.fonte)} · ${esc(r.B.fonte)}. Gerado pelo Giba Alarmes.</div>`;
+}
+function ligAchaChave(k){
+  for(const A of APARELHOS) for(const B of APARELHOS){ if(A===B) continue;
+    const r=ligarPar(A,B).find(x=>x.chave===k); if(r) return r; }
+  return null;
+}
 function ligClique(e){
-  const el=e.target.closest("[data-lga],[data-lgb],[data-lgr],[data-lgf],[data-lgt],[data-lgx],[data-lgw]");
+  const el=e.target.closest("[data-lga],[data-lgb],[data-lgr],[data-lgf],[data-lgt],[data-lgx],[data-lgw],[data-lgp]");
   if(!el) return;
   const d=el.dataset, L=ligEstado();
   S.mod="lig";
@@ -138,6 +160,13 @@ function ligClique(e){
   else if(d.lgf){L.ficha=d.lgf; S.tela="ficha";}
   else if(d.lgx){L.a=null; L.b=null;}
   else if(d.lgw){const t=L.a; L.a=L.b; L.b=t;}
+  else if(d.lgp){
+    const r=ligAchaChave(d.lgp), area=document.getElementById("lig-print");
+    if(r&&area){ area.innerHTML=ligFolha(r);
+      const t0=document.title; document.title="Ligacao "+ligCurto(r.A)+" - "+ligCurto(r.B);
+      window.print(); document.title=t0; }
+    return;
+  }
   else if(d.lgt){
     const t=lsGet("lig_testes",{});
     if(t[d.lgt]) delete t[d.lgt];
