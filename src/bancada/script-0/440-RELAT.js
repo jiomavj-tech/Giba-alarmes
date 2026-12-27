@@ -1,0 +1,1 @@
+let RELAT = lsGet("relatorios", []);

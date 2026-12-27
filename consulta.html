@@ -5121,27 +5121,30 @@ function gerarICS(titulo, diasA, notas){
   const dt=new Date(Date.now()+diasA*86400000);
   const ymd=dt.toISOString().slice(0,10).replace(/-/g,"");
   const uidv=uid()+"@bancada";
-  return "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Bancada//PT-BR\r\nBEGIN:VEVENT\r\nUID:"+uidv+
+  return "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Giba Alarmes//PT-BR\r\nBEGIN:VEVENT\r\nUID:"+uidv+
    "\r\nDTSTART;VALUE=DATE:"+ymd+"\r\nSUMMARY:"+String(titulo||"Retorno técnico").replace(/\r?\n/g," ")+
    "\r\nDESCRIPTION:"+String(notas||"").replace(/\r?\n/g,"\\n")+"\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
 }
 
 function gerarHTMLRelatorio(rel){
-  const linhas=rel.checklist.map(c=>
+  const h=v=>String(v==null?"":v).replace(/[<>&"]/g,m=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"}[m]));
+  const assinaturaOk=typeof rel.assinatura==="string"&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(rel.assinatura);
+  const linhas=(Array.isArray(rel.checklist)?rel.checklist:[]).map(c=>
     "<tr><td style='padding:7px 10px;border-bottom:1px solid #e5e5e5;width:26px'>"+(c.ok?"✅":"⬜️")+
     "</td><td style='padding:7px 10px;border-bottom:1px solid #e5e5e5'>"+String(c.item).replace(/[<>&]/g,m=>({"<":"&lt;",">":"&gt;","&":"&amp;"}[m]))+"</td></tr>").join("");
-  const assin=rel.assinatura?`<img src="${rel.assinatura}" style="max-width:280px;border:1px solid #ccc;border-radius:6px;background:#fff">`:"<p style='color:#999'>Sem assinatura registrada.</p>";
+  const assin=assinaturaOk?`<img src="${rel.assinatura}" style="max-width:280px;border:1px solid #ccc;border-radius:6px;background:#fff">`:"<p style='color:#999'>Sem assinatura registrada.</p>";
   return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8">
-<title>Relatório de entrega — ${rel.cliente}</title>
+<title>Relatório de entrega — ${h(rel.cliente)}</title>
 <style>body{font-family:-apple-system,Arial,sans-serif;max-width:640px;margin:24px auto;padding:0 16px;color:#1a1a1a}
 h1{font-size:20px}table{width:100%;border-collapse:collapse;margin:16px 0}
 .mut{color:#777;font-size:13px}</style></head><body>
+<p class="mut"><strong>Giba Soluções</strong> · (48) 98476-2698</p>
 <h1>Relatório de entrega</h1>
-<p><strong>Cliente:</strong> ${rel.cliente}<br><strong>Endereço:</strong> ${rel.endereco||"—"}<br><strong>Data:</strong> ${rel.data}</p>
+<p><strong>Cliente:</strong> ${h(rel.cliente)}<br><strong>Endereço:</strong> ${h(rel.endereco||"—")}<br><strong>Data:</strong> ${h(rel.data)}</p>
 <table>${linhas}</table>
 <p><strong>Assinatura do cliente</strong></p>
 ${assin}
-<p class="mut">Gerado pelo app Bancada em ${new Date(rel.criado).toLocaleString("pt-BR")}.</p>
+<p class="mut">Gerado pelo Giba Alarmes (Bancada) em ${new Date(rel.criado).toLocaleString("pt-BR")}.</p>
 </body></html>`;
 }
 
@@ -5360,8 +5363,81 @@ const DIGITAL_CRITICA = {
  ]
 };
 
+
+
+// DECODIFICADOR CONTACT ID — tabela geral dos códigos de evento (padrão SIA DC-05) e leitura
+// da mensagem completa que chega na monitoradora (conta, tipo, qualificador, evento,
+// partição, zona ou usuário e dígito verificador).
+// A coluna SIA de cada código vem do mapeamento Contact ID → SIA do projeto pysiaalarm
+// (https://github.com/eavanvalkenburg/pysiaalarm), licença MIT, © 2021 E.A. van Valkenburg.
+// As descrições em português são da Giba Alarmes. Quando o fabricante tem tabela própria
+// no Bancada, ela vale primeiro.
+const CID_PADRAO={
+"100":["Emergência médica","MA"],"101":["Emergência pessoal (botão de pânico portátil)","QA"],
+"110":["Incêndio","FA"],"111":["Fumaça","FA"],"112":["Combustão","FA"],"113":["Fluxo de água (sprinkler)","WA"],"114":["Calor","KA"],"117":["Chama","FA"],
+"120":["Pânico","PA"],"121":["Coação","HA"],"122":["Pânico silencioso","HA"],"124":["Coação: acesso liberado","HA"],"125":["Coação: saída","HA"],
+"130":["Disparo de zona (intrusão)","BA"],"131":["Disparo de zona de perímetro","BA"],"132":["Disparo de zona interna","BA"],"133":["Disparo de zona 24 horas","BA"],"134":["Disparo de zona de entrada / saída","BA"],"135":["Disparo de zona dia / noite","BA"],"136":["Disparo de zona externa","BA"],"137":["Tamper","TA"],"138":["Quase alarme","BA"],"139":["Verificação de intrusão","BA"],"140":["Alarme geral","BA"],
+"143":["Falha de módulo de expansão","ET"],"144":["Tamper de sensor","TA"],"146":["Disparo silencioso","HA"],
+"150":["Alarme 24 h auxiliar","UA"],"151":["Gás detectado","GA"],"158":["Temperatura alta","KA"],"159":["Temperatura baixa","ZA"],"162":["Monóxido de carbono","GA"],
+"300":["Problema no sistema","YX"],"301":["Falta de rede AC","AT"],"302":["Bateria do sistema baixa","YT"],"303":["Erro de memória RAM","YX"],"304":["Erro de memória ROM","YX"],"305":["Reset do sistema","YW"],"306":["Programação alterada","YX"],"307":["Falha no autoteste","YX"],"308":["Sistema desligado","YX"],"309":["Falha no teste de bateria","YT"],"310":["Falha de aterramento","YX"],"311":["Bateria ausente ou descarregada","YM"],"312":["Sobrecarga na fonte","YP"],
+"320":["Problema na sirene ou relé","RC"],"321":["Problema na sirene 1","YX"],"322":["Problema na sirene 2","YX"],"323":["Problema no relé de alarme","RC"],"324":["Problema no relé de problema","RC"],"325":["Problema no relé de inversão","RC"],
+"330":["Problema em periférico do sistema","YX"],"331":["Barramento aberto","YX"],"332":["Curto no barramento","YX"],"333":["Falha de módulo de expansão","ET"],"334":["Falha do repetidor","YX"],"337":["Falta de alimentação no expansor","ET"],"338":["Bateria baixa no expansor","ET"],"339":["Reset do expansor","ET"],"341":["Tamper do expansor","ET"],"342":["Falta de AC no expansor","ET"],"343":["Falha no autoteste do expansor","ET"],"344":["Interferência no receptor de RF","YC"],
+"350":["Problema de comunicação","YC"],"351":["Falha na linha telefônica 1","LT"],"352":["Falha na linha telefônica 2","LT"],"353":["Falha no transmissor de longo alcance","YC"],"354":["Falha ao comunicar evento","YC"],"355":["Perda de supervisão do rádio","YC"],
+"373":["Problema no laço de incêndio","FT"],"374":["Zona aberta no arme (erro de saída)","EA"],"375":["Problema na zona de pânico","PT"],"376":["Problema na zona de coação","HT"],
+"380":["Problema em sensor","YX"],"381":["Perda de supervisão de sensor sem fio","YC"],"382":["Perda de supervisão de sensor do barramento","YC"],"383":["Tamper de sensor","YX"],"384":["Bateria baixa em dispositivo sem fio","YX"],"393":["Sensor de fumaça precisa de limpeza","YX"],
+"400":["Arme / desarme","OP"],"401":["Arme / desarme pelo usuário","OP"],"402":["Arme / desarme de grupo","OB"],"403":["Arme / desarme automático","OA"],"406":["Cancelamento pelo usuário","OC"],"407":["Arme / desarme remoto","OQ"],"408":["Arme rápido","OP"],"409":["Arme / desarme por chave","OS"],
+"421":["Acesso negado","DD"],"423":["Porta forçada","DF"],"441":["Armado em modo stay (parcial)","CG"],"453":["Não desarmou no horário","OI"],"454":["Não armou no horário","CI"],"456":["Arme parcial","CG"],"457":["Erro de saída pelo usuário","EE"],
+"461":["Senha incorreta","DD"],"462":["Senha correta digitada","DO"],"463":["Rearme após alarme","YY"],"570":["Zona anulada (bypass)","BB"],
+"601":["Teste manual","RX"],"602":["Teste periódico","RP"],"604":["Teste de incêndio","FX"],"608":["Teste periódico com problema no sistema","TX"],
+"622":["Buffer de eventos 50% cheio","JL"],"623":["Buffer de eventos 90% cheio","JL"],"624":["Buffer de eventos cheio","JO"],"625":["Data e hora alteradas","JT"],"626":["Data e hora incorretas","JD"],"627":["Entrou na programação","LB"],"628":["Saiu da programação","LX"]
+};
+const CID_QUALIF={"1":"Evento novo (E): disparo, falha ou desarme","3":"Restauração (R): zona normalizada, falha resolvida ou arme","6":"Status anterior (repetição de um evento já enviado)"};
+// Lê a mensagem e devolve as partes. Aceita 16 dígitos (com verificador), 15 (sem verificador),
+// a forma curta Q EEE GG CCC, E/R + código, ou só o código do evento.
+function cidLer(txt,fab){
+  const t=String(txt||"").toUpperCase().replace(/[^0-9ER]/g,"");
+  if(!t)return null;
+  let r={};
+  let m=t.match(/^([ER])(\d{3})(\d{2})?(\d{3})?$/);
+  if(m){r={q:m[1]=="E"?"1":"3",ev:m[2],gg:m[3]||"",ccc:m[4]||""};}
+  else if(/^\d+$/.test(t)){
+    if(t.length>=15){r={conta:t.slice(0,4),mt:t.slice(4,6),q:t.slice(6,7),ev:t.slice(7,10),gg:t.slice(10,12),ccc:t.slice(12,15)};
+      if(t.length>=16){const ds=t.slice(0,16).split("").map(Number);const soma=ds.reduce((a,d)=>a+(d===0?10:d),0);r.ver=soma%15===0;}}
+    else if(t.length==9){r={q:t[0],ev:t.slice(1,4),gg:t.slice(4,6),ccc:t.slice(6,9)};}
+    else if(t.length==4&&/[136]/.test(t[0])){r={q:t[0],ev:t.slice(1)};}
+    else if(t.length==3){r={ev:t};}
+    else return {erro:"Formato não reconhecido. Use os 16 dígitos da mensagem, ou E/R + código (ex.: E301), ou só o código (ex.: 301)."};
+  } else return {erro:"Use só números, ou E/R antes do código."};
+  const qs=r.q?[r.q,r.q=="1"?"E":"R"]:[];
+  const propria=fab&&fab.cid?fab.cid.find(x=>x.c===r.ev||qs.some(q=>x.c===q+r.ev)):null;
+  r.desc=propria?propria.d:(CID_PADRAO[r.ev]||[])[0]||"";
+  r.fonteDesc=propria?"tabela do fabricante":(CID_PADRAO[r.ev]?"tabela geral Contact ID":"");
+  r.sia=(CID_PADRAO[r.ev]||[])[1]||"";
+  r.qual=r.q?(CID_QUALIF[r.q]||"Qualificador desconhecido ("+r.q+")"):"";
+  r.quem=r.ev&&/^4/.test(r.ev)?"Usuário":"Zona";
+  if(r.mt&&r.mt!=="18"&&r.mt!=="98")r.avisoMt="Tipo de mensagem "+r.mt+": o normal do Contact ID é 18 ou 98.";
+  return r;
+}
 </script>
 <script>
+function cidResultado(txt,fab){
+  const r=cidLer(txt,fab);
+  if(!r)return '<p class="porque">Digite a mensagem que a monitoradora recebeu (16 dígitos), ou só o código do evento.</p>';
+  if(r.erro)return '<p class="porque">'+esc(r.erro)+'</p>';
+  const L=[];
+  if(r.conta)L.push(["Conta",r.conta]);
+  if(r.mt)L.push(["Tipo de mensagem",r.mt+(r.mt==="18"||r.mt==="98"?" (Contact ID)":"")]);
+  if(r.q)L.push(["Qualificador",r.q+" · "+r.qual]);
+  L.push(["Evento",r.ev+(r.desc?" · "+r.desc:" · código fora das tabelas")]);
+  if(r.sia)L.push(["Equivalente SIA",r.sia]);
+  if(r.gg)L.push(["Partição",r.gg]);
+  if(r.ccc)L.push([r.quem,r.ccc]);
+  if(r.ver!==undefined)L.push(["Dígito verificador",r.ver?"confere":"NÃO confere: a mensagem pode ter chegado com erro"]);
+  return '<table class="tb">'+L.map(([a,b])=>'<tr><td>'+esc(a)+'</td><td>'+esc(b)+'</td></tr>').join("")+'</table>'+
+    (r.avisoMt?'<p class="porque">'+esc(r.avisoMt)+'</p>':'')+
+    (r.fonteDesc?'<p class="src">Descrição: '+esc(r.fonteDesc)+'. Para 400 a 409, qualificador 1 = desarmou e 3 = armou.</p>':'');
+}
+
 // ══════ ESTADO GLOBAL ══════
 let _ultima="";
 function ligaAssinatura(){
@@ -6985,6 +7061,9 @@ function renderAlarme(v,b){
     leds(0,1,0,0,f.nome+" · códigos de evento");
     v.innerHTML=`<h1>${esc(f.cidT||"Códigos SIA e CID")}</h1>
       <p class="sub">${esc(f.cidSub||"O que a central de monitoramento recebe quando o painel reporta.")}</p>
+      <div class="block ok"><div class="block-t">Decodificar a mensagem recebida</div>
+        <input class="search" id="cidmsg" inputmode="numeric" placeholder="Ex.: 1234 18 1 301 00 000 9 · E301 · 384" value="${esc(S.cidmsg||"")}" autocomplete="off">
+        <div id="cidres">${cidResultado(S.cidmsg,f)}</div></div>
       <input class="search" id="cq" placeholder="Ex.: 130, bateria, tamper" value="${esc(S.cidq||"")}" autocomplete="off">
       ${grupos.map(g=>`<h2>${esc(g)}</h2>
         <div class="block"><table class="tb">${lista.filter(x=>x.g===g).map(x=>
@@ -6995,6 +7074,7 @@ function renderAlarme(v,b){
     const cq=$("cq");
     cq.oninput=e=>{S.cidq=e.target.value;const p=e.target.selectionStart;render();
       const n=$("cq");n.focus();n.setSelectionRange(p,p)};
+    $("cidmsg").oninput=e=>{S.cidmsg=e.target.value;$("cidres").innerHTML=cidResultado(S.cidmsg,f);};
   }
 
   else if(S.tela==="fab"){
@@ -7352,15 +7432,15 @@ document.addEventListener("click",e=>{
     const rel={id:uid(),cliente:RELF.cliente||"(sem nome)",endereco:RELF.endereco||"",data:new Date().toISOString().slice(0,10),
       checklist:[...RELF.checklist,...extras],assinatura:RELF.assinaturaData||null,criado:Date.now()};
     RELAT.push(rel); salvarRELAT();
-    baixar("relatorio-"+rel.cliente.replace(/[^a-z0-9]+/gi,"-").toLowerCase()+".html", gerarHTMLRelatorio(rel), "text/html;charset=utf-8");
+    baixar("relatorio-"+String(rel.cliente||"cliente").replace(/[^a-z0-9]+/gi,"-").toLowerCase()+".html", gerarHTMLRelatorio(rel), "text/html;charset=utf-8");
     S.mod="eu";S.tela="relLista";
   }
   else if(d.relver){S.mod="eu";S.relVerId=d.relver;S.tela="relView";}
   else if(d.relbaixar){const r=RELAT.find(x=>x.id===d.relbaixar);
-    if(r) baixar("relatorio-"+r.cliente.replace(/[^a-z0-9]+/gi,"-").toLowerCase()+".html", gerarHTMLRelatorio(r), "text/html;charset=utf-8");}
+    if(r) baixar("relatorio-"+String(r.cliente||"cliente").replace(/[^a-z0-9]+/gi,"-").toLowerCase()+".html", gerarHTMLRelatorio(r), "text/html;charset=utf-8");}
   else if(d.reldel){ if(confirm("Excluir este relatório?")){RELAT=RELAT.filter(r=>r.id!==d.reldel);salvarRELAT();} S.mod="eu";S.tela="relLista"; }
   else if(d.lembrete){const [dias,cliente]=d.lembrete.split("|");
-    baixar("lembrete.ics", gerarICS("Retorno técnico — "+cliente, +dias, "Gerado pelo app Bancada"), "text/calendar;charset=utf-8");}
+    baixar("lembrete.ics", gerarICS("Retorno técnico — "+cliente, +dias, "Gerado pelo Giba Alarmes"), "text/calendar;charset=utf-8");}
   else if(d.bkexport){
     const pacote={versao:1,exportadoEm:new Date().toISOString(),equip:EQ,projetos:PROJ,precos:PRECOS,relatorios:RELAT};
     baixar("bancada-backup-"+new Date().toISOString().slice(0,10)+".json", JSON.stringify(pacote,null,2), "application/json");
@@ -7373,7 +7453,11 @@ document.addEventListener("click",e=>{
       reader.onload=ev=>{
         try{
           const p=JSON.parse(ev.target.result);
-          if(!confirm("Isto substitui os dados atuais deste aparelho. Continuar?"))return;
+          const lista=v=>v==null||Array.isArray(v);
+          if(!p||typeof p!=="object"||Array.isArray(p)||!("equip" in p||"projetos" in p||"precos" in p||"relatorios" in p)){alert("Este arquivo não é um backup da Bancada.");return;}
+          if(!lista(p.equip)||!lista(p.projetos)||!lista(p.relatorios)||(p.precos!=null&&(typeof p.precos!=="object"||!Array.isArray(p.precos.itens||[])))){alert("Backup com formato inesperado. Nada foi alterado.");return;}
+          const resumo=(p.equip||[]).length+" equipamentos, "+(p.projetos||[]).length+" projetos, "+(p.relatorios||[]).length+" relatórios";
+          if(!confirm("Backup de "+(p.exportadoEm?String(p.exportadoEm).slice(0,10):"data desconhecida")+" com "+resumo+". Isto substitui os dados atuais deste aparelho. Continuar?"))return;
           EQ=p.equip||[]; PROJ=p.projetos||[]; PRECOS=p.precos||{itens:[],horaValor:0}; RELAT=p.relatorios||[];
           salvarEQ();salvarPROJ();salvarPRECOS();salvarRELAT();
           alert("Importado.");render();

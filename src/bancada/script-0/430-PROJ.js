@@ -1,0 +1,1 @@
+let PROJ = lsGet("projetos", []);

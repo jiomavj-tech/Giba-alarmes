@@ -1,0 +1,126 @@
+
+// ═══ INTERFONIA E CONDOMÍNIO ═══
+const CONDO = {
+ intro:{t:"Outro tipo de obra",
+  p:"Condomínio não é casa grande. Muda a escala, muda quem manda, muda quem paga e muda o que acontece quando dá errado. O sistema deixa de ter um dono e passa a ter síndico, conselho, administradora e centenas de usuários que não escolheram nada. Tecnicamente, o centro deixa de ser a central de alarme e passa a ser o controle de acesso: quem entra, quando, por onde, e com que registro."},
+
+ ecossistema:[
+ {marca:"Intelbras", t:"O ecossistema em torno do MIP 1000", cor:"t-int",
+  itens:[
+  {n:"MIP 1000", p:"Módulo Inteligente de Portaria. É o cérebro: cadastra e gerencia pessoas e veículos, registra entradas e saídas, aciona portas e portões, e mostra ao porteiro o que está acontecendo em tempo real. Alimentação de 5 Vdc / 2 A com fonte externa que acompanha. Comunicação com os dispositivos por barramento RS-485.", conf:true},
+  {n:"MIP 1000 IP", p:"Versão em rede do mesmo módulo. A diferença que importa para você: permite configurar usuários e dispositivos remotamente, sem deslocamento até o condomínio — o que muda o custo de manutenção de um contrato.", conf:true},
+  {n:"SGA 1000 e SGA 1000 IP", p:"Software de gerenciamento no computador da portaria. Gera relatórios de acesso, guarda cadastro com foto e faz backup. O MIP também faz backup interno automático todo dia às três da manhã.", conf:true},
+  {n:"XPE 1001 ID e XPE 1013 ID", p:"Porteiros eletrônicos com leitor de proximidade. Além de chamar o apartamento, liberam acesso por chaveiro e enviam o evento ao MIP, que registra usuário, data e hora.", conf:true},
+  {n:"XLT 1000 ID", p:"Controle de acesso para áreas comuns internas — piscina, salão de festas, academia. Libera por senha ou por chaveiro.", conf:true},
+  {n:"XRE 1000 e XTR 1000", p:"Receptor e controle remoto para veículo. O XTR 1000 tem anticlonagem: emite código diferente a cada transmissão, o que impede a cópia por captura.", conf:true},
+  {n:"XID 1000", p:"Chaveiro de proximidade do sistema. Nas versões mais novas o MIP trabalha com Mifare.", conf:true},
+  {n:"Leitores biométricos", p:"A partir da versão de firmware 180101, o MIP passou a suportar integração com dispositivos biométricos. Se o condomínio quer digital, confirme a versão do MIP instalado antes de vender.", conf:true}],
+  capacidade:{
+   "Eventos armazenados":"Mais de 100.000, com data e hora",
+   "Cadastros (versão base)":"4.000 chaveiros, 4.000 controles e 4.000 usuários com uma senha cada",
+   "Elementos de acesso (versões novas)":"Até 16.000 — confirme a versão do equipamento",
+   "Saídas de relé":"2, para portão e fechadura",
+   "Portas USB":"Padrão A para teclado externo · padrão B para o computador com o SGA 1000",
+   "Botões dedicados":"5, configuráveis para acionar saídas de qualquer dispositivo",
+   "Backup automático":"Diário, às 03:00",
+   "Modo autônomo":"A partir da versão 170405, os dispositivos abrem e registram eventos mesmo sem comunicação com o MIP",
+   "Funções de portaria":"Alerta porteiro, pânico e busca simplificada de eventos"}},
+
+ {marca:"JFL", t:"O caminho da JFL", cor:"t-jfl",
+  itens:[
+  {n:"PEC 1000 ID", p:"Porteiro eletrônico com controle de acesso para até 4.000 usuários por cartão ou tag RFID. Comunicação RS-485 permite interligar às centrais Optymus da JFL e acessar toda a programação pela central, usando o Programador JFL Mob.", conf:true},
+  {n:"Função eclusa ou gaiola", p:"Recurso pensado para condomínio: o porteiro não libera a abertura do segundo portão enquanto o primeiro estiver aberto. Só libera quando o primeiro fecha. É o que impede a entrada de carona atrás do morador.", conf:true},
+  {n:"Programação centralizada", p:"Toda a fiação e os conectores ficam na base do produto, o que organiza a instalação. E a programação sai pelo mesmo app que você já usa nas centrais JFL.", conf:true}],
+  capacidade:{
+   "Usuários":"Até 4.000 por cartão ou tag RFID",
+   "Comunicação":"RS-485, integrando às centrais Optymus",
+   "Programação":"Pela central, com o Programador JFL Mob",
+   "Atualização":"Firmware atualizável",
+   "Eclusa":"Bloqueio de abertura simultânea de dois portões"}}
+ ],
+
+ etapas:[
+ {id:"cd1", n:"01", t:"O barramento RS-485 é a espinha dorsal",
+  dur:"Tudo depende dele",
+  porque:"Em condomínio, os dispositivos não são ilhas: porteiro, controle de acesso das áreas comuns, receptor de controle e leitor biométrico conversam com o módulo de portaria por um barramento. Se o barramento está mal feito, o sistema inteiro fica intermitente — e intermitente em condomínio significa síndico ligando toda semana.",
+  passos:[
+   {t:"O que é um barramento",
+    d:"Diferente da fiação estrela, onde cada equipamento tem seu par até o painel, o barramento é uma linha única que passa por todos os dispositivos, em sequência. Cada um se conecta nessa mesma linha, e cada um tem um endereço para ser reconhecido."},
+   {t:"Ligue em cadeia, não em estrela",
+    d:"O cabo sai do módulo de portaria, entra no primeiro dispositivo, sai dele e vai para o segundo, e assim por diante. Derivações longas saindo do meio da linha degradam o sinal."},
+   {t:"Respeite a polaridade dos dados",
+    d:"O RS-485 tem dois fios de dados, geralmente marcados A e B ou D+ e D−. Trocar os dois faz o dispositivo simplesmente não responder. Mantenha a mesma cor para o mesmo lado em toda a instalação, e anote a convenção."},
+   {t:"Par trançado, e o par certo",
+    d:"Os dois fios de dados devem estar no mesmo par trançado do cabo. Usar um fio de um par e outro de outro par anula o efeito do trançamento e deixa a comunicação suscetível a ruído."},
+   {t:"Longe da rede elétrica e dos motores",
+    d:"Barramento de dados correndo junto com alimentação de motor de portão é fonte garantida de falha intermitente. Em condomínio há motor grande, e o ruído dele é forte."},
+   {t:"Endereço único para cada dispositivo",
+    d:"Dois dispositivos com o mesmo endereço geram conflito, e o sintoma é confuso: um deles some, ou os dois ficam alternando. Documente o endereço de cada ponto no croqui."},
+   {t:"Modo autônomo salva o dia",
+    d:"Nas versões mais novas do MIP, os dispositivos podem ser configurados para abrir e registrar eventos mesmo sem comunicação com o módulo. Isso significa que uma falha no barramento não tranca os moradores do lado de fora — configure isso sempre."}],
+  erros:["Ligar em estrela, com derivações longas saindo do meio da linha.",
+   "Usar fios de pares diferentes para os dois dados.",
+   "Passar o barramento junto com a alimentação do motor do portão.",
+   "Endereço repetido entre dois dispositivos.",
+   "Não configurar o modo autônomo e deixar todo o condomínio dependente de um cabo."],
+  teste:"Desconecte o módulo de portaria propositalmente e confirme que os dispositivos continuam abrindo em modo autônomo. É o teste que prova que o condomínio não vai parar por causa de um cabo.",
+  fonte:"Manual do usuário MIP 1000, Intelbras · página do produto PEC 1000 ID, JFL"},
+
+ {id:"cd2", n:"02", t:"Cadastro, permissão e o que acontece na mudança",
+  dur:"O trabalho que não acaba",
+  porque:"Em casa, você cadastra quatro controles e vai embora. Em condomínio, gente entra e sai todo mês, e cada mudança é um cadastro novo e um cancelamento. Como isso vai ser feito depois que você sair define se o contrato dá lucro ou prejuízo.",
+  passos:[
+   {t:"Defina quem cadastra antes de instalar",
+    d:"Vai ser o porteiro, no próprio módulo? A administradora, pelo software? Ou você, em visita? Cada resposta muda o treinamento, o custo do contrato e o nível de acesso que você entrega."},
+   {t:"Cancelamento importa mais que cadastro",
+    d:"Morador que muda e leva o controle continua entrando se ninguém cancelar. É o furo de segurança mais comum em condomínio, e não é técnico: é de processo. Deixe combinado por escrito quem avisa e quem executa."},
+   {t:"Use controle com anticlonagem",
+    d:"Controle comum de código fixo pode ser copiado por captura em segundos, no próprio portão. O XTR 1000, por exemplo, emite código diferente a cada transmissão. Em condomínio isso deixa de ser luxo."},
+   {t:"Permissão por área",
+    d:"Nem todo morador precisa acessar todas as áreas. Os dispositivos de área comum permitem definir quem entra na piscina, no salão, na academia. Vale configurar desde o início, e não depois de um problema."},
+   {t:"Relatórios são o que o síndico quer ver",
+    d:"O módulo de portaria armazena mais de cem mil eventos com data e hora, e o software gera os relatórios. Mostre isso ao síndico na entrega: é o que justifica o investimento na reunião de condomínio."},
+   {t:"A versão remota muda o seu custo",
+    d:"Na versão em rede, dá para cadastrar usuário e dispositivo sem ir até o condomínio. Se você mantém contrato de manutenção, isso é a diferença entre um deslocamento por mudança e um cadastro em cinco minutos."},
+   {t:"Backup existe, use",
+    d:"O módulo faz backup interno diário automático, e o software guarda cópia das configurações e cadastros. Confirme que o backup está funcionando antes de entregar — perder o cadastro de um condomínio inteiro é irrecuperável na prática."}],
+  erros:["Entregar sem definir quem cadastra e quem cancela.",
+   "Usar controle de código fixo em condomínio.",
+   "Não conferir se o backup está realmente rodando.",
+   "Deixar todo mundo com acesso a todas as áreas por padrão."],
+  teste:"Cadastre um usuário de teste, use, e depois cancele. Confirme que o cancelado não entra mais e que o evento ficou registrado nos dois momentos.",
+  fonte:"Manual do usuário MIP 1000, Intelbras"},
+
+ {id:"cd3", n:"03", t:"A eclusa e o problema da carona",
+  dur:"O recurso que o síndico não sabe que existe",
+  porque:"A falha de segurança mais comum em portaria de condomínio não é técnica: é o carro que entra colado no morador. Existe recurso de equipamento para isso, e quase ninguém liga.",
+  passos:[
+   {t:"O que é a eclusa",
+    d:"É um sistema de dois portões em sequência, com um espaço entre eles. O segundo só abre quando o primeiro fecha. O veículo fica preso nesse espaço enquanto a portaria confirma quem é."},
+   {t:"O bloqueio é do equipamento, não do porteiro",
+    d:"O porteiro eletrônico com essa função não permite a abertura do segundo portão enquanto o primeiro estiver aberto. Não depende de alguém prestar atenção — é regra do equipamento."},
+   {t:"Onde isso mais faz falta",
+    d:"Garagem de condomínio com entrada única e movimento alto. É onde a carona acontece e onde o roubo à mão armada costuma entrar."},
+   {t:"Sensor de portão aberto",
+    d:"Para a eclusa funcionar, o sistema precisa saber quando cada portão está realmente fechado. Isso vem de sensor no portão, não de suposição por tempo."},
+   {t:"Combine o fluxo com o síndico",
+    d:"Eclusa deixa a entrada mais lenta. Em condomínio com muito movimento na hora do rush, isso gera reclamação. Vale apresentar como decisão consciente, não como surpresa depois de instalado."}],
+  erros:["Instalar eclusa sem sensor de portão e depender de temporização.",
+   "Não avisar o síndico que a entrada vai ficar mais lenta.",
+   "Ter o recurso disponível no equipamento e deixar desligado."],
+  teste:"Tente abrir o segundo portão com o primeiro aberto. O sistema tem que recusar.",
+  fonte:"Página do produto PEC 1000 ID, JFL"}
+ ],
+
+ critica:{t:"O que muda no seu contrato",
+  blocos:[
+  {t:"Quem decide não é quem usa",
+   p:"Em casa, quem paga é quem usa e quem reclama. Em condomínio, o síndico decide, a administradora paga, e centenas de moradores usam sem ter escolhido nada. Isso significa que a sua entrega precisa incluir treinamento do porteiro, documentação para a administradora e uma apresentação que o síndico consiga levar para a assembleia."},
+  {t:"O sistema não pode parar",
+   p:"Se o alarme de uma casa fica offline por um dia, o cliente reclama. Se a portaria de um condomínio para, ninguém entra em casa. Por isso o modo autônomo dos dispositivos e o no-break deixam de ser opcionais — e por isso o teste de desconectar o módulo, na etapa 01, é o mais importante deste módulo."},
+  {t:"Manutenção é receita recorrente, se você planejar",
+   p:"Cadastro de morador novo, cancelamento de quem saiu, troca de controle perdido, relatório mensal. Isso acontece todo mês, para sempre. Se você não colocar no contrato, vira trabalho de graça; se colocar, vira a parte mais previsível do seu faturamento."},
+  {t:"LGPD pesa mais aqui",
+   p:"Um condomínio registra entrada e saída de centenas de pessoas, com foto, placa e horário. Isso é dado pessoal em volume, e o condomínio é o controlador desses dados. Vale deixar por escrito na entrega quem tem acesso aos relatórios, por quanto tempo os eventos ficam guardados e como se pede a exclusão — não é excesso de zelo, é o que protege você e o síndico."}]
+ }
+};

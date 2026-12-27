@@ -2,11 +2,15 @@
 
 App de campo (PWA) para diagnóstico de centrais de alarme, organizado por fabricante e modelo.
 
-- **Intelbras:** AMT 2010 / 2110 / 2018, AMT 2018 E / 2018 EG, AMT 4010 SMART / SMART NET e AMT 3010
+- **Intelbras:** AMT 2010 / 2110 / 2018, AMT 2018 E / 2018 EG, AMT 4010 SMART / SMART NET, AMT 3010, AMT 8000 e eletrificador ELC 6012 NET
 - **Hikvision:** AX PRO
 - **JFL:** família Active (8, 20, 20 Ethernet, 32 Duo), Active 20 Ultra / GPRS, eletrificadores ECR 18 Plus / 18i Plus e ECR-8 Plus
+- **Genno (Nice):** Cloud Alarm (Cloud 6, Cloud 10 e Cloud 10 + GPRS)
 
-Funções: leitura das falhas do teclado, medições com OK / Não OK, testes livres e relatório de atendimento pronto para copiar.
+Funções: leitura das falhas do teclado, medições com OK / Não OK, testes livres, relatório de atendimento
+pronto para copiar e **relatório em PDF** no modelo da Giba Soluções (capa com foto, seções numeradas,
+tabelas, fotos em grade com legenda e termo de entrega com assinaturas). O PDF sai pelo "Salvar como PDF"
+da impressão do celular.
 Funciona offline depois do primeiro acesso e pode ser instalado na tela inicial do celular.
 
 ## Consulta técnica
@@ -21,10 +25,49 @@ limites elétricos daquele modelo. Os atalhos usam endereço com `#`, por exempl
 `consulta.html#esq=intelbras:6`. Casos específicos são achados pelo título, não pela posição na
 lista, então reordenar o conteúdo não quebra o atalho.
 
+Na tela de códigos Contact ID de cada fabricante há um **decodificador**: cole a mensagem que a
+monitoradora recebeu (16 dígitos, `E301`, ou só o código) e o app separa conta, qualificador, evento,
+partição e zona ou usuário, e confere o dígito verificador.
+
 As duas telas funcionam sem internet depois do primeiro acesso.
 
-O arquivo `build.py` (fora do repositório) remonta tudo a partir do clone original e do
-`bancada.html`. Qualquer mudança deve ser feita lá e não direto nestes arquivos.
+## Como mudar o app
+
+Os arquivos publicados (`index.html` e `consulta.html`) são montados a partir da pasta `src/`:
+
+- `src/diagnostico/` monta o `index.html` (diagnóstico por fabricante e modelo);
+- `src/bancada/` monta o `consulta.html` (Bancada);
+- em cada uma, `pagina.html` é o molde e `script-N/` tem os pedaços do código, colados em ordem de nome.
+
+Cada modelo de central ou eletrificador do diagnóstico fica num arquivo próprio
+(`src/diagnostico/script-0/20-flat-*.js`). Depois de mudar qualquer arquivo de `src/`, rode:
+
+```
+python3 build.py           # monta as duas páginas
+python3 build.py --check   # confere se as páginas publicadas batem com src/
+```
+
+Nunca edite `index.html` ou `consulta.html` à mão: a próxima montagem apaga a mudança.
+
+Para incluir um modelo novo no diagnóstico, crie um arquivo `src/diagnostico/script-0/2N-flat-<modelo>.js`
+com `Object.assign(FLAT,{...})` (veja `21-flat-amt8000.js`), acrescente o modelo em `80-fabricantes.js`
+e as regras das medições em `31-regras-modelos-novos.js`.
+
+### Teste automático
+
+```
+npm install jsdom
+node tests/teste-app.js
+```
+
+O teste abre as duas páginas num navegador simulado, passa por todos os modelos, marca falhas, gera o
+relatório e o PDF, testa o decodificador Contact ID e clica em todos os botões da Bancada. Falha se
+aparecer qualquer erro de script.
+
+## Créditos
+
+A coluna SIA do decodificador Contact ID usa o mapeamento Contact ID → SIA do projeto
+[pysiaalarm](https://github.com/eavanvalkenburg/pysiaalarm), licença MIT, © 2021 E.A. van Valkenburg.
 
 Referências: manuais dos fabricantes, ABNT NBR 5410, ABNT NBR 14565 e NR-10.
 

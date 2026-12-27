@@ -287,6 +287,47 @@ a.brand .tag{margin:0 0 0 auto;order:2;background:var(--lit);color:var(--lit-ink
 .axbox{display:flex;flex-direction:column;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px}
 .axbox0{display:flex;flex-direction:column;gap:6px}
 .axbox em{font-style:normal;font-weight:600}
+
+/* fotos e relatório em PDF (modelo Relatório 01 da Giba) */
+.fotobox{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--surface)}
+.fotobtn{align-self:flex-start;cursor:pointer}
+.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.foto{display:flex;flex-direction:column;gap:6px}
+.foto img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
+.foto input[data-leg]{font:inherit;font-size:13px;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.foto-acoes{display:flex;justify-content:space-between;align-items:center;font-size:13px}
+#print-area{display:none}
+@media print{
+  @page{size:A4;margin:14mm 12mm}
+  html,body{background:#fff!important;color:#111!important;padding:0!important}
+  body>*:not(#print-area){display:none!important}
+  #print-area{display:block;font-family:Arial,Helvetica,sans-serif;font-size:11pt;line-height:1.4;color:#111}
+  .rg-capa{text-align:center;page-break-after:always;padding-top:10mm}
+  .rg-logo{width:42mm;height:auto}
+  .rg-empresa{font-size:20pt;font-weight:700;letter-spacing:.06em;margin-top:4mm}
+  .rg-empresa small{display:block;font-size:10pt;font-weight:400;letter-spacing:0;color:#555}
+  .rg-capa h1{font-size:22pt;margin:12mm 0 2mm}
+  .rg-sub{color:#444;margin:0 0 8mm}
+  .rg-foto-capa{max-width:100%;max-height:95mm;object-fit:contain;border:1px solid #ccc;margin-bottom:8mm}
+  .rg-contato{margin-top:10mm;color:#444}
+  .rg-t{width:100%;border-collapse:collapse;margin:3mm 0;text-align:left;page-break-inside:auto}
+  .rg-t th,.rg-t td{border:1px solid #bbb;padding:2mm 3mm;vertical-align:top}
+  .rg-t th{background:#eef1f4;font-weight:700}
+  .rg-t-capa{width:80%;margin:0 auto}
+  .rg-s{margin-bottom:6mm;page-break-inside:avoid}
+  .rg-s h2{font-size:13pt;border-bottom:2px solid #1F5FB8;padding-bottom:1mm;margin:0 0 2mm}
+  .rg-s h2 span{display:inline-block;min-width:8mm;color:#1F5FB8}
+  .rg-vazio{color:#888}
+  .rg-grade{display:grid;grid-template-columns:1fr 1fr;gap:4mm}
+  .rg-grade figure{margin:0;page-break-inside:avoid}
+  .rg-grade img{width:100%;height:60mm;object-fit:cover;border:1px solid #ccc}
+  .rg-grade figcaption{font-size:9pt;color:#444;margin-top:1mm}
+  .rg-ass{display:flex;gap:12mm;margin-top:16mm;text-align:center}
+  .rg-ass div{flex:1}
+  .rg-ass span{display:block;border-top:1px solid #111;margin-bottom:1mm}
+  .rg-local{margin-top:6mm}
+  .rg-ref{margin-top:8mm;font-size:9pt;color:#555;border-top:1px solid #ccc;padding-top:2mm}
+}
 </style>
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}</style>
 </head>
@@ -444,8 +485,15 @@ a.brand .tag{margin:0 0 0 auto;order:2;background:var(--lit);color:var(--lit-ink
       <label class="full">Recomendações<textarea id="r-recom" placeholder="Troca, orçamento, próximos passos"></textarea></label>
     </div>
     <p class="howto">Os problemas marcados na aba <strong>Problemas</strong> e os testes da aba <strong>Testes</strong> entram automaticamente.</p>
+    <div class="fotobox">
+      <div class="fotohd"><strong>Fotos do atendimento</strong> <span id="fotos-n" class="howto"></span></div>
+      <p class="howto">Entram no relatório em PDF, em grade e com legenda. A marcada como capa vai na primeira página. As fotos ficam só até fechar o app.</p>
+      <label class="btn fotobtn">+ Adicionar fotos<input type="file" id="r-fotos" accept="image/*" multiple hidden></label>
+      <div class="fotos" id="fotos"></div>
+    </div>
     <div class="sticky-actions">
       <button class="btn primary" id="copy">Copiar relatório</button>
+      <button class="btn primary" id="pdf">Relatório em PDF</button>
       <button class="btn" id="novo">Novo atendimento</button>
       <span class="copied" id="copied" aria-live="polite"></span>
     </div>
@@ -868,6 +916,172 @@ const FLAT={
     <p class="foot">Fonte: Manual de instalação JFL ECR-8 Plus, rev. 07 (11/09/2007).</p>`
   }
 };
+// Intelbras AMT 8000 (central sem fio 915–928 MHz).
+// Fonte: Manual do usuário AMT 8000 rev. 09/20 (cópia no Drive da Giba), especificações
+// conferidas com a rev. 01/26 publicada pela Intelbras.
+Object.assign(FLAT,{
+  amt8000:{
+    src:"Manual do usuário Intelbras AMT 8000 (rev. 09/20; especificações conferidas na rev. 01/26)",
+    box:"<strong>Onde ver os problemas</strong><span>Teclado <em>XAT 8000</em>: o ícone de problema (triângulo) fica <em>piscando</em>. Use as setas para cima e para baixo para ler cada problema; <em>Sair</em> encerra.</span><span>Na placa da central: <em>LED 3</em> piscando = ligada · aceso direto = modo de cadastro · apagado = desligada. <em>LED 1/LED 2</em> piscando = cabo de rede conectado · apagado = sem rede Ethernet.</span><span>No <em>Menu</em> do teclado: <em>Conexões</em>, <em>Sinal sem fio</em>, <em>Sinal 2G/3G</em>, <em>Modo Teste</em> e <em>Tens. bateria</em>.</span>",
+    howto:"Na AMT 8000 tudo é sem fio: o diagnóstico é pelo texto do XAT 8000, pelos LEDs da placa e pelo Menu do teclado (sinal de cada dispositivo e status das conexões).",
+    note:"Toque no que o teclado mostrou ou no que você observou na central.",
+    cats:{1:{name:"Problema mostrado ou observado",labels:{1:"Falta de rede AC",2:"Bateria da central baixa / ausente",3:"Bateria baixa em dispositivo",4:"Falha de supervisão",5:"Tamper de sensor ou dispositivo",6:"Problema na sirene",7:"Corte de linha telefônica",8:"Falha ao comunicar evento",9:"Chip 2G/3G não conecta",10:"Dispositivo não cadastra",11:"Teclado sem resposta / sinal fraco",12:"Senha esquecida"},det:{
+      1:dd("Falta de rede AC","crit",["Tensão AC na entrada da fonte XFT 8000: faixa de 90 a 265 Vac","Os 2 fusíveis da fonte (250 Vac / 400 mA), com tudo desligado","Cabo de 3 pinos com bitola de 1 mm ou mais, com o terra ligado ao borne TERRA da fonte"],["Restabelecer a rede ou trocar o fusível pelo mesmo valor","A central só gera o evento depois do tempo programado (fábrica: 1 min). Para mudar: Enter + 481 + 01 a 99 minutos + Enter","Aterramento é obrigatório: sem terra no local, instalar barra de aterramento"],"itens 4.1 e 6.19"),
+      2:dd("Bateria da central baixa ou ausente","warn",["Conector de 2 vias da bateria na placa da fonte","Bateria interna de lítio 3,7 V / 3.000 mAh","Abaixo de 2,8 V a central se desliga para não danificar a bateria","Autonomia: cerca de 8 h com Wi-Fi ligado e 16 h com Wi-Fi desligado"],["Reconectar a bateria e deixar carregar com a rede presente","Para troca da bateria, o manual orienta procurar a assistência técnica credenciada Intelbras"],"item 4.2"),
+      3:dd("Bateria baixa em dispositivo sem fio","warn",["Qual dispositivo: a segunda linha do visor indica","XAS 8000, TX 8000 e teclado XAT 8000: CR2450 de 3 V (o teclado usa 4)","IVP 8000 Pet: 1 × CR123A · IVP 8000 Pet Cam: 2 × CR123A","Controle XAC 8000 e PGM 8000: CR2032 · Sirene XSS 8000: Li-SoCl2 3,6 V"],["Trocar pela bateria do mesmo tipo, respeitando a polaridade","No XAT 8000, trocar as 4 baterias juntas, do mesmo fabricante; os cadastros não se perdem (pressione Enter para religar)"],"capítulo 3 e tabela de mensagens do item 6.5"),
+      4:dd("Falha de supervisão (dispositivo sem comunicação)","crit",["Dispositivo sem comunicar com a central por 35 min (60 min a partir da versão 1.6.3 da central)","Menu > Sinal sem fio: nível de 1 a 10 de cada sensor, teclado e sirene (C = direto com a central, R = pelo repetidor)","Dispositivo retirado fisicamente mas ainda cadastrado na memória da central","Bateria do dispositivo e tamper fechado","Roteador, repetidor Wi-Fi ou torre de rádio perto da central ou do dispositivo"],["Reposicionar o dispositivo ou a central e conferir o sinal de novo","Usar o repetidor REP 8000 (até 4 por central; leva o alcance de 600 m a 1.200 m)","Apagar da memória da central o que foi removido. Teclado: Enter + 720 + número do teclado + Enter","Com a função ativa (fábrica), a supervisão dispara a sirene: Enter + 515, tecla 2"],"seções Problemas que geram disparo, Sinal sem fio e 3.10"),
+      5:dd("Tamper de sensor ou dispositivo","warn",["Tampa aberta ou dispositivo retirado da base","Mensagem Tamper zona/sensor (a 2ª linha mostra a zona) ou Tamper dispositivos (a 2ª linha mostra o dispositivo)","Tamper da própria central: tampa do gabinete"],["Fechar e fixar o dispositivo na base","Disparo de sirene por tamper: Enter + 515, tecla 5 · Tamper da central: Enter + 513, tecla 1"],"capítulo 3, item 6.5 e Configurações gerais 3"),
+      6:dd("Problema na sirene","warn",["Sirene XSS 8000 sem comunicação (gera falha de supervisão)","Sinal da sirene em Menu > Sinal sem fio > Sirenes","Bateria Li-SoCl2 3,6 V da sirene"],["Reposicionar a sirene ou usar o REP 8000","Se houver PGM programada para falha de sirene, ela é acionada junto com a falha"],"seção Problema na sirene (PGM) e item 3.5"),
+      7:dd("Corte de linha telefônica","info",["O local ainda tem linha fixa ligada no módulo FXO 8000?","Linha da rua no borne Linha; telefones da casa no borne Fone","A central considera a linha cortada depois de 3 testes seguidos com tensão fora do limite"],["Sem linha fixa: desligar a verificação com Enter + 513, desmarcar a tecla 3, Enter","Refazer a ligação Linha / Fone do FXO 8000"],"itens 4.4 e Configurações gerais 3"),
+      8:dd("Falha ao comunicar evento (monitoramento)","warn",["Menu > Conexões: quadrado preenchido = conectado ao destino IP1/IP2 e à Cloud Intelbras, por Eth, Wi-Fi ou 2G/3G","LED 1/LED 2 da placa apagados = cabo de rede desconectado","IP padrão de fábrica da central: 192.168.001.100","A empresa de monitoramento recebe o código Contact ID 354 para esta falha"],["Conferir cabo de rede, roteador e os destinos IP programados","Com Wi-Fi e cabo, a central dá prioridade à comunicação por Ethernet","Pedir à monitoradora para confirmar o cadastro da conta"],"itens 5.3, Conexões e 6.16"),
+      9:dd("Chip 2G/3G não conecta (XAG 8000)","warn",["LED 1 e LED 2 do XAG 8000 acesos fixos = alimentado","Só o LED do chip aceso = chip buscando conexão","LED do chip piscando 1 vez = conectado ao servidor 1 · 2 vezes = servidor 2","Menu > Sinal 2G/3G: 10 quadrados, de 10% a 100%","Chips com os contatos para baixo, chip 1 por cima do chip 2"],["Testar o chip num celular, conferir crédito e plano de dados","Reposicionar a antena externa do XAG 8000","O XAG 8000 cobre só 2G; o XAG 8000 3G cobre 2G e 3G"],"itens 4.3, 5.3 e Sinal 2G/3G"),
+      10:dd("Dispositivo não cadastra","info",["Tecla de sincronismo da central apertada e LED 3 aceso direto (modo cadastro)","LED do dispositivo verde = cadastrou · vermelho = falhou, repetir","Limites: 64 sensores, 16 teclados, 16 sirenes, 98 controles, 4 repetidores e 16 PGM","Canal RF trocado depois do cadastro"],["Repetir o cadastro perto da central e depois levar o dispositivo ao lugar","Ao terminar, apertar de novo a tecla da central: o LED 3 volta a piscar","Depois de trocar o canal (Enter + 630 + 08 a 11 + Enter), todos os dispositivos, menos os controles, precisam ter a tecla de sincronização apertada de novo","Para apagar no próprio dispositivo: segurar a tecla de sincronização 20 s (controle: teclas 2 e 3 por 10 s)"],"seções Cadastro pela tecla de sincronização e Alteração canal RF"),
+      11:dd("Teclado sem resposta ou sinal fraco","warn",["4 baterias CR2450 do XAT 8000","Menu > Modo Teste: Excelente, Bom, Fraco ou Sem resposta","Alcance do teclado: até 600 m em visada direta, campo aberto"],["Trocar as baterias ou aproximar o teclado","Usar o REP 8000 se o teste der Fraco","Recadastrar: Enter + 620 + número do teclado + Enter e apertar a tecla de sincronização do teclado"],"itens 3.3, Modo Teste e comandos de teclado"),
+      12:dd("Senha master ou do instalador esquecida","info",["Bloqueio de reset ativado impede qualquer reset","A senha master de fábrica é aleatória e vem na etiqueta QR Code dentro da central","Senha do instalador de fábrica: 9090"],["Reset temporário: com a central ligada, segurar a tecla de cadastro por cerca de 15 s até o LED voltar a piscar. Por 1 minuto, master = 1234 e instalador = 9090: entre e troque a senha","Enter + 0000 + Enter apaga a programação, mas mantém os dispositivos sem fio","Enter + 9999 + Enter volta tudo ao padrão de fábrica, inclusive os dispositivos e o próprio teclado"],"item 6.20")
+    }}},
+    meas:[{id:"rede",label:"Rede AC na entrada da fonte XFT 8000",unit:"V~",ph:"220",hint:"Faixa da fonte: 90 a 265 Vac."},{id:"bat37",label:"Bateria interna da central",unit:"V=",ph:"3,9",hint:"Lítio 3,7 V / 3.000 mAh. Abaixo de 2,8 V a central se desliga."},{id:"sinal",label:"Sinal sem fio do dispositivo (Menu)",unit:"",ph:"7",hint:"Escala de 1 a 10 do teclado. Laranja = 1 a 2 · verde = 5 a 10."}],
+    quick:["Teste de sensores (Enter + 52 + Enter)","Modo Teste do teclado","Sinal sem fio de cada dispositivo","Conexões IP1 / IP2 e Cloud","Teste de sirene","Aterramento da fonte XFT 8000","Tamper da central","Bateria da central"],
+    ref:`<div class="tbl"><table>
+      <tr><th>Função</th><th>Comando</th></tr>
+      <tr><td>Entrar na programação</td><td class="v">Enter + senha do instalador (9090) ou master</td></tr>
+      <tr><td>Sair da programação</td><td class="v">Digitar a senha, sem Enter antes</td></tr>
+      <tr><td>Ver problemas</td><td class="v">Setas para cima e para baixo · Sair</td></tr>
+      <tr><td>Teste de sensores sem fio</td><td class="v">Enter + 52 + Enter · Sair encerra</td></tr>
+      <tr><td>Cadastrar teclado</td><td class="v">Enter + 620 + 01 a 16 + Enter</td></tr>
+      <tr><td>Apagar teclado</td><td class="v">Enter + 720 + 01 a 16 + Enter</td></tr>
+      <tr><td>Trocar canal RF</td><td class="v">Enter + 630 + 08 a 11 + Enter</td></tr>
+      <tr><td>Problemas que geram disparo</td><td class="v">Enter + 515 · tecla 2 supervisão, 4 linha, 5 tamper, 6 não disparar</td></tr>
+      <tr><td>Tempo para a falha de AC</td><td class="v">Enter + 481 + 01 a 99 min + Enter (fábrica 1 min)</td></tr>
+      <tr><td>Verificação de linha e tamper da central</td><td class="v">Enter + 513 · tecla 1 tamper, 3 linha</td></tr>
+      <tr><td>Idioma do teclado</td><td class="v">Enter + 854 + 0 PT / 1 ES / 2 EN + Enter</td></tr>
+      <tr><td>Baixar / instalar firmware</td><td class="v">Enter + 9922 + Enter · depois Enter + 9933 + Enter</td></tr>
+      <tr><td>Apagar programação (mantém dispositivos)</td><td class="v">Enter + 0000 + Enter</td></tr>
+      <tr><td>Padrão de fábrica completo</td><td class="v">Enter + 9999 + Enter</td></tr>
+    </table></div>
+    <h3>Ficha técnica</h3>
+    <div class="tbl"><table>
+      <tr><th>Item</th><th>Valor</th></tr>
+      <tr><td>Alimentação</td><td class="v">90–265 Vac (fonte XFT 8000) · cabo ≥ 1 mm com terra</td></tr>
+      <tr><td>Fusíveis da fonte</td><td class="v">2 × 400 mA / 250 Vac</td></tr>
+      <tr><td>Bateria</td><td class="v">lítio 3,7 V / 3.000 mAh · desliga abaixo de 2,8 V</td></tr>
+      <tr><td>Autonomia</td><td class="v">≈ 8 h com Wi-Fi · ≈ 16 h sem Wi-Fi</td></tr>
+      <tr><td>Rádio</td><td class="v">915–928 MHz · 18 dBm · DSSS BPSK</td></tr>
+      <tr><td>Alcance</td><td class="v">até 600 m em visada direta · até 1.200 m com repetidor</td></tr>
+      <tr><td>Capacidade</td><td class="v">64 zonas · 16 teclados · 16 sirenes · 98 controles · 4 repetidores · 16 PGM · 16 partições</td></tr>
+      <tr><td>Supervisão</td><td class="v">35 min (60 min a partir da versão 1.6.3)</td></tr>
+      <tr><td>Monitoramento</td><td class="v">Contact ID · 2 destinos IP · Ethernet, Wi-Fi, 2G/3G (XAG 8000) e linha (FXO 8000)</td></tr>
+    </table></div>
+    <p class="foot">Fonte: Manual do usuário Intelbras AMT 8000, rev. 09/20, itens 1 a 6.21. Especificações conferidas com a rev. 01/26. Não instalar a central perto de roteador ou repetidor Wi-Fi.</p>`
+  }
+});
+// Intelbras ELC 6012 NET (eletrificador de cerca com setor de alarme e Wi-Fi Connect).
+// Fonte: Manual do usuário ELC 6012 NET rev. 04/26, publicado pela Intelbras.
+Object.assign(FLAT,{
+  elc6012:{
+    src:"Manual do usuário Intelbras ELC 6012 NET (rev. 04/26)",
+    box:"<strong>Painel do eletrificador</strong><span><em>LIGADO</em> aceso = na rede · piscando = na bateria · apagado = sem alimentação.</span><span><em>CERCA</em> 1 piscada por segundo = armada com retorno do choque (normal) · 2 piscadas por segundo = houve disparo, com retorno · piscando rápido = disparo sem retorno · piscando lento depois de desarmar = disparo anterior.</span><span><em>ALARME</em> aceso = armado · piscando rápido = disparo · piscando lento = disparo anterior. <em>INTELBRAS CLOUD</em> aceso = na nuvem.</span>",
+    howto:"No ELC 6012 NET o diagnóstico é pelos quatro LEDs do painel (Ligado, Cerca, Alarme e Intelbras Cloud), pelos jumpers da placa e pelo comportamento da cerca.",
+    note:"Toque no que você observou no eletrificador ou na cerca.",
+    cats:{1:{name:"LED ou sintoma observado",labels:{1:"LED LIGADO apagado",2:"LED LIGADO piscando",3:"LED CERCA piscando rápido",4:"LED CERCA 2 piscadas por segundo",5:"LED ALARME piscando rápido",6:"Choque fraco",7:"Disparos falsos",8:"Sirene fraca ou muda",9:"LED CLOUD piscando lento",10:"LED CLOUD 1 piscada por segundo",11:"Não cadastra controle ou sensor",12:"Senha esquecida"},det:{
+      1:dd("Sem alimentação (LED LIGADO apagado)","crit",["Disjuntor e tomada: faixa de 115 a 230 Vac (o capítulo de cuidados cita 100 a 240 Vac)","Fusível F1: 1 A, 5×20 mm, com retardo","Bateria 12 V / 7 Ah (não acompanha o produto)"],["Restabelecer a rede ou trocar o fusível pelo mesmo valor","Sempre desligar o disjuntor e a bateria antes de mexer na placa"],"itens 1, 4.8 e 7.1"),
+      2:dd("Funcionando na bateria (LED LIGADO piscando)","warn",["Falta de rede AC","Bateria 12 V / 7 Ah selada, própria para segurança"],["Restabelecer a rede","Depois de passar para a bateria, o módulo Wi-Fi leva cerca de 1 minuto para reiniciar"],"itens 1 e 7.1"),
+      3:dd("Disparo sem retorno do choque (LED CERCA piscando rápido)","crit",["Fio da cerca rompido ou encostado no aterramento","Cabos de saída e retorno da alta-tensão: isolação mínima de 20 kV","Isoladores quebrados ou fio encostando em estrutura (manter 15 cm)"],["Emendar o fio ou refazer os cabos de alta-tensão","Conferir o aterramento da cerca antes de religar"],"itens 4.4, 4.10 e 7.1"),
+      4:dd("Disparo com retorno do choque (LED CERCA 2 piscadas por segundo)","warn",["Fuga intermitente: vegetação, isolador trincado, fio frouxo","Quantidade de pulsos falhos para disparar: fábrica 10 (3 a 32 pelo app)","Jumper 1 da JPR2 (sensibilidade)"],["Podar a vegetação e trocar isoladores","Desarmar e rearmar para limpar a indicação"],"itens 6.3, 7.1 e 9.2.1.3"),
+      5:dd("Disparo no setor de alarme (LED ALARME piscando rápido)","warn",["Sensor sem fio disparado ou com bateria fraca","Zona Z1 com fio: jumper de Z1 retirado e sensor aberto","Cabo da Z1: até 4×26 AWG, no máximo 100 m e 40 Ω"],["Fechar ou reposicionar o sensor","Se a Z1 não é usada, manter o jumper de Z1 fechado"],"itens 4.5 e 7.1"),
+      6:dd("Choque fraco","warn",["Aterramento: haste com mais de 2 m em local úmido (barra cobreada), ligada ao borne de terra","Nunca usar o neutro da rede como terra","Distância do terra da cerca para outros aterramentos: no mínimo 2 m (de preferência 10 m)","Jumper 2 da JPR2: com jumper = 18.000 V · sem jumper = 12.000 V","Comprimento do perímetro: até 7.000 m com fio inox 0,9 mm ou 5.000 m com 0,6 mm, em 18 kV"],["Melhorar o aterramento (mais hastes, local úmido)","Colocar o jumper 2 para 18 kV em cercas longas","Dividir a cerca se passar do comprimento máximo"],"itens 1, 2, 5 e 6.3"),
+      7:dd("Disparos falsos","warn",["Vegetação encostando na fiação","Fio a menos de 15 cm do muro ou de estruturas","Cabos de alta-tensão no mesmo eletroduto de rede elétrica, sinal, áudio ou vídeo","Jumper 1 da JPR2: com jumper = sensibilidade máxima (detecta pequenas fugas)"],["Podar e afastar os fios das estruturas","Separar os cabos de alta-tensão dos outros cabos","Em instalação fora do ideal, tirar o jumper 1 (sensibilidade mínima: só dispara com perda total de retorno por 10 pulsos)"],"itens 5.1 e 6.3"),
+      8:dd("Sirene fraca ou não toca","warn",["Corrente da sirene: 1,5 A com bateria e só 300 mA sem bateria","Tempo de sirene: fábrica 240 s (4 a 240 s)","Jumper 3 da JPR2 só liga e desliga o bipe de arme"],["Ligar a bateria para a sirene ter corrente total","Conferir a fiação da saída SIR+"],"itens 1, 4.3, 6.3 e 9.2.1.5"),
+      9:dd("Wi-Fi não conecta (LED CLOUD piscando lento)","info",["Nome (SSID) e senha da rede Wi-Fi digitados certo","Rede de 2,4 GHz, segurança WPA-PSK ou WPA2-PSK (Wi-Fi 6 em modo Mixed)","Nome e senha sem acento nem caracteres especiais"],["Reprogramar a rede pelo app: segurar PROGRAMAR até o LD1 acender e soltar (modo programador, rede WiFiConnect_ + MAC, 5 min para conectar)"],"itens 7.1, 7.2 e 9.1"),
+      10:dd("Sem internet (LED CLOUD 1 piscada por segundo)","info",["Módulo conectado ao Wi-Fi do local, mas a internet do roteador caiu","Bloqueio no roteador ou firewall"],["Testar a internet do local com o celular na mesma rede","Reiniciar o roteador"],"item 7.1"),
+      11:dd("Não cadastra controle ou sensor","info",["Memória: 28 dispositivos (7 sensores e 21 controles)","Rádio 433,92 MHz · alcance do controle até 100 m em visada direta","Cerca e alarme desarmados durante a programação"],["Controle: apertar C, A ou A+C (LEDs Choque e Alarme acendem), apertar o botão do controle; 2 piscadas = cadastrado","Sensor: apertar S e acionar o sensor; 2 piscadas = cadastrado","Se os LEDs apagarem, o dispositivo já estava cadastrado ou a memória está cheia","Apagar todos de uma função: segurar a tecla até os LEDs acenderem (3 s) e apagarem (3 s) e soltar com os LEDs apagados"],"itens 6, 6.1 e 6.2"),
+      12:dd("Senha mestre esquecida (app)","info",["Tecla PROGRAMAR do módulo Wi-Fi Connect e o LED LD1"],["Reset temporário: segurar PROGRAMAR e soltar quando o LD1 piscar lento. A senha mestre vira 1234 por 5 minutos: troque pelo app","Reset do módulo: soltar quando o LD1 piscar rápido. Volta ao padrão de fábrica (senha mestre 1234), sem apagar o MAC","Troque a senha padrão logo depois"],"item 7.2")
+    }}},
+    meas:[{id:"rede6012",label:"Rede AC na entrada",unit:"V~",ph:"220",hint:"115 a 230 Vac (item 1)."},{id:"bat",label:"Bateria nos polos",unit:"V=",ph:"12,7",hint:"Em repouso. Bateria 12 V / 7 Ah, não acompanha."},{id:"aux",label:"Saída AUX+",unit:"V=",ph:"14,0",hint:"14,5 Vdc, no máximo 250 mA."}],
+    quick:["Aterramento (haste com mais de 2 m)","Retorno do choque (LED CERCA 1 piscada/s)","Isoladores e vegetação","Cabos de alta isolação 20 kV","Jumpers 1, 2 e 3 da JPR2","Jumper da zona Z1","Placas de advertência a cada 10 m","Fusível F1 1 A","Teste de sirene"],
+    ref:`<div class="tbl"><table>
+      <tr><th>Item</th><th>Valor</th></tr>
+      <tr><td>Alimentação</td><td class="v">115–230 Vac · 7 W · bateria 12 V / 7 Ah</td></tr>
+      <tr><td>Choque</td><td class="v">12.000 V (sem jumper 2) ou 18.000 V (com jumper 2) ±10%</td></tr>
+      <tr><td>Energia do pulso</td><td class="v">&lt; 0,7 J · 360 µs · 1 pulso por segundo</td></tr>
+      <tr><td>Perímetro</td><td class="v">7.000 m (inox 0,9 mm) ou 5.000 m (0,6 mm) em 18 kV</td></tr>
+      <tr><td>Sirene</td><td class="v">14,5 V · 1,5 A com bateria · 300 mA sem bateria</td></tr>
+      <tr><td>AUX+</td><td class="v">14,5 Vdc · 250 mA</td></tr>
+      <tr><td>Saídas de status</td><td class="v">15 Vdc · 50 mA · até 100 m, 80 Ω</td></tr>
+      <tr><td>Fusível F1</td><td class="v">1 A · 5×20 mm · retardo</td></tr>
+      <tr><td>Sem fio</td><td class="v">433,92 MHz · 7 sensores + 21 controles</td></tr>
+      <tr><td>Wi-Fi</td><td class="v">2,4 GHz · 802.11 b/g</td></tr>
+    </table></div>
+    <h3>Jumpers da JPR2</h3>
+    <div class="tbl"><table>
+      <tr><th>Jumper</th><th>Com jumper</th><th>Sem jumper</th></tr>
+      <tr><td>1 · Sensibilidade</td><td>máxima: 10 pulsos falhos</td><td>mínima: só perda total</td></tr>
+      <tr><td>2 · Tensão</td><td>18.000 V</td><td>12.000 V</td></tr>
+      <tr><td>3 · Bipe</td><td>bipe ligado</td><td>bipe desligado</td></tr>
+    </table></div>
+    <h3>Instalação da cerca</h3>
+    <div class="tbl"><table>
+      <tr><th>Regra</th></tr>
+      <tr><td>Aterramento próprio, haste com mais de 2 m, a 2 m (ideal 10 m) de outros aterramentos</td></tr>
+      <tr><td>Proibido usar o neutro como terra</td></tr>
+      <tr><td>Cabos e isoladores de 20 kV; cabo de alta-tensão de no máximo 60 m</td></tr>
+      <tr><td>Hastes a 2,10 m de altura no mínimo, espaçadas no máximo 3 m; fios a 15 cm de estruturas</td></tr>
+      <tr><td>Placas amarelas de 100 × 200 mm, dos dois lados, a cada 10 m e em cada portão</td></tr>
+      <tr><td>Não eletrificar arame farpado; nunca duas centrais na mesma cerca</td></tr>
+      <tr><td>Perto de linha aérea: cerca com altura máxima de 3 m</td></tr>
+    </table></div>
+    <p class="foot">Fonte: Manual do usuário Intelbras ELC 6012 NET, rev. 04/26. O manual traz 15 cm (item 5.1) e 2 cm (item 6.3) para a distância dos fios: use 15 cm.</p>`
+  }
+});
+// Genno (Nice) Cloud Alarm: Cloud 6, Cloud 10 e Cloud 10 + GPRS.
+// Fonte: Manual de instalação Cloud Alarm (30005761, rev. 00), publicado pela Nice.
+Object.assign(FLAT,{
+  gennocloud:{
+    src:"Manual de instalação Genno Cloud Alarm (Nice, 30005761 rev. 00)",
+    box:"<strong>Painel frontal</strong><span><em>REDE</em> piscando rápido = tensão da rede fora do especificado.</span><span><em>BATERIA</em> piscando rápido = bateria fora do especificado · piscando lento com rede = carregando · piscando lento sem rede = precisa de carga.</span><span><em>Teclas das zonas</em>: acesa = armada · apagada = desarmada · piscando lento = zona violada com a central desarmada · piscando rápido = violada, com memória de disparo.</span>",
+    howto:"Na Cloud Alarm o diagnóstico é pelos LEDs REDE e BATERIA e pelas teclas numéricas, que mostram o estado de cada zona.",
+    note:"Toque no que você observou no painel ou na instalação.",
+    cats:{1:{name:"LED ou sintoma observado",labels:{1:"LED REDE piscando rápido",2:"LED BATERIA piscando rápido",3:"LED BATERIA piscando lento sem rede",4:"Tecla de zona piscando lento",5:"Tecla de zona piscando rápido",6:"Zona sempre aberta",7:"Sirene não toca",8:"Teclado bipando a cada 2 s",9:"Não conecta no aplicativo",10:"Controle ou sensor sem fio falha",11:"Senha esquecida ou reset"},det:{
+      1:dd("Rede fora do especificado (LED REDE piscando rápido)","crit",["Tensão na entrada: faixa de 90 a 250 VAC (fonte chaveada)","Disjuntor, tomada e cabo de alimentação"],["Corrigir a alimentação até a central"],"seções 4 e 7"),
+      2:dd("Bateria fora do especificado (LED BATERIA piscando rápido)","crit",["Bateria 12 V / 7 Ah gel selada","Polaridade e terminais","Carregador: 13,8 VCC (flutuação de 13,5 a 13,8 V)"],["Corrigir a ligação ou trocar a bateria"],"seções 4 e 7"),
+      3:dd("Bateria precisa de carga (LED BATERIA piscando lento, sem rede)","warn",["Falta de rede: a central está na bateria","Com a rede presente, piscando lento quer dizer só que está carregando (normal)"],["Restabelecer a rede e deixar a bateria carregar"],"seção 7"),
+      4:dd("Zona violada com a central desarmada (tecla piscando lento)","warn",["Sensor aberto (porta, janela ou movimento)","Zona não usada sem o resistor de fechamento","Resistor errado no modo de zona dupla"],["Fechar o sensor ou refazer a fiação","Fechar as zonas não usadas ao negativo com o resistor da tabela da seção 28"],"seções 7, 15 e 28"),
+      5:dd("Zona com memória de disparo (tecla piscando rápido)","warn",["Qual zona disparou: o número da tecla","Sensor com defeito ou mal posicionado, se dispara sem motivo"],["Conferir o local da zona e o sensor","Armar e desarmar limpa a memória"],"seção 7"),
+      6:dd("Zona sempre aberta","warn",["Modo de zona (menu 1006): 0 = simples, sem resistor · 1 = dupla","Zona dupla: 1K em série no sensor das zonas 1 a 5 e 2K2 no das zonas 6 a 10","A Cloud 6 não tem zona dupla","Zonas não usadas sem fechamento"],["Conferir o menu 1006 e os resistores","Fechar ao negativo as zonas não usadas com o resistor da tabela"],"seções 9, 10, 15 e 28"),
+      7:dd("Sirene não toca","warn",["Jumper SIRENE: com ele a saída dá 12 VCC; sem ele o relé vira contato seco (CM, NF e SIR como NA)","Saída auxiliar: 1 A no total, somando sirenes, sensores e acessórios"],["Colocar o jumper SIRENE para sirene de 12 V","Reduzir a carga da saída auxiliar"],"seções 4, 8 e 13"),
+      8:dd("Teclado bipando a cada 2 segundos","info",["Teclado desassociado (depois do reset de teclado pelo botão da placa)","Até 3 teclados externos, mais o teclado da tampa"],["Associar de novo os teclados, conforme a seção 19"],"seções 19 e 52"),
+      9:dd("Não conecta no aplicativo","info",["O aplicativo exige o módulo GPRS (Cloud 10 + GPRS)","Chip com dados e sinal"],["Gerar o código no app; na central: P + senha de programação, P (a tecla P pisca rápido), senha do usuário, código do app e P. Bipe de OK = associada"],"seção 54"),
+      10:dd("Controle ou sensor sem fio falha","info",["Rádio 433,92 MHz · alcance até 100 m sem obstáculos","128 memórias para controles e sensores · códigos CL e RC (Peccinin)","Bateria do controle ou do sensor"],["Trocar a bateria do dispositivo","Apagar todos os controles: P + senha, 9901, P · sensores: 9902"],"seções 4, 49 e 50"),
+      11:dd("Senha esquecida ou central desconfigurada","info",["Senha de programação de fábrica: 654321","Senha do usuário 1 de fábrica: 123456"],["Reset de funções (mantém senhas e dispositivos): P + senha, 9900, P","Reset geral pelo teclado (não desassocia teclados): P + senha, 9903, P","Reset geral físico: desligar rede e bateria, religar segurando o botão reset da placa por cerca de 5 s até o LED parar de piscar","Troque as senhas de fábrica logo depois"],"seções 22, 35 e 47 a 53")
+    }}},
+    meas:[{id:"rede250",label:"Rede AC na entrada",unit:"V~",ph:"220",hint:"90 a 250 VAC."},{id:"bat",label:"Bateria nos polos",unit:"V=",ph:"12,7",hint:"Em repouso. Bateria 12 V / 7 Ah gel selada; carregador 13,8 VCC."},{id:"aux",label:"Saída auxiliar",unit:"V=",ph:"12,5",hint:"12 VCC, 1 A no total (sirenes, sensores e acessórios)."}],
+    quick:["Teste de zonas (teclas do painel)","Teste de sirene","Jumpers SIRENE e AUX","Resistores das zonas","Bateria","Controle remoto","Associação do teclado","Aterramento"],
+    ref:`<div class="tbl"><table>
+      <tr><th>Função</th><th>Comando</th></tr>
+      <tr><td>Entrar na programação</td><td class="v">P + senha de programação (fábrica 654321) · P pisca lento</td></tr>
+      <tr><td>Saída automática</td><td class="v">60 s sem tecla</td></tr>
+      <tr><td>Modo de zona</td><td class="v">menu 1006: 0 simples · 1 dupla</td></tr>
+      <tr><td>Reset de um usuário</td><td class="v">9001 a 9016 + P</td></tr>
+      <tr><td>Reset de funções</td><td class="v">9900 + P</td></tr>
+      <tr><td>Apagar controles / sensores</td><td class="v">9901 + P · 9902 + P</td></tr>
+      <tr><td>Reset geral pelo teclado</td><td class="v">9903 + P</td></tr>
+      <tr><td>Reset de teclado (placa)</td><td class="v">botão reset por cerca de 2 s</td></tr>
+      <tr><td>Arme stay / arme rápido / chime</td><td class="v">segurar * / # / E por 3 s</td></tr>
+      <tr><td>Pânico pelo teclado</td><td class="v">dígito de pânico (fábrica 9) + 5 primeiros dígitos da senha</td></tr>
+    </table></div>
+    <h3>Ficha técnica</h3>
+    <div class="tbl"><table>
+      <tr><th>Item</th><th>Valor</th></tr>
+      <tr><td>Modelos</td><td class="v">Cloud 6 (4 zonas mistas + 2 sem fio) · Cloud 10 e Cloud 10 + GPRS (10 zonas com zona dupla)</td></tr>
+      <tr><td>Alimentação</td><td class="v">90–250 VAC · 0,5 W nominal, 21 W máximo</td></tr>
+      <tr><td>Bateria</td><td class="v">12 V / 7 Ah gel · carregador 13,8 VCC</td></tr>
+      <tr><td>Saída auxiliar</td><td class="v">12 VCC · 1 A no total</td></tr>
+      <tr><td>Resistores (zona dupla)</td><td class="v">1K zonas 1–5 · 2K2 zonas 6–10</td></tr>
+      <tr><td>Sem fio</td><td class="v">433,92 MHz · 128 memórias · até 100 m</td></tr>
+      <tr><td>Teclados</td><td class="v">até 3 externos + o da tampa</td></tr>
+    </table></div>
+    <p class="foot">Fonte: Manual de instalação Genno Cloud Alarm (Nice), seções 4 a 55. O manual não informa o valor do fusível.</p>`
+  }
+});
 const RULESFLAT={
   bat:v=>RULES.bat(v),
   aux:v=>v<11?["crit","Baixa: sobrecarga ou fonte fraca. Desligar as cargas uma a uma."]:v<12?["warn","Um pouco baixa. Conferir o consumo das cargas."]:["ok","Tensão normal para a saída de acessórios."],
@@ -875,6 +1089,15 @@ const RULESFLAT={
   perim:v=>v<=5000?["ok","Dentro do limite dos dois modelos (até 5000 Ω)."]:v<=13000?["warn","Acima do limite do ECR 18 Plus (5000 Ω). Só serve para o ECR 18i Plus (até 13000 Ω)."]:["crit","Acima de 13000 Ω: aumente a bitola do fio ou divida a cerca."]
 };
 
+// Regras das medições dos modelos incluídos em 12/2026 (AMT 8000, ELC 6012 NET e Genno Cloud).
+function faixaRede(min,max,txt){return v=>v<min?["crit","Abaixo de "+min+" V: fora da faixa "+txt+". Verificar disjuntor, tomada e cabo."]:v>max?["crit","Acima de "+max+" V: fora da faixa "+txt+". Verificar a instalação."]:["ok","Dentro da faixa "+txt+"."];}
+Object.assign(RULESFLAT,{
+  rede:faixaRede(90,265,"da fonte (90–265 V)"),
+  rede250:faixaRede(90,250,"da central (90–250 V)"),
+  rede6012:v=>v<100||v>240?["crit","Fora de 100–240 V, a faixa máxima citada pelo manual. Verificar a rede."]:v<115||v>230?["warn","Fora da faixa nominal de 115–230 V do item 1. Acompanhar."]:["ok","Dentro da faixa nominal (115–230 V)."],
+  bat37:v=>v<2.8?["crit","Abaixo de 2,8 V: a central se desliga para proteger a bateria (item 4.2)."]:v<3.5?["warn","Baixa para uma bateria de 3,7 V. Deixar carregar com a rede presente e medir de novo."]:v>4.3?["warn","Acima do esperado para uma bateria de lítio de 3,7 V. Conferir se a medição foi nos polos da bateria da central."]:["ok","Compatível com a bateria de lítio de 3,7 V."],
+  sinal:v=>v<1||v>10?["warn","Fora da escala de 1 a 10 do teclado XAT 8000. Conferir o valor."]:v<=2?["crit","Laranja (1 a 2): sinal fraco. Reposicionar o dispositivo ou usar o repetidor REP 8000."]:v<5?["warn","Entre as faixas do manual. Prefira 5 ou mais (verde)."]:["ok","Verde (5 a 10): sinal bom."]
+});
 function isFlat(){return !!FLAT[curModelId()];}
 function isList(){return curModelId()=="axpro"||isFlat();}
 function C(){return curModelId()=="axpro"?CATS_AX:isFlat()?FLAT[curModelId()].cats:CATS;}
@@ -1291,6 +1514,7 @@ function buildReport(){
   const line=(k,v)=>{if(v&&v.trim())L.push(k+": "+v.trim());};
   L.push("RELATÓRIO DE ATENDIMENTO TÉCNICO");
   L.push("Sistema de alarme");
+  L.push(GIBA.nome+" · "+GIBA.fone);
   L.push("");
   line("Data",fmtDate(r.data));line("Técnico",r.tecnico);line("Cliente",r.cliente);line("Endereço",r.endereco);line("Fabricante / modelo",modelLabel());line("Equipamento",r.equip);
   if(r.relato&&r.relato.trim()){L.push("");L.push("RELATO DO CLIENTE");L.push(r.relato.trim());}
@@ -1307,7 +1531,7 @@ function buildReport(){
   if(tl.length){L.push("");L.push("TESTES E MEDIÇÕES");L.push(...tl);}
   [["DIAGNÓSTICO",r.diag],["SERVIÇOS REALIZADOS",r.serv],["RECOMENDAÇÕES",r.recom]].forEach(([h,v])=>{if(v&&v.trim()){L.push("");L.push(h);L.push(v.trim());}});
   L.push("");
-  L.push("Referências: Manual Intelbras AMT 2010/2110/2018; ABNT NBR 5410; NR-10.");
+  L.push("Referências: "+manualDoModelo()+"; ABNT NBR 5410; NR-10.");
   $("preview").value=L.join("\n");
   return $("preview").value;
 }
@@ -1353,6 +1577,115 @@ function load(){
     d.meas=d.meas||{};d.tests=d.tests||[];d.rep=d.rep||{};return d;}catch(e){return null;}
 }
 function touch(){keepTec=st.rep.tecnico||keepTec;try{localStorage.setItem(stKey(),ser());}catch(e){}}
+// ---------- relatório com a marca Giba (modelo do Relatório 01) ----------
+// Capa com foto, seções numeradas, tabelas de identificação, fotos em grade e termo de
+// entrega no final. O técnico gera o PDF pelo "Salvar como PDF" da impressão do celular.
+const GIBA={nome:"Giba Soluções",fone:"(48) 98476-2698",ramo:"Segurança eletrônica · elétrica · automação"};
+
+// Manual de referência do modelo aberto (vai no rodapé do relatório).
+function manualDoModelo(){
+  const id=curModelId();
+  if(isFlat())return FLAT[id].src;
+  if(id=="axpro")return "Manual do usuário Hikvision AX PRO (UD25814B, v1.2.7)";
+  if(id=="amt4010")return "Guia unificado Intelbras AMT 4010 SMART / SMART NET (01/26)";
+  if(id=="amt2018eg")return "Manual Intelbras AMT 2018 E / 2018 EG (doc. 11779-02)";
+  if(id=="amt3010")return "Manual Intelbras AMT 3010 (rev. 01/17)";
+  return "Manual Intelbras AMT 2010/2110/2018 (rev. 01/22)";
+}
+
+// Fotos do atendimento: ficam só na memória até fechar o app (não pesam no celular).
+let FOTOS=[];
+function reduzirFoto(arquivo){
+  return new Promise(ok=>{
+    const ler=new FileReader();
+    ler.onload=()=>{
+      const bruto=ler.result;
+      let feito=false;const fim=v=>{if(!feito){feito=true;ok(v);}};
+      setTimeout(()=>fim(bruto),4000);
+      const img=new Image();
+      img.onload=()=>{
+        try{
+          const max=1400,fator=Math.min(1,max/Math.max(img.width,img.height));
+          const c=document.createElement("canvas");c.width=Math.round(img.width*fator);c.height=Math.round(img.height*fator);
+          const g=c.getContext("2d");if(!g)return fim(bruto);
+          g.drawImage(img,0,0,c.width,c.height);fim(c.toDataURL("image/jpeg",0.82));
+        }catch(e){fim(bruto);}
+      };
+      img.onerror=()=>fim(bruto);
+      img.src=bruto;
+    };
+    ler.onerror=()=>ok(null);
+    ler.readAsDataURL(arquivo);
+  });
+}
+function renderFotos(){
+  const box=$("fotos");if(!box)return;
+  box.innerHTML=FOTOS.map((f,i)=>"<div class='foto'><img alt='' src='"+f.src+"'><input data-leg='"+i+"' placeholder='Legenda (ex.: central depois da troca)' value='"+esc(f.leg)+"'>"+
+    "<div class='foto-acoes'><label><input type='radio' name='capa' data-capa='"+i+"'"+(f.capa?" checked":"")+"> Capa</label><button type='button' class='btn' data-tirar='"+i+"'>Tirar</button></div></div>").join("");
+  $("fotos-n").textContent=FOTOS.length?FOTOS.length+(FOTOS.length>1?" fotos":" foto"):"Nenhuma foto";
+}
+if($("r-fotos")){
+  $("r-fotos").addEventListener("change",async e=>{
+    const arqs=[...(e.target.files||[])];
+    for(const a of arqs){const src=await reduzirFoto(a);if(src)FOTOS.push({src:src,leg:"",capa:!FOTOS.length});}
+    e.target.value="";renderFotos();
+  });
+  $("fotos").addEventListener("input",e=>{const i=e.target.dataset.leg;if(i!=null)FOTOS[+i].leg=e.target.value;});
+  $("fotos").addEventListener("change",e=>{const i=e.target.dataset.capa;if(i!=null)FOTOS.forEach((f,k)=>f.capa=k==+i);});
+  $("fotos").addEventListener("click",e=>{const b=e.target.closest("[data-tirar]");if(!b)return;const i=+b.dataset.tirar,eraCapa=FOTOS[i].capa;FOTOS.splice(i,1);if(eraCapa&&FOTOS.length)FOTOS[0].capa=true;renderFotos();});
+  renderFotos();
+}
+
+function relatorioHTML(){
+  const r=st.rep,h=v=>esc(v==null?"":String(v)).replace(/>/g,"&gt;");
+  const par=v=>v&&v.trim()?h(v.trim()).replace(/\n/g,"<br>"):"<span class='rg-vazio'>—</span>";
+  const capa=FOTOS.find(f=>f.capa)||FOTOS[0];
+  const logo=(document.querySelector(".brandmark")||{}).src||"";
+  const SEV={crit:"Crítico",warn:"Atenção",info:"Informação"};
+  const falhas=[];
+  [...st.cats].sort((a,b)=>a-b).forEach(c=>{
+    const ds=st.det[c];
+    if(!ds||!ds.size)falhas.push([C()[c].name,"",""]);
+    else [...ds].sort((a,b)=>a-b).forEach(k=>{const d=detail(c,k)||{};falhas.push([d.t||"",SEV[d.sev]||"",d.r||""]);});
+  });
+  const testes=[];
+  measList().forEach(m=>{const d=st.meas[m.id];if(d&&(d.v||d.s))testes.push([m.label,d.v?d.v.trim()+(m.unit?" "+m.unit:""):"—",d.s?ST[d.s]:""]);});
+  st.tests.forEach(t=>{if(t.n||t.v)testes.push([t.n||"Teste",t.v||"—",t.s?ST[t.s]:""]);});
+  const tab=(cab,linhas)=>"<table class='rg-t'><tr>"+cab.map(c=>"<th>"+c+"</th>").join("")+"</tr>"+linhas.map(l=>"<tr>"+l.map(c=>"<td>"+h(c)+"</td>").join("")+"</tr>").join("")+"</table>";
+  let n=0;const sec=(t,corpo)=>"<section class='rg-s'><h2><span>"+(++n)+"</span>"+t+"</h2>"+corpo+"</section>";
+  const corpo=[
+    sec("Identificação",tab(["Item","Dados"],[["Cliente",r.cliente||"—"],["Endereço",r.endereco||"—"],["Data do atendimento",fmtDate(r.data)||"—"],["Técnico responsável",r.tecnico||"—"],["Empresa",GIBA.nome+" · "+GIBA.fone]])),
+    sec("Equipamento",tab(["Item","Dados"],[["Fabricante / modelo",modelLabel()],["Equipamentos do sistema",r.equip||"—"]])),
+    sec("Relato do cliente","<p>"+par(r.relato)+"</p>"),
+    sec("Falhas indicadas pela central",falhas.length?tab(["Falha","Gravidade","Referência no manual"],falhas):"<p>Nenhuma falha indicada pela central.</p>"),
+    sec("Testes e medições",testes.length?tab(["Teste","Valor","Resultado"],testes):"<p>—</p>"),
+    sec("Diagnóstico","<p>"+par(r.diag)+"</p>"),
+    sec("Serviços realizados","<p>"+par(r.serv)+"</p>"),
+    sec("Recomendações","<p>"+par(r.recom)+"</p>"),
+    sec("Registro fotográfico",FOTOS.length?"<div class='rg-grade'>"+FOTOS.map((f,i)=>"<figure><img alt='' src='"+f.src+"'><figcaption>Foto "+(i+1)+(f.leg?" · "+h(f.leg):"")+"</figcaption></figure>").join("")+"</div>":"<p>Sem fotos neste atendimento.</p>"),
+    sec("Termo de entrega","<p>Declaro que recebi o sistema descrito neste relatório funcionando, depois dos testes feitos na minha presença, e que fui orientado sobre o uso e os cuidados com o equipamento.</p>"+
+      "<div class='rg-ass'><div><span></span>"+h(r.cliente||"Cliente")+"<br><small>Cliente</small></div><div><span></span>"+h(r.tecnico||"Técnico")+"<br><small>"+GIBA.nome+"</small></div></div>"+
+      "<p class='rg-local'>Data: "+(fmtDate(r.data)||"____/____/______")+"</p>")
+  ].join("");
+  return "<div class='rg-capa'>"+(logo?"<img class='rg-logo' alt='' src='"+logo+"'>":"")+
+    "<div class='rg-empresa'>"+GIBA.nome.toUpperCase()+"<small>"+GIBA.ramo+"</small></div>"+
+    "<h1>Relatório técnico de atendimento</h1><p class='rg-sub'>Sistema de alarme · "+h(modelLabel())+"</p>"+
+    (capa?"<img class='rg-foto-capa' alt='' src='"+capa.src+"'>":"")+
+    "<table class='rg-t rg-t-capa'><tr><th>Cliente</th><td>"+h(r.cliente||"—")+"</td></tr><tr><th>Endereço</th><td>"+h(r.endereco||"—")+"</td></tr><tr><th>Data</th><td>"+h(fmtDate(r.data)||"—")+"</td></tr><tr><th>Técnico</th><td>"+h(r.tecnico||"—")+"</td></tr></table>"+
+    "<p class='rg-contato'>"+GIBA.nome+" · "+GIBA.fone+"</p></div>"+
+    "<div class='rg-corpo'>"+corpo+"<p class='rg-ref'>Referências: "+h(manualDoModelo())+"; ABNT NBR 5410; NR-10.<br>"+GIBA.nome+" · "+GIBA.fone+"</p></div>";
+}
+if($("pdf")){
+  $("pdf").onclick=()=>{
+    buildReport();
+    $("print-area").innerHTML=relatorioHTML();
+    const titulo=document.title,r=st.rep;
+    document.title="Relatório "+((r.cliente||"atendimento").replace(/[\\/:*?"<>|]+/g," ").trim())+" "+(r.data||"");
+    const volta=()=>{document.title=titulo;};
+    window.addEventListener("afterprint",volta,{once:true});
+    setTimeout(()=>{window.print();setTimeout(volta,1500);},50);
+  };
+}
 const REF={
   amt2010:`<p class="howto">No <strong>XAT 2000</strong>, use <span class="cmd">Prog</span> no lugar do primeiro <span class="cmd">Enter</span>. Entre antes no modo de programação com a senha do instalador.</p>
     <div class="tbl"><table>
@@ -1637,6 +1970,9 @@ const REF={
     <p class="foot">Fontes: Manual AMT 3010 (rev. 01/17), Guia de instalação AMT 3010 (01/17) e Guia do usuário AMT 3010 (02/11). Programação por computador: AMT Remoto, versão 6.0.9.49 (30/07/2024).</p>`
 };
 const BANCADA={"amt2010": "<div class=\"bcx\"><div class=\"bcx-h\">Bancada · esquemas e fichas</div><div class=\"bcx-l\"><a class=\"bcx-a\" href=\"consulta.html#esq=intelbras:0\">Modo 0</a><a class=\"bcx-a\" href=\"consulta.html#esq=intelbras:1\">Modo 1</a><a class=\"bcx-a\" href=\"consulta.html#esq=intelbras:2\">Modo 2</a><a class=\"bcx-a\" href=\"consulta.html#esq=intelbras:3\">Modo 3</a><a class=\"bcx-a\" href=\"consulta.html#esq=intelbras:4\">Modo 4</a><a class=\"bcx-a\" href=\"consulta.html#esq=intelbras:5\">Modo 5</a><a class=\"bcx-a\" href=\"consulta.html#esq=intelbras:6\">Modo 6</a><a class=\"bcx-a\" href=\"consulta.html#esq=intelbras:7\">Modo 7</a><a class=\"bcx-a\" href=\"consulta.html#extra=intelbras:zona de teclado\">Zona de teclado</a><a class=\"bcx-a\" href=\"consulta.html#extra=intelbras:limites el\">Limites elétricos</a><a class=\"bcx-a\" href=\"consulta.html#extra=intelbras:o da sirene\">Resistor da sirene</a><a class=\"bcx-a\" href=\"consulta.html#extra=intelbras:modo de opera\">Modo de operação da zona</a><a class=\"bcx-a\" href=\"consulta.html#extra=intelbras:sem fio\">Sem fio</a><a class=\"bcx-a\" href=\"consulta.html#extra=intelbras:esqueceu a senha\">Reset de senha</a><a class=\"bcx-a\" href=\"consulta.html#cid=intelbras\">Códigos Contact ID</a></div></div><h3>Limites elétricos</h3><div class='tbl bcx-t'><table><tr><th>Item</th><th>Valor</th></tr><tr><td>Saída auxiliar (AUX)</td><td class='v'>1,2 A</td></tr><tr><td>Sirene sem bateria</td><td class='v'>200 mA</td></tr><tr><td>Sirene com bateria</td><td class='v'>1 A</td></tr><tr><td>PGM 1 e 2</td><td class='v'>50 mA a 13 Vdc</td></tr><tr><td>Barramento T1/T2</td><td class='v'>4×26 AWG, 100 m, 40 Ω</td></tr><tr><td>Resistores de zona</td><td class='v'>2K2 · 3K9 na 2ª zona do par</td></tr><tr><td>Segunda zona do par</td><td class='v'>zona 5 na 2010/2110 · 11 na 2018</td></tr></table></div><p class='howto'>Manual AMT 2010/2110/2018 rev. 01-22, itens 3.6 e 3.10.</p>", "amt2018eg": "<div class=\"bcx\"><div class=\"bcx-h\">Bancada · esquemas e fichas</div><div class=\"bcx-l\"><a class=\"bcx-a\" href=\"consulta.html#esq=intelbras:0\">Modo 0</a><a class=\"bcx-a\" href=\"consulta.html#esq=intelbras:1\">Modo 1</a><a class=\"bcx-a\" href=\"consulta.html#esq=intelbras:2\">Modo 2</a><a class=\"bcx-a\" href=\"consulta.html#esq=intelbras:3\">Modo 3</a><a class=\"bcx-a\" href=\"consulta.html#esq=intelbras:4\">Modo 4</a><a class=\"bcx-a\" href=\"consulta.html#esq=intelbras:5\">Modo 5</a><a class=\"bcx-a\" href=\"consulta.html#esq=intelbras:6\">Modo 6</a><a class=\"bcx-a\" href=\"consulta.html#esq=intelbras:7\">Modo 7</a><a class=\"bcx-a\" href=\"consulta.html#extra=intelbras:zona de teclado\">Zona de teclado</a><a class=\"bcx-a\" href=\"consulta.html#extra=intelbras:limites el\">Limites elétricos</a><a class=\"bcx-a\" href=\"consulta.html#extra=intelbras:o da sirene\">Resistor da sirene</a><a class=\"bcx-a\" href=\"consulta.html#extra=intelbras:modo de opera\">Modo de operação da zona</a><a class=\"bcx-a\" href=\"consulta.html#extra=intelbras:sem fio\">Sem fio</a><a class=\"bcx-a\" href=\"consulta.html#extra=intelbras:esqueceu a senha\">Reset de senha</a><a class=\"bcx-a\" href=\"consulta.html#cid=intelbras\">Códigos Contact ID</a></div></div><h3>Limites elétricos</h3><div class='tbl bcx-t'><table><tr><th>Item</th><th>Valor</th></tr><tr><td>Saída auxiliar (AUX)</td><td class='v'>1,2 A</td></tr><tr><td>Sirene sem bateria</td><td class='v'>400 mA</td></tr><tr><td>Sirene com bateria</td><td class='v'>1 A</td></tr><tr><td>PGM</td><td class='v'>50 mA a 13 Vdc</td></tr><tr><td>Resistores de zona</td><td class='v'>2K2 · 3K9 na 2ª zona do par</td></tr></table></div><p class='howto'>Manual AMT 2018E / 2018EG / 2118EG rev. 02-25, itens 4.9 e 4.10. Repare: a sirene sem bateria é 400 mA aqui, contra 200 mA na 2010/2110/2018.</p>", "amt3010": "<div class=\"bcx\"><div class=\"bcx-h\">Bancada · esquemas e fichas</div><div class=\"bcx-l\"><a class=\"bcx-a\" href=\"consulta.html#esq=intelbras:0\">Modo 0</a><a class=\"bcx-a\" href=\"consulta.html#esq=intelbras:1\">Modo 1</a><a class=\"bcx-a\" href=\"consulta.html#esq=intelbras:2\">Modo 2</a><a class=\"bcx-a\" href=\"consulta.html#esq=intelbras:3\">Modo 3</a><a class=\"bcx-a\" href=\"consulta.html#esq=intelbras:4\">Modo 4</a><a class=\"bcx-a\" href=\"consulta.html#esq=intelbras:5\">Modo 5</a><a class=\"bcx-a\" href=\"consulta.html#esq=intelbras:6\">Modo 6</a><a class=\"bcx-a\" href=\"consulta.html#esq=intelbras:7\">Modo 7</a><a class=\"bcx-a\" href=\"consulta.html#extra=intelbras:zona de teclado\">Zona de teclado</a><a class=\"bcx-a\" href=\"consulta.html#extra=intelbras:limites el\">Limites elétricos</a><a class=\"bcx-a\" href=\"consulta.html#extra=intelbras:o da sirene\">Resistor da sirene</a><a class=\"bcx-a\" href=\"consulta.html#extra=intelbras:modo de opera\">Modo de operação da zona</a><a class=\"bcx-a\" href=\"consulta.html#extra=intelbras:sem fio\">Sem fio</a><a class=\"bcx-a\" href=\"consulta.html#extra=intelbras:esqueceu a senha\">Reset de senha</a><a class=\"bcx-a\" href=\"consulta.html#cid=intelbras\">Códigos Contact ID</a></div></div><p class='howto'>Os oito modos de ligação e os valores 2K2 e 3K9 são os mesmos da linha AMT. Os limites elétricos desta central não foram conferidos no manual dela — confirme no guia rev. 02-11 antes de usar número em laudo.</p>", "amt4010": "<div class=\"bcx\"><div class=\"bcx-h\">Bancada · esquemas e fichas</div><div class=\"bcx-l\"><a class=\"bcx-a\" href=\"consulta.html#esq=intelbras:0\">Modo 0</a><a class=\"bcx-a\" href=\"consulta.html#esq=intelbras:1\">Modo 1</a><a class=\"bcx-a\" href=\"consulta.html#esq=intelbras:2\">Modo 2</a><a class=\"bcx-a\" href=\"consulta.html#esq=intelbras:3\">Modo 3</a><a class=\"bcx-a\" href=\"consulta.html#esq=intelbras:4\">Modo 4</a><a class=\"bcx-a\" href=\"consulta.html#esq=intelbras:5\">Modo 5</a><a class=\"bcx-a\" href=\"consulta.html#esq=intelbras:6\">Modo 6</a><a class=\"bcx-a\" href=\"consulta.html#esq=intelbras:7\">Modo 7</a><a class=\"bcx-a\" href=\"consulta.html#extra=intelbras:zona de teclado\">Zona de teclado</a><a class=\"bcx-a\" href=\"consulta.html#extra=intelbras:limites el\">Limites elétricos</a><a class=\"bcx-a\" href=\"consulta.html#extra=intelbras:o da sirene\">Resistor da sirene</a><a class=\"bcx-a\" href=\"consulta.html#extra=intelbras:modo de opera\">Modo de operação da zona</a><a class=\"bcx-a\" href=\"consulta.html#extra=intelbras:sem fio\">Sem fio</a><a class=\"bcx-a\" href=\"consulta.html#extra=intelbras:esqueceu a senha\">Reset de senha</a><a class=\"bcx-a\" href=\"consulta.html#cid=intelbras\">Códigos Contact ID</a></div></div><h3>Limites elétricos</h3><div class='tbl bcx-t'><table><tr><th>Item</th><th>Valor</th></tr><tr><td>Sirene com bateria</td><td class='v'>1 A</td></tr><tr><td>Sirene sem bateria</td><td class='v'>400 mA pulsantes</td></tr><tr><td>PGM da central</td><td class='v'>50 mA</td></tr><tr><td>Bateria abaixo de 10 V</td><td class='v'>desliga sirene e auxiliar</td></tr><tr><td>Expansor XEZ / XEP</td><td class='v'>12–15 V · aux 900 mA · usa 47 mA</td></tr></table></div><p class='howto'>Manual AMT 4010 Smart / SmartNet rev. 01-26, itens 3.4, 3.5, 3.8 e 3.19.</p><h3>Sirene e auxiliar são ajustáveis aqui</h3><div class='tbl bcx-t'><table><tr><th>Item</th><th>Valor</th></tr><tr><td>Ajuste 0</td><td class='v'>sirene 1,0 A · auxiliar 0,5 A</td></tr><tr><td>Ajuste 1</td><td class='v'>1,0 A sirene · 1,0 A aux — fábrica</td></tr><tr><td>Ajuste 2</td><td class='v'>sirene 1,3 A · auxiliar 0,7 A</td></tr><tr><td>Ajuste 3</td><td class='v'>sirene 1,5 A · auxiliar 0,5 A</td></tr></table></div><p class='howto'>Item 3.4. Esta central não tem AUX fixo como a linha clássica: você escolhe como dividir a corrente. Sirene maior custa alimentação de sensor, e vice-versa.</p><h3>Zonas e barramentos</h3><div class='tbl bcx-t'><table><tr><th>Item</th><th>Valor</th></tr><tr><td>Zonas da placa</td><td class='v'>1 a 4, ou 1 a 8 com duplicação</td></tr><tr><td>Segunda zona do par</td><td class='v'>5, 6, 7 e 8 — não 11</td></tr><tr><td>Zonas de teclado</td><td class='v'>9 a 16 · 2 por teclado, sempre simples</td></tr><tr><td>Expansor XEZ 4008</td><td class='v'>17 a 64 · até 6, fonte própria em cada</td></tr><tr><td>Barramento T1/T2</td><td class='v'>4×26 AWG · 100 m · 40 Ω</td></tr><tr><td>Barramento A-B (RS485)</td><td class='v'>par trançado blindado 22–24 AWG · 1 km</td></tr><tr><td>RS485: topologia</td><td class='v'>cascata · máx. 18 dispositivos</td></tr><tr><td>RS485: resistor de casamento</td><td class='v'>JP2 ou JP6, só no último</td></tr></table></div><p class='howto'>Itens 3.6, 3.8, 3.11, 3.13, 3.14 e 3.16. <strong>Atenção ao desenho dos modos 4 a 7 no Bancada:</strong> lá a segunda zona do par aparece como zona 11, que é a numeração da linha AMT clássica. Nesta central é 5 a 8. O circuito e os valores de resistor são os mesmos.</p>", "axpro": "<div class=\"bcx\"><div class=\"bcx-h\">Bancada · esquemas e fichas</div><div class=\"bcx-l\"><a class=\"bcx-a\" href=\"consulta.html#extra=hikvision:precau\">Precauções de instalação</a><a class=\"bcx-a\" href=\"consulta.html#extra=hikvision:falhas que o painel\">Falhas que o painel vigia</a><a class=\"bcx-a\" href=\"consulta.html#extra=hikvision:rssi\">As duas escalas de RSSI</a><a class=\"bcx-a\" href=\"consulta.html#extra=hikvision:falha ao armar\">Causas de falha ao armar</a><a class=\"bcx-a\" href=\"consulta.html#cid=hikvision\">Códigos SIA e CID</a><a class=\"bcx-a\" href=\"consulta.html#mod=digital:home\">Configuração pelos aplicativos</a></div></div><p class='howto'>Central sem fio: não tem borne de zona nem resistor de final de linha, então os esquemas de ligação do Bancada não se aplicam aqui.</p>", "active32": "<div class=\"bcx\"><div class=\"bcx-h\">Bancada · esquemas e fichas</div><div class=\"bcx-l\"><a class=\"bcx-a\" href=\"consulta.html#esq=jfl:1\">Sem resistor</a><a class=\"bcx-a\" href=\"consulta.html#esq=jfl:2\">Com resistor</a><a class=\"bcx-a\" href=\"consulta.html#esq=jfl:3\">Dupla em paralelo</a><a class=\"bcx-a\" href=\"consulta.html#esq=jfl:4\">Tamper + resistor</a><a class=\"bcx-a\" href=\"consulta.html#esq=jfl:5\">Dupla com tamper</a><a class=\"bcx-a\" href=\"consulta.html#extra=jfl:limites de sirene\">Limites por modelo</a><a class=\"bcx-a\" href=\"consulta.html#extra=jfl:cabo da zona\">Cabo da zona</a><a class=\"bcx-a\" href=\"consulta.html#extra=jfl:bateria segura\">Autonomia de bateria</a><a class=\"bcx-a\" href=\"consulta.html#extra=jfl:433 mhz\">Sem fio 433 e Duo</a><a class=\"bcx-a\" href=\"consulta.html#extra=jfl:barramento\">Barramento</a><a class=\"bcx-a\" href=\"consulta.html#extra=jfl:tipos e atributos\">Tipos de zona</a><a class=\"bcx-a\" href=\"consulta.html#extra=jfl:senhas de f\">Senhas e reset</a><a class=\"bcx-a\" href=\"consulta.html#extra=jfl:lista de problemas\">Lista de problemas</a><a class=\"bcx-a\" href=\"consulta.html#extra=jfl:entrada liga\">Entrada liga</a><a class=\"bcx-a\" href=\"consulta.html#cid=jfl\">Códigos Contact ID</a></div></div><h3>Resistores e limites</h3><div class='tbl bcx-t'><table><tr><th>Item</th><th>Valor</th></tr><tr><td>Zonas 1 a 4</td><td class='v'>2K2</td></tr><tr><td>Zonas 5 a 8</td><td class='v'>3K3</td></tr><tr><td>Fim de linha na zona dupla com tamper</td><td class='v'>1K</td></tr><tr><td>Sirene — Active Full 32</td><td class='v'>200 mA · desliga em 250 mA</td></tr><tr><td>Laço da zona com resistor</td><td class='v'>máx. 100 Ω</td></tr><tr><td>Laço sem resistor e sem zona dupla</td><td class='v'>máx. 1 kΩ</td></tr><tr><td>Tempo mínimo de abertura</td><td class='v'>250 ms</td></tr></table></div><p class='howto'>Manual Active 32 Duo, item 4.9, e manual consolidado rev. 17, itens 26.2 e 26.3. Na Active 20 a divisão é zonas 1 a 9 com 2K2 e 11 a 19 com 3K3.</p>", "active20": "<div class=\"bcx\"><div class=\"bcx-h\">Bancada · esquemas e fichas</div><div class=\"bcx-l\"><a class=\"bcx-a\" href=\"consulta.html#esq=jfl:1\">Sem resistor</a><a class=\"bcx-a\" href=\"consulta.html#esq=jfl:2\">Com resistor</a><a class=\"bcx-a\" href=\"consulta.html#esq=jfl:3\">Dupla em paralelo</a><a class=\"bcx-a\" href=\"consulta.html#esq=jfl:4\">Tamper + resistor</a><a class=\"bcx-a\" href=\"consulta.html#esq=jfl:5\">Dupla com tamper</a><a class=\"bcx-a\" href=\"consulta.html#extra=jfl:limites de sirene\">Limites por modelo</a><a class=\"bcx-a\" href=\"consulta.html#extra=jfl:cabo da zona\">Cabo da zona</a><a class=\"bcx-a\" href=\"consulta.html#extra=jfl:bateria segura\">Autonomia de bateria</a><a class=\"bcx-a\" href=\"consulta.html#extra=jfl:433 mhz\">Sem fio 433 e Duo</a><a class=\"bcx-a\" href=\"consulta.html#extra=jfl:barramento\">Barramento</a><a class=\"bcx-a\" href=\"consulta.html#extra=jfl:tipos e atributos\">Tipos de zona</a><a class=\"bcx-a\" href=\"consulta.html#extra=jfl:senhas de f\">Senhas e reset</a><a class=\"bcx-a\" href=\"consulta.html#extra=jfl:lista de problemas\">Lista de problemas</a><a class=\"bcx-a\" href=\"consulta.html#extra=jfl:entrada liga\">Entrada liga</a><a class=\"bcx-a\" href=\"consulta.html#cid=jfl\">Códigos Contact ID</a></div></div><h3>Resistores e limites</h3><div class='tbl bcx-t'><table><tr><th>Item</th><th>Valor</th></tr><tr><td>Zonas 1 a 9</td><td class='v'>2K2</td></tr><tr><td>Zonas 11 a 19</td><td class='v'>3K3</td></tr><tr><td>Fim de linha na zona dupla com tamper</td><td class='v'>1K</td></tr><tr><td>Saída auxiliar — Active 20 Ultra</td><td class='v'>800 mA · desliga em 1 A</td></tr><tr><td>Sirene — Active 20 Ultra</td><td class='v'>1,4 A · desliga em 1,6 A</td></tr><tr><td>Laço da zona com resistor</td><td class='v'>máx. 100 Ω</td></tr></table></div><p class='howto'>Manual consolidado da linha Active rev. 17, itens 26.2 e 26.3.</p>", "ecr18": "<div class=\"bcx\"><div class=\"bcx-h\">Bancada · esquemas e fichas</div><div class=\"bcx-l\"><a class=\"bcx-a\" href=\"consulta.html#extra=jfl:eletrificador\">Eletrificador na zona da central</a><a class=\"bcx-a\" href=\"consulta.html#extra=jfl:tipos e atributos\">Tipos de zona</a><a class=\"bcx-a\" href=\"consulta.html#mod=prot:home\">Proteção elétrica e aterramento</a><a class=\"bcx-a\" href=\"consulta.html#mod=normas:home\">Normas e regulamentos</a></div></div><p class='howto'>O eletrificador entra na central por zonas de monitoramento: tipo 17 monitora o disparo e tipo 18 monitora o arme e desarme da cerca. O Bancada traz o esquema dessa integração e a Lei 13.477/2017, que rege cerca elétrica em muro.</p>", "ecr8": "<div class=\"bcx\"><div class=\"bcx-h\">Bancada · esquemas e fichas</div><div class=\"bcx-l\"><a class=\"bcx-a\" href=\"consulta.html#extra=jfl:eletrificador\">Eletrificador na zona da central</a><a class=\"bcx-a\" href=\"consulta.html#extra=jfl:tipos e atributos\">Tipos de zona</a><a class=\"bcx-a\" href=\"consulta.html#mod=prot:home\">Proteção elétrica e aterramento</a><a class=\"bcx-a\" href=\"consulta.html#mod=normas:home\">Normas e regulamentos</a></div></div><p class='howto'>O eletrificador entra na central por zonas de monitoramento: tipo 17 monitora o disparo e tipo 18 monitora o arme e desarme da cerca. O Bancada traz o esquema dessa integração e a Lei 13.477/2017, que rege cerca elétrica em muro.</p>"};
+BANCADA["amt8000"]="<div class=\"bcx\"><div class=\"bcx-h\">Bancada · esquemas e fichas</div><div class=\"bcx-l\"><a class=\"bcx-a\" href=\"consulta.html#cid=intelbras\">Códigos Contact ID</a><a class=\"bcx-a\" href=\"consulta.html#mod=prot:home\">Proteção elétrica e aterramento</a><a class=\"bcx-a\" href=\"consulta.html#mod=digital:home\">Configuração pelos aplicativos</a></div></div><p class='howto'>Central sem fio: não tem borne de zona nem resistor de fim de linha, então os esquemas de ligação do Bancada não se aplicam. A tabela Contact ID do Bancada é a da linha AMT; a AMT 8000 usa os mesmos códigos principais (301 rede, 302 bateria, 147 supervisão, 383 tamper, 384 bateria de dispositivo, 354 falha ao comunicar).</p>";
+BANCADA["elc6012"]="<div class=\"bcx\"><div class=\"bcx-h\">Bancada · esquemas e fichas</div><div class=\"bcx-l\"><a class=\"bcx-a\" href=\"consulta.html#extra=jfl:eletrificador\">Eletrificador na zona da central</a><a class=\"bcx-a\" href=\"consulta.html#mod=prot:home\">Proteção elétrica e aterramento</a><a class=\"bcx-a\" href=\"consulta.html#mod=normas:home\">Normas e regulamentos</a></div></div><p class='howto'>As saídas STATUS DISP. e STATUS CERCA do ELC 6012 NET levam o disparo e o arme da cerca para uma central de alarme (15 Vdc, 50 mA, até 100 m).</p>";
+BANCADA["gennocloud"]="<div class=\"bcx\"><div class=\"bcx-h\">Bancada · esquemas e fichas</div><div class=\"bcx-l\"><a class=\"bcx-a\" href=\"consulta.html#mod=prot:home\">Proteção elétrica e aterramento</a><a class=\"bcx-a\" href=\"consulta.html#mod=normas:home\">Normas e regulamentos</a></div></div><p class='howto'>Os esquemas de zona do Bancada são da JFL e da Intelbras. Na Cloud Alarm a zona dupla usa 1K (zonas 1 a 5) e 2K2 (zonas 6 a 10), em série com cada sensor.</p>";
 function renderRef(){const k=curModelId();$("refbody").innerHTML=(isFlat()?(FLAT[k]||{}).ref||"":(REF[k]||""))+(BANCADA[k]||"");}
 function switchModel(id){
   if(id==loadedModel)return;
@@ -1652,7 +1988,9 @@ const BRANDS=[
     {id:"amt2010",name:"AMT 2010 / 2110 / 2018",desc:"Teclados XAT 2000, XAT 3000 LED e XAT 2000/4000 LCD · manual rev. 01/22",ready:true},
     {id:"amt2018eg",name:"AMT 2018 E / 2018 EG",desc:"Centrais monitoradas com Ethernet (E) e Ethernet + GPRS (EG) · teclados XAT 2000 e XAT 2000 LCD · manual 11779-02",ready:true},
     {id:"amt4010",name:"AMT 4010 SMART / SMART NET",desc:"Até 64 zonas · barramentos T1/T2 e A-B (RS485) · Ethernet e GPRS opcional · guia unificado 01/26 e tutoriais técnicos",ready:true},
-    {id:"amt3010",name:"AMT 3010",desc:"Central monitorada · teclados XAT 2000 e XAT 2000 LCD · guia do usuário rev. 02/11",ready:true}
+    {id:"amt3010",name:"AMT 3010",desc:"Central monitorada · teclados XAT 2000 e XAT 2000 LCD · guia do usuário rev. 02/11",ready:true},
+    {id:"amt8000",name:"AMT 8000",desc:"Central sem fio 915–928 MHz · teclado XAT 8000 · Ethernet, Wi-Fi e 2G/3G · manual rev. 09/20 e 01/26",ready:true},
+    {id:"elc6012",name:"Eletrificador ELC 6012 NET",desc:"Cerca elétrica 12 / 18 kV · setor de alarme · Wi-Fi Connect · LEDs LIGADO, CERCA, ALARME e CLOUD · manual rev. 04/26",ready:true}
   ]},
   {id:"hikvision",name:"Hikvision",models:[
     {id:"axpro",name:"AX PRO",desc:"Central sem fio · LAN, Wi-Fi e 4G/GPRS · configuração pelo Hik-Connect / Hik-ProConnect e web · manual v1.2.7 (2022)",ready:true}
@@ -1662,6 +2000,9 @@ const BRANDS=[
     {id:"active20",name:"Active 20 Ultra / 20 GPRS",desc:"Teclado de LEDs TEC-100 / TEC-100R ou LCD · tecla PROB · manual resumido v2.2",ready:true},
     {id:"ecr18",name:"Eletrificador ECR 18 Plus / 18i Plus",desc:"Cerca elétrica 18 kV · 0,5 J / 4 J · LEDs REDE, BATERIA, PULSO, ZONA e ARMADO · versão 2.3+",ready:true},
     {id:"ecr8",name:"Eletrificador ECR-8 Plus",desc:"Cerca elétrica 8 kV · 1,2 J · LEDs LIGADO, PULSO, REDE e BATERIA · rev. 07",ready:true}
+  ]},
+  {id:"genno",name:"Genno (Nice)",models:[
+    {id:"gennocloud",name:"Cloud Alarm (Cloud 6 / Cloud 10)",desc:"Central com teclado na tampa · LEDs REDE e BATERIA · zonas nas teclas · GPRS opcional para o app · manual 30005761",ready:true}
   ]}
 ];
 let nav={brand:null,model:null};
@@ -1716,5 +2057,6 @@ renderBrands();
 <script>
 if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{});});}
 </script>
+<div id="print-area" aria-hidden="true"></div>
 </body>
 </html>

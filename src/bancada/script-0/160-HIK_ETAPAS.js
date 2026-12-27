@@ -1,0 +1,132 @@
+
+// Hikvision AX PRO — extraído do manual oficial UD25814B v1.2.9 (31/05/2023)
+const HIK_ETAPAS = [
+{id:"h1", n:"01", t:"Onde o painel pode e não pode ficar",
+ dur:"Antes de fixar qualquer coisa",
+ porque:"Aqui não existe fiação para compensar posição ruim. Todo o sistema depende de rádio, e o manual abre com sete precauções justamente porque metal e obstrução derrubam o alcance de forma que não se recupera depois.",
+ passos:[
+  {t:"Nunca em superfície metálica", d:"O manual proíbe instalar o dispositivo sobre superfícies metálicas. Portão, quadro de energia e estrutura metálica estão fora."},
+  {t:"Nunca direto no chão", d:"Evite colocar o dispositivo diretamente no piso."},
+  {t:"Não pode ser envolvido em metal", d:"O dispositivo não pode ser embrulhado ou fechado dentro de metal. Caixa metálica de proteção mata o rádio."},
+  {t:"50 cm livres em volta", d:"Evite obstruções num raio de 50 cm ao redor do dispositivo, exceto a própria superfície de instalação."},
+  {t:"Instalação vertical", d:"A instalação vertical é a recomendada pelo fabricante."},
+  {t:"Repetidor fica no meio do caminho", d:"O repetidor precisa ser instalado entre o painel de controle e o periférico. Não adianta pendurar o repetidor ao lado do painel."},
+  {t:"Cena típica do manual", d:"A figura de instalação típica do manual posiciona cinco elementos: painel AX PRO, repetidor, detector PIR, sirene e sensor magnético."}],
+ erros:[
+  "Painel dentro do quadro de energia ou em caixa metálica — é a instalação mais comum e a que mais derruba periférico.",
+  "Painel encostado na parede atrás de um armário: viola a regra dos 50 cm livres.",
+  "Instalar o repetidor perto do painel em vez de entre o painel e o periférico problemático."],
+ teste:"Antes de parafusar, segure o painel na posição escolhida e meça o sinal do periférico mais distante. A próxima etapa mostra como ler esse número.",
+ fonte:"UD25814B AX PRO User Manual v1.2.9, itens 1.1 e 1.2"},
+
+{id:"h2", n:"02", t:"Medir o sinal antes de fixar",
+ dur:"A etapa que separa instalação boa de retorno em garantia",
+ porque:"O AX PRO informa a intensidade do sinal em RSSI, com faixas definidas pela norma EN 50131-5-3. Instalar em faixa amarela ou vermelha funciona no dia da entrega e falha depois — o próprio manual traz isso como pergunta frequente.",
+ passos:[
+  {t:"Verde, RSSI ≥ 66 — pode instalar", d:"Sinal forte. É a única faixa que o manual classifica como adequada para instalar."},
+  {t:"Amarelo, RSSI 50 a 65 — não recomendado", d:"Sinal médio. O manual diz: não recomendado instalar, mas pode funcionar."},
+  {t:"Vermelho, RSSI 40 a 49 — não instalar", d:"Sinal fraco. Não é adequado instalar, mas funciona na maior parte do tempo. É exatamente esse 'na maior parte do tempo' que gera chamado."},
+  {t:"Vermelho piscando, RSSI abaixo de 40 — inválido", d:"Não é adequado instalar e não funciona normalmente."},
+  {t:"Não segure o detector com a mão ao medir", d:"O manual avisa: não envolva o detector com as mãos enquanto verifica a intensidade do sinal. A mão altera a leitura e você instala confiando num número errado."},
+  {t:"Meça com a casa no estado real de uso", d:"Pergunta 1 do FAQ do manual: por que o sinal está normal na instalação e pior no uso? Resposta: verifique se o ambiente muda entre a instalação e o uso real, como obstrução causada por portas e janelas fechadas."},
+  {t:"Se o periférico ficou offline depois", d:"Pergunta 2 do FAQ: ajuste a posição do painel e verifique se a intensidade do sinal é adequada; instale um repetidor entre o periférico offline e o painel; confira se os dispositivos foram instalados conforme as precauções."}],
+ erros:[
+  "Medir com a porta aberta e entregar a casa com a porta fechada. É literalmente o exemplo que o fabricante dá.",
+  "Aceitar amarelo para não ter que remanejar o painel.",
+  "Segurar o sensor na mão durante a medição e ler um valor melhor do que o real."],
+ teste:"Percorra cada ponto de detector com as portas e janelas na condição normal de uso e anote o RSSI de cada um. Ponto que não fechar em verde, resolva antes de fixar.",
+ fonte:"UD25814B AX PRO User Manual v1.2.9, item 1.3 e tabela RSSI (EN 50131-5-3 4.2.2)"},
+
+{id:"h3", n:"03", t:"Ativar o painel na conta certa",
+ dur:"A ordem aqui importa",
+ porque:"O AX PRO tem hierarquia de contas. Se você ativar direto na conta do cliente, perde o acesso de configuração e vai depender dele para qualquer ajuste. O manual define a ordem correta: instalador primeiro, cliente depois.",
+ passos:[
+  {t:"O painel deve ser adicionado primeiro a uma conta de instalador", d:"O manual é explícito: ao iniciar o dispositivo com Hik-Partner Pro ou Hik-Connect, o AX PRO deve sempre ser adicionado primeiro a uma conta de instalador. Depois o instalador convida e transfere a propriedade para o administrador."},
+  {t:"Crie o site no Hik-Partner Pro", d:"Site é o local onde o sistema de alarme está instalado. Crie com nome e endereço. O dono do site será o usuário final, tratado como administrador."},
+  {t:"Ativação por LAN ou SIM", d:"Conecte à Ethernet ou insira o SIM e ligue o painel. Ao energizar, o LED de energia fica verde; ao conectar na rede, o LED indicador fica verde. Depois escaneie o QR Code da etiqueta do painel."},
+  {t:"Ativação por Wi-Fi — o modo hotspot", d:"Durante a configuração, o celular se conecta a uma rede criada pelo painel chamada HAP_ seguido do número de série. Quando o painel anuncia por voz a saída do modo hotspot, a configuração avançou."},
+  {t:"Wi-Fi precisa ser estável", d:"O manual pede: conecte o celular ao Wi-Fi da casa e garanta que essa rede acesse a internet normalmente e tenha sinal estável. Se o sinal for instável, o painel pode não concluir a conexão antes do fim da contagem."},
+  {t:"Botão RESET fica na traseira", d:"Para trocar o Wi-Fi configurado: mude primeiro a rede do celular, depois pressione o RESET na traseira do painel. Ao ouvir a mensagem de entrada em modo hotspot, refaça a configuração."},
+  {t:"Onde ficam o QR Code e a senha", d:"O QR Code normalmente está impresso na etiqueta colada na tampa traseira do painel. A senha de usuário de rede tem de 8 a 16 caracteres; o nome, de 1 a 32."}],
+ erros:[
+  "Ativar direto na conta do cliente e depois não conseguir configurar nada remotamente.",
+  "Tentar configurar Wi-Fi num ponto de sinal fraco e culpar o painel pela falha de vínculo.",
+  "Perder a etiqueta com o QR Code antes de cadastrar."],
+ teste:"Confirme que o LED indicador está verde e que o painel aparece online no Hik-Partner Pro antes de sair do local. Só transfira para o cliente depois de terminar toda a configuração e os testes.",
+ fonte:"UD25814B AX PRO User Manual v1.2.9, itens 3.1, 3.2 e 4.1"},
+
+{id:"h4", n:"04", t:"Escolher o tipo de cada zona",
+ dur:"Onde o sistema ganha inteligência",
+ porque:"Diferente das centrais com fio, aqui o tipo de zona é escolhido por dispositivo, no aplicativo. O AX PRO tem onze tipos, e escolher errado é o que faz o cliente receber alarme falso ou não receber alarme nenhum.",
+ passos:[
+  {t:"Instant Zone", d:"Dispara o alarme imediatamente quando o sistema está armado."},
+  {t:"Delay Zone", d:"Zona temporizada, com tempo de saída, tempo de entrada e tempo de stay arm. É a rota de entrada e saída, tipicamente a porta principal, por onde o usuário passa para operar o teclado."},
+  {t:"Follow Zone", d:"Funciona como zona temporizada quando detecta algo durante o tempo de entrada do sistema; fora disso funciona como zona instantânea."},
+  {t:"Panic Zone", d:"Zona ativa 24 horas, armada ou não. Usada em locais com botão de pânico, detector de fumaça e detector de quebra de vidro."},
+  {t:"Fire Zone, Gas Zone e Medical Alarm", d:"Também 24 horas, armadas ou não, cada uma reportando seu tipo próprio de alarme."},
+  {t:"24-hour Zone", d:"Ativa o tempo todo com saída de som e luz quando há alarme, armada ou não. Usada em áreas de risco de incêndio com detectores de fumaça e sensores de temperatura."},
+  {t:"Keyswitch Zone", d:"Zona de chave, para armar e desarmar por acionamento externo. Pode operar por tempo de acionamento ou por estado da zona."},
+  {t:"Timeout Zone", d:"Ativa o tempo todo; gera alarme se a zona for acionada ou restaurada além do tempo configurado. Serve para pontos de acesso breve, como a porta de um abrigo de hidrante."},
+  {t:"Disabled", d:"Zona desabilitada, ignorando qualquer evento. Usada para desativar detector com defeito — e é isso que você usa em vez de arrancar o sensor."}],
+ erros:[
+  "Deixar a porta principal como zona instantânea: o cliente dispara o alarme toda vez que entra.",
+  "Usar zona 24 horas onde deveria ser instantânea, e o cliente não consegue mais desarmar aquele ponto.",
+  "Esquecer de desabilitar um detector defeituoso e conviver com alarme falso até o próximo chamado."],
+ teste:"Para cada zona configurada, acione o detector nas duas condições: sistema armado e desarmado. O comportamento tem que bater com o tipo que você escolheu.",
+ fonte:"UD25814B AX PRO User Manual v1.2.9, seção Zone Management e anexo I Detector Zone Types"},
+
+{id:"h5", n:"05", t:"Tempos e o limite de 45 segundos",
+ dur:"Programação com o cliente do lado",
+ porque:"O manual traz um limite que quase ninguém respeita e que é requisito de norma: o tempo de temporização não pode passar de 45 segundos para atender a EN 50131-1. Muita gente coloca 60 e sai achando que está ajudando o cliente.",
+ passos:[
+  {t:"Tempo de saída", d:"Dá tempo de sair pela zona sem disparar. Se a zona temporizada for acionada dentro do tempo de saída mas restaurar antes de acabar, o alarme não dispara e a zona arma normalmente."},
+  {t:"Tempo de entrada", d:"Dá tempo de entrar e desarmar sem alarme. Se a zona não for desarmada nem silenciada antes do fim do tempo de entrada, ela dispara."},
+  {t:"O teto de 45 segundos", d:"O manual instrui a garantir que o temporizador não seja maior que 45 segundos, para conformidade com a EN 50131-1."},
+  {t:"Stay Arm Delay Time", d:"O armar em permanência usa um tempo próprio de contagem, separado do tempo de saída normal."},
+  {t:"Auto arme com aviso sonoro", d:"Se ativado o aviso de contagem, o buzzer bipa devagar 2 minutos antes do arme automático e rápido 1 minuto antes. Vale ativar quando há arme automático programado."},
+  {t:"Double knock reduz alarme falso", d:"Se ativado, o alarme só dispara se o mesmo detector for acionado duas vezes dentro do intervalo configurado. Útil em ponto que dá disparo isolado sem motivo."},
+  {t:"Swinger Limit", d:"Quando o número de acionamentos do detector infravermelho passa do valor configurado, o alarme deixa de ser disparado, exceto alarmes de anti-mascaramento. Evita que um sensor com defeito inunde a monitoradora."}],
+ erros:[
+  "Programar 60 segundos de entrada e sair da conformidade com a norma sem perceber.",
+  "Não usar double knock num ponto que já demonstrou disparo isolado.",
+  "Programar auto arme sem o aviso sonoro de contagem — o cliente é surpreendido pelo sistema armando sozinho."],
+ teste:"Arme, saia pelo caminho real e volte cronometrando. Faça na velocidade do cliente. Se não couber em 45 segundos, o problema é o posicionamento do teclado ou do leitor de tag, não o tempo.",
+ fonte:"UD25814B AX PRO User Manual v1.2.9, Zone Management e Set Arming/Disarming Schedule"},
+
+{id:"h6", n:"06", t:"Comunicação e o que o painel vigia sozinho",
+ dur:"Configuração de rede e falhas",
+ porque:"O AX PRO usa LAN ou Wi-Fi como caminho principal e celular como reserva. Além disso ele tem uma lista de falhas que só são monitoradas se você marcar — deixar tudo desmarcado é entregar um painel que não avisa quando para de funcionar.",
+ passos:[
+  {t:"Caminho principal e reserva", d:"Transmissão primária por LAN ou Wi-Fi; secundária por GPRS ou 3G/4G LTE. No modo automático, a prioridade é rede cabeada, depois Wi-Fi, depois dados móveis."},
+  {t:"Marque as falhas que o painel deve vigiar", d:"Em Panel Fault Check você escolhe o que é monitorado: perda de bateria, bateria baixa, perda de LAN, perda de Wi-Fi, perda de celular, perda da rede elétrica do painel e desconexão de câmera IP. O sistema só verifica o que estiver selecionado."},
+  {t:"Report Delay evita falso positivo", d:"Se a falha voltar ao normal dentro do tempo de atraso configurado, nada é reportado. Útil em local com oscilação de energia."},
+  {t:"Nunca coloque o número do próprio SIM", d:"O manual avisa: não configure como destino o número do SIM que está dentro do painel, senão haverá cobrança anormal e o usuário vai arcar com ela."},
+  {t:"Vídeo por e-mail exige câmera vinculada", d:"O e-mail de alarme só vem com vídeo anexado se a zona estiver vinculada a uma câmera de rede."},
+  {t:"Monitoradora, quando houver", d:"O painel envia para ARC por SIA DC-09, com Contact ID e formato SIA. Ative o teste periódico para garantir que a conexão está viva, e configure o polling — se passar do tempo, o sistema reporta falha e aparece como offline."},
+  {t:"Detecção de interferência", d:"O painel detecta interferência de RF e envia mensagem quando ela atrapalha a comunicação. A sensibilidade dessa detecção é ajustável."}],
+ erros:[
+  "Entregar com Panel Fault Check todo desmarcado: o painel cai e ninguém fica sabendo.",
+  "Usar o número do próprio SIM do painel como destino de SMS e gerar conta para o cliente.",
+  "Prometer vídeo no e-mail sem ter vinculado câmera à zona."],
+ teste:"Desligue a rede cabeada e confirme que o painel migra para o caminho reserva. Force um evento e confirme com a monitoradora do outro lado — o LED verde não é confirmação de que o evento chegou.",
+ fonte:"UD25814B AX PRO User Manual v1.2.9, Chapter 2, Panel Fault Check e Communication"},
+
+{id:"h7", n:"07", t:"Walk test e entrega ao cliente",
+ dur:"Não pule nem a metade disso",
+ porque:"O AX PRO tem modo de teste próprio e um passo de entrega que não existe nas centrais com fio: transferir a propriedade do painel para a conta do cliente. Instalação sem essa transferência fica no seu nome.",
+ passos:[
+  {t:"Rode o walk test", d:"Em Manutenção, use Start Walk Test para verificar se os dispositivos estão funcionando corretamente. É o teste oficial do fabricante, melhor do que armar e disparar a casa."},
+  {t:"Confira status de cada periférico", d:"Cada zona mostra status do dispositivo, bateria, intensidade de sinal, temperatura e versão. Passe por todos antes de entregar."},
+  {t:"Limpe as falhas pendentes", d:"Resolva o que estiver na lista de falhas para o cliente receber o painel limpo."},
+  {t:"Transfira a propriedade", d:"No site, use Hand Over. Transferir entrega o dispositivo ao usuário, que passa a ser dono. Compartilhar apenas dá uso. Para entrega definitiva, use transferir."},
+  {t:"O cliente precisa aceitar", d:"O administrador abre o Hik-Connect, recebe a solicitação em notificações, e aceita. Só então o dispositivo aparece na lista dele."},
+  {t:"Combine o acesso do instalador", d:"O administrador pode cancelar a autorização do instalador quando quiser, e depois disso você precisa solicitar de novo. Deixe isso claro com o cliente antes de sair."},
+  {t:"Configure a senha de coação", d:"O painel aceita código de coação: ao digitá-lo, o sistema envia alarme de coação para a monitoradora, sem sinal sonoro nem visual. Explique o uso ao cliente."},
+  {t:"PIN do teclado", d:"A senha de teclado tem de 4 a 6 dígitos, sem restrição de combinação."}],
+ erros:[
+  "Sair sem transferir a propriedade — o painel continua vinculado a você.",
+  "Transferir antes de terminar a configuração e depois não conseguir mais acessar.",
+  "Não explicar a senha de coação, que é justamente a que salva alguém sob ameaça."],
+ teste:"O teste final é o cliente armando e desarmando sozinho, na sua frente, sem você tocar no aplicativo nem no teclado.",
+ fonte:"UD25814B AX PRO User Manual v1.2.9, Device Maintenance, itens 4.1.1 a 4.1.5 e User Management"}
+];

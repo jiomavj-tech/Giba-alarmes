@@ -1,0 +1,155 @@
+// Teste automático do Giba Alarmes: abre as duas páginas num navegador simulado (jsdom),
+// passa por todos os fabricantes e modelos, marca todas as falhas, preenche medições e
+// relatório, e falha se aparecer qualquer erro de script.
+// Uso: npm install jsdom   e depois   node tests/teste-app.js
+const fs = require("fs");
+const path = require("path");
+const { JSDOM, VirtualConsole } = require("jsdom");
+
+const RAIZ = path.resolve(__dirname, "..");
+let falhas = 0;
+const ok = (cond, msg) => { if (!cond) { falhas++; console.log("FALHOU: " + msg); } };
+
+function abrir(arquivo) {
+  const erros = [];
+  const vc = new VirtualConsole();
+  vc.on("jsdomError", e => erros.push(String(e && (e.stack || e.message) || e).split("\n")[0]));
+  vc.on("error", e => erros.push("console.error: " + e));
+  const html = fs.readFileSync(path.join(RAIZ, arquivo), "utf8");
+  const dom = new JSDOM(html, {
+    url: "https://teste.local/" + arquivo,
+    runScripts: "dangerously",
+    pretendToBeVisual: true,
+    virtualConsole: vc,
+    beforeParse(w) {
+      w.scrollTo = () => {};
+      w.HTMLElement.prototype.scrollIntoView = () => {};
+      w.matchMedia = w.matchMedia || (() => ({ matches: false, addListener() {}, removeListener() {}, addEventListener() {} }));
+      w.print = () => { w.__imprimiu = (w.__imprimiu || 0) + 1; };
+      w.alert = m => { w.__alertas = (w.__alertas || []).concat(String(m)); };
+      w.confirm = () => true;
+      w.open = () => null;
+    }
+  });
+  return { dom, w: dom.window, d: dom.window.document, erros };
+}
+const clicar = (w, el) => el.dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
+const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("input", { bubbles: true })); el.dispatchEvent(new w.Event("change", { bubbles: true })); };
+
+// ---------- diagnóstico ----------
+{
+  const { w, d, erros } = abrir("index.html");
+  const marcas = [...d.querySelectorAll("#brands .brand")].map(b => b.dataset.b);
+  ok(marcas.length >= 3, "tela inicial mostra os fabricantes");
+  const modelos = [];
+  for (const b of marcas) {
+    clicar(w, d.querySelector(`#brands .brand[data-b="${b}"]`));
+    const ms = [...d.querySelectorAll("#models .model")].filter(m => m.getAttribute("aria-disabled") != "true").map(m => m.dataset.m);
+    ok(ms.length > 0, "fabricante " + b + " tem modelos");
+    for (const m of ms) {
+      const casa = d.querySelector("#crumbs [data-nav=home]");
+      if (casa) clicar(w, casa);
+      clicar(w, d.querySelector(`#brands .brand[data-b="${b}"]`));
+      const bt = d.querySelector(`#models .model[data-m="${m}"]`);
+      clicar(w, bt);
+      ok(!d.getElementById("view-model").hidden, m + ": abre a tela do modelo");
+      // marca as falhas: nos modelos de lista, toca cada mensagem uma vez;
+      // nos de teclado de teclas, marca a categoria 1
+      const chips = [...d.querySelectorAll("#lcdlist [data-cat]")];
+      if (chips.length) chips.forEach(x => clicar(w, x));
+      else {
+        const k1 = d.querySelector('#pad [data-k="1"]');
+        if (k1) clicar(w, k1);
+      }
+      // medições
+      d.querySelectorAll("#meas input").forEach((inp, i) => digitar(w, inp, String(10 + i)));
+      // relatório
+      const nome = "<b>Zé & Cia \"Ltda\"</b>";
+      digitar(w, d.getElementById("r-cliente"), nome);
+      digitar(w, d.getElementById("r-diag"), "Teste automático");
+      const rep = d.getElementById("preview").value;
+      ok(rep.includes("Zé & Cia"), m + ": relatório traz o cliente");
+      ok(rep.length > 100, m + ": relatório tem conteúdo");
+      ok(rep.includes("FALHAS INDICADAS"), m + ": relatório traz as falhas marcadas");
+      ok(rep.includes("(48) 98476-2698"), m + ": relatório traz o telefone da Giba");
+      ok(!/Referências: Manual Intelbras AMT 2010/.test(rep) || /^amt2010$/.test(m), m + ": referência é o manual do próprio modelo");
+      // relatório em PDF (modelo Relatório 01)
+      const bp = d.getElementById("pdf");
+      ok(!!bp, m + ": tem o botão Relatório em PDF");
+      if (bp) {
+        clicar(w, bp);
+        const pa = d.getElementById("print-area").innerHTML;
+        ok(/Termo de entrega/.test(pa) && /Registro fotográfico/.test(pa) && /Identificação/.test(pa), m + ": PDF tem as seções do Relatório 01");
+        ok(pa.includes("Zé &amp; Cia") && !pa.includes("<b>Zé"), m + ": PDF mostra o nome do cliente sem virar código");
+        ok(pa.includes("98476-2698"), m + ": PDF tem o telefone da Giba");
+        ok(/rg-t/.test(pa) && /Falha/.test(pa), m + ": PDF tem a tabela de falhas");
+      }
+      modelos.push({ m, rep });
+      ["meas", "rep", "ref", "diag"].forEach(t => { const tb = d.querySelector(`.tabs [data-tab=${t}]`); if (tb) clicar(w, tb); });
+      ok(d.getElementById("refbody").innerHTML.length > 50, m + ": aba Comandos tem conteúdo");
+      if (w.__teste_extra) w.__teste_extra(m);
+    }
+  }
+  console.log("diagnóstico: " + modelos.length + " modelos percorridos: " + modelos.map(x => x.m).join(", "));
+  module.exports.modelos = modelos;
+  module.exports.janela = { w, d };
+  ok(erros.length == 0, "diagnóstico sem erro de script:\n  " + erros.slice(0, 5).join("\n  "));
+  if (process.env.MOSTRAR) modelos.forEach(x => { if (x.m == process.env.MOSTRAR) console.log(x.rep); });
+}
+
+// ---------- Bancada ----------
+// Navega como um técnico curioso: clica em tudo o que ainda não clicou; quando não
+// sobra nada novo na tela, abre a Bancada de novo do começo.
+{
+  const sig = x => x.tagName + JSON.stringify(x.dataset);
+  const vistos = new Set();
+  const todosErros = [];
+  let cliques = 0, aberturas = 0;
+  const LIMITE = +(process.env.LIMITE_BANCADA || 1500);
+  while (cliques < LIMITE && aberturas < 60) {
+    const { w, d, erros } = abrir("consulta.html");
+    aberturas++;
+    if (aberturas == 1) ok(d.body.textContent.length > 200, "Bancada abre com conteúdo");
+    let andou = false;
+    for (let passo = 0; passo < 200 && cliques < LIMITE; passo++) {
+      const alvo = [...d.querySelectorAll("*")].find(x => x.dataset && Object.keys(x.dataset).length && !vistos.has(sig(x)) && !x.matches("input,textarea,select"));
+      if (!alvo) break;
+      vistos.add(sig(alvo));
+      try { clicar(w, alvo); } catch (e) { erros.push(String(e)); }
+      cliques++; andou = true;
+    }
+    todosErros.push(...erros);
+    w.close();
+    if (!andou) break;
+  }
+  console.log("Bancada: " + cliques + " cliques em " + vistos.size + " botões diferentes");
+  ok(todosErros.length == 0, "Bancada sem erro de script:\n  " + [...new Set(todosErros)].slice(0, 5).join("\n  "));
+}
+
+// ---------- Bancada: decodificador Contact ID, relatório e backup ----------
+{
+  const { w, erros } = abrir("consulta.html");
+  const ler = w.cidLer, FAB = w.eval("FAB");
+  const comVerif = base => { const soma = base.split("").reduce((a, d) => a + (d === "0" ? 10 : +d), 0); let s = (15 - soma % 15) % 15; return base + (s === 0 ? "F" : s >= 10 ? "?" : String(s)); };
+  let base = "123418130100015", msg = comVerif(base);
+  if (/\d$/.test(msg)) {
+    const r = ler(msg, FAB.intelbras);
+    ok(r && r.ver === true, "Contact ID: dígito verificador confere");
+    ok(r.conta == "1234" && r.ev == "301" && r.ccc == "015" && /AC/.test(r.desc), "Contact ID: separa conta, evento e zona");
+    const errado = msg.slice(0, 15) + String((+msg[15] + 1) % 10);
+    ok(ler(errado, FAB.intelbras).ver === false, "Contact ID: acusa verificador errado");
+  }
+  ok(/rede AC/i.test(ler("E301").desc), "Contact ID: forma E301");
+  ok(ler("130", FAB.intelbras).fonteDesc == "tabela do fabricante", "Contact ID: usa a tabela da Intelbras primeiro");
+  ok(ler("1 130 01 003", FAB.jfl).fonteDesc == "tabela do fabricante", "Contact ID: casa com o formato da JFL (1130)");
+  ok(ler("401").quem == "Usuário", "Contact ID: 4xx mostra usuário");
+  ok(!!ler("12").erro && ler("abc") === null, "Contact ID: texto incompleto dá aviso");
+  const html = w.gerarHTMLRelatorio({ cliente: "<b>Zé</b>", endereco: "Rua \"A\"", data: "2026-12-27", checklist: [{ ok: true, item: "Sirene" }], criado: Date.now(), assinatura: "javascript:alert(1)" });
+  ok(!html.includes("<b>Zé") && html.includes("&lt;b&gt;Zé"), "Bancada: relatório baixado não transforma o nome em código");
+  ok(!html.includes("javascript:"), "Bancada: assinatura só aceita imagem");
+  ok(html.includes("98476-2698"), "Bancada: relatório baixado tem o telefone da Giba");
+  ok(erros.length == 0, "Bancada (testes de função) sem erro de script");
+}
+
+if (falhas) { console.log(falhas + " falha(s)"); process.exit(1); }
+console.log("tudo certo");
