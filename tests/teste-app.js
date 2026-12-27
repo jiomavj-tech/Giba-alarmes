@@ -53,10 +53,13 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
       const bt = d.querySelector(`#models .model[data-m="${m}"]`);
       clicar(w, bt);
       ok(!d.getElementById("view-model").hidden, m + ": abre a tela do modelo");
-      // marca tudo o que der para marcar
-      for (const sel of ["#lcdlist [data-cat]", "#pad [data-k]", "#pad button", "#zleds .zled"]) {
-        d.querySelectorAll(sel).forEach(x => { if (!x.disabled) clicar(w, x); });
-        d.querySelectorAll("#results [data-k], #catchips [data-c]").forEach(x => clicar(w, x));
+      // marca as falhas: nos modelos de lista, toca cada mensagem uma vez;
+      // nos de teclado de teclas, marca a categoria 1
+      const chips = [...d.querySelectorAll("#lcdlist [data-cat]")];
+      if (chips.length) chips.forEach(x => clicar(w, x));
+      else {
+        const k1 = d.querySelector('#pad [data-k="1"]');
+        if (k1) clicar(w, k1);
       }
       // medições
       d.querySelectorAll("#meas input").forEach((inp, i) => digitar(w, inp, String(10 + i)));
@@ -67,6 +70,20 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
       const rep = d.getElementById("preview").value;
       ok(rep.includes("Zé & Cia"), m + ": relatório traz o cliente");
       ok(rep.length > 100, m + ": relatório tem conteúdo");
+      ok(rep.includes("FALHAS INDICADAS"), m + ": relatório traz as falhas marcadas");
+      ok(rep.includes("(48) 98476-2698"), m + ": relatório traz o telefone da Giba");
+      ok(!/Referências: Manual Intelbras AMT 2010/.test(rep) || /^amt2010$/.test(m), m + ": referência é o manual do próprio modelo");
+      // relatório em PDF (modelo Relatório 01)
+      const bp = d.getElementById("pdf");
+      ok(!!bp, m + ": tem o botão Relatório em PDF");
+      if (bp) {
+        clicar(w, bp);
+        const pa = d.getElementById("print-area").innerHTML;
+        ok(/Termo de entrega/.test(pa) && /Registro fotográfico/.test(pa) && /Identificação/.test(pa), m + ": PDF tem as seções do Relatório 01");
+        ok(pa.includes("Zé &amp; Cia") && !pa.includes("<b>Zé"), m + ": PDF mostra o nome do cliente sem virar código");
+        ok(pa.includes("98476-2698"), m + ": PDF tem o telefone da Giba");
+        ok(/rg-t/.test(pa) && /Falha/.test(pa), m + ": PDF tem a tabela de falhas");
+      }
       modelos.push({ m, rep });
       ["meas", "rep", "ref", "diag"].forEach(t => { const tb = d.querySelector(`.tabs [data-tab=${t}]`); if (tb) clicar(w, tb); });
       ok(d.getElementById("refbody").innerHTML.length > 50, m + ": aba Comandos tem conteúdo");
@@ -107,6 +124,31 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
   }
   console.log("Bancada: " + cliques + " cliques em " + vistos.size + " botões diferentes");
   ok(todosErros.length == 0, "Bancada sem erro de script:\n  " + [...new Set(todosErros)].slice(0, 5).join("\n  "));
+}
+
+// ---------- Bancada: decodificador Contact ID, relatório e backup ----------
+{
+  const { w, erros } = abrir("consulta.html");
+  const ler = w.cidLer, FAB = w.eval("FAB");
+  const comVerif = base => { const soma = base.split("").reduce((a, d) => a + (d === "0" ? 10 : +d), 0); let s = (15 - soma % 15) % 15; return base + (s === 0 ? "F" : s >= 10 ? "?" : String(s)); };
+  let base = "123418130100015", msg = comVerif(base);
+  if (/\d$/.test(msg)) {
+    const r = ler(msg, FAB.intelbras);
+    ok(r && r.ver === true, "Contact ID: dígito verificador confere");
+    ok(r.conta == "1234" && r.ev == "301" && r.ccc == "015" && /AC/.test(r.desc), "Contact ID: separa conta, evento e zona");
+    const errado = msg.slice(0, 15) + String((+msg[15] + 1) % 10);
+    ok(ler(errado, FAB.intelbras).ver === false, "Contact ID: acusa verificador errado");
+  }
+  ok(/rede AC/i.test(ler("E301").desc), "Contact ID: forma E301");
+  ok(ler("130", FAB.intelbras).fonteDesc == "tabela do fabricante", "Contact ID: usa a tabela da Intelbras primeiro");
+  ok(ler("1 130 01 003", FAB.jfl).fonteDesc == "tabela do fabricante", "Contact ID: casa com o formato da JFL (1130)");
+  ok(ler("401").quem == "Usuário", "Contact ID: 4xx mostra usuário");
+  ok(!!ler("12").erro && ler("abc") === null, "Contact ID: texto incompleto dá aviso");
+  const html = w.gerarHTMLRelatorio({ cliente: "<b>Zé</b>", endereco: "Rua \"A\"", data: "2026-12-27", checklist: [{ ok: true, item: "Sirene" }], criado: Date.now(), assinatura: "javascript:alert(1)" });
+  ok(!html.includes("<b>Zé") && html.includes("&lt;b&gt;Zé"), "Bancada: relatório baixado não transforma o nome em código");
+  ok(!html.includes("javascript:"), "Bancada: assinatura só aceita imagem");
+  ok(html.includes("98476-2698"), "Bancada: relatório baixado tem o telefone da Giba");
+  ok(erros.length == 0, "Bancada (testes de função) sem erro de script");
 }
 
 if (falhas) { console.log(falhas + " falha(s)"); process.exit(1); }
