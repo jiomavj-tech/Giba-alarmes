@@ -183,6 +183,7 @@ function sld(lab,path,val,un,[min,max],step){
 function render(){
   const v=$("view"),b=$("bar");
   const T=S.mod+":"+S.tela;
+  if(S.mod==="lig"){renderLig(v,b);scrollSeMudou();return;}
 
   // ─── HOME GERAL ───
   if(S.mod==="home"){
@@ -191,6 +192,9 @@ function render(){
       <button class="card destaque" data-go="proj:home"><span class="tag t-jfl">◆</span><span class="card-b">
         <span class="card-t">Montar um projeto</span>
         <span class="card-s">Escolha a central e some os periféricos</span></span><span class="chev">›</span></button>
+      <button class="card destaque" data-go="lig:home"><span class="tag t-int">⇄</span><span class="card-b">
+        <span class="card-t">Ligar dois aparelhos</span>
+        <span class="card-s">Central, cerca, porteiro, fonte e fechadura: o que liga em quê</span></span><span class="chev">›</span></button>
       <button class="card destaque" data-go="ref:home"><span class="tag t-hik">⟳</span><span class="card-b">
         <span class="card-t">Reforma</span>
         <span class="card-s">O cliente já tem algo — o que falta para o que ele quer</span></span><span class="chev">›</span></button>
@@ -2021,7 +2025,7 @@ document.addEventListener("click",e=>{
   else if(d.lembrete){const [dias,cliente]=d.lembrete.split("|");
     baixar("lembrete.ics", gerarICS("Retorno técnico — "+cliente, +dias, "Gerado pelo Giba Alarmes"), "text/calendar;charset=utf-8");}
   else if(d.bkexport){
-    const pacote={versao:1,exportadoEm:new Date().toISOString(),equip:EQ,projetos:PROJ,precos:PRECOS,relatorios:RELAT};
+    const pacote={versao:1,exportadoEm:new Date().toISOString(),equip:EQ,projetos:PROJ,precos:PRECOS,relatorios:RELAT,ligTestes:lsGet("lig_testes",{})};
     baixar("bancada-backup-"+new Date().toISOString().slice(0,10)+".json", JSON.stringify(pacote,null,2), "application/json");
   }
   else if(d.bkimport){
@@ -2039,6 +2043,10 @@ document.addEventListener("click",e=>{
           if(!confirm("Backup de "+(p.exportadoEm?String(p.exportadoEm).slice(0,10):"data desconhecida")+" com "+resumo+". Isto substitui os dados atuais deste aparelho. Continuar?"))return;
           EQ=p.equip||[]; PROJ=p.projetos||[]; PRECOS=p.precos||{itens:[],horaValor:0}; RELAT=p.relatorios||[];
           salvarEQ();salvarPROJ();salvarPRECOS();salvarRELAT();
+          if(p.ligTestes&&typeof p.ligTestes==="object"&&!Array.isArray(p.ligTestes)){
+            const lt={}; Object.keys(p.ligTestes).forEach(k=>{const x=p.ligTestes[k];
+              if(x&&typeof x==="object")lt[String(k)]={data:String(x.data||"").slice(0,10)};});
+            lsSet("lig_testes",lt);}
           alert("Importado.");render();
         }catch(e){alert("Arquivo inválido.");}
       };
@@ -2169,6 +2177,9 @@ function abrirAtalho(){
       S.mod="ferr";S.tela="comparar";return true;
     }
     if(chave==="mod"){S.mod=a;S.tela=b2||"home";return true;}
+    if(chave==="lig"){
+      const L=ligEstado(); L.a=APARELHOS.some(x=>x.id===a)?a:null; L.b=APARELHOS.some(x=>x.id===b2)?b2:null;
+      S.mod="lig";S.tela="home";return true;}
   }catch(err){}
   return false;
 }

@@ -29,6 +29,19 @@ Na tela de códigos Contact ID de cada fabricante há um **decodificador**: cole
 monitoradora recebeu (16 dígitos, `E301`, ou só o código) e o app separa conta, qualificador, evento,
 partição e zona ou usuário, e confere o dígito verificador.
 
+### Ligar dois aparelhos
+
+Na Bancada, **Ligar dois aparelhos** cruza os bornes de dois manuais: central de alarme, eletrificador,
+vídeo porteiro, fonte de fechadura e fechadura. Para cada saída de um aparelho e entrada do outro,
+o app diz se liga direto, se precisa de relé ou fonte no meio, ou se não pode, com o passo a passo,
+o material e o aviso de cada manual. Cada ligação diz se está **descrita no manual** ou se é
+**dedução** dos dois manuais (essas pedem teste na bancada). O botão *Testei em campo e funcionou*
+guarda a marca no aparelho (entra no backup da Bancada).
+
+Os dados ficam em `src/bancada/script-0/500-LIGAR.js` (um aparelho por bloco, só com valores do
+manual oficial; valor que o manual não traz fica `null`) e as regras em `505-ligarRegras.js`.
+Atalho: `consulta.html#lig=amt2018eg:elc6012`. A tela **Manuais** lista os que o app usa e os que faltam.
+
 As duas telas funcionam sem internet depois do primeiro acesso.
 
 ## Como mudar o app

@@ -11,7 +11,9 @@ cerca:{
    fonte:"Manual ECR-18 Plus e 18i Plus, JFL"},
   {m:"JFL", mod:"ECR-18i Plus", nota:"Mesma família, com resistência máxima de perímetro maior: 13.000 Ω. Escolha este em perímetro longo.", conf:true,
    fonte:"Manual ECR-18 Plus e 18i Plus, JFL"},
-  {m:"Intelbras", mod:"Linha ELC", nota:"Eletrificadores Intelbras. Confirme na ficha do modelo específico se a saída de disparo é contato seco antes de ligar em zona.", conf:false,
+  {m:"Intelbras", mod:"ELC 6012 NET", nota:"STATUS DISP. é contato seco (atua NF) e STATUS CERCA também (NA com o sistema desativado). Ligue nas entradas ZONA e COM da central, cabo até 100 m e 80 Ω. A entrada ENT. LIGA aceita a PGM da central com negativo comum.", conf:true,
+   fonte:"Manual ELC 6012 NET (rev. 04-26), itens 4.1 e 4.2"},
+  {m:"Intelbras", mod:"Outros modelos ELC", nota:"Confirme na ficha do modelo específico se a saída de disparo é contato seco antes de ligar em zona.", conf:false,
    fonte:"Confirmar no datasheet do modelo"},
   {m:"—", mod:"Outros fabricantes", nota:"Qualquer eletrificador serve, desde que a saída de disparo seja contato seco e o produto tenha certificado do Inmetro conforme a NBR IEC 60335-2-76.", conf:false,
    fonte:"Confirmar no manual do equipamento"}
