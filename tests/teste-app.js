@@ -170,8 +170,8 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
   ok(fa && fa.nivel == "nao", "Ligar: saída FA (pulso) não serve para eletroímã");
   const kb = par(by("kb2411"), by("fe20150"))[0];
   ok(kb && kb.nivel == "direto" && kb.avisos.join(" ").includes("corpo do relé"), "Ligar: relé de fechadura sem corrente no manual manda ler o corpo do relé");
-  const gn = par(by("gennocloud"), by("fe20150"))[0];
-  ok(gn && gn.nivel == "rele", "Ligar: contato sem corrente e sem uso descrito não alimenta a fechadura");
+  ok(par(by("gennocloud"), by("fe20150")).length == 0 && par(by("ecr18"), by("kv6113")).length == 0, "Ligar: saída de estado (sirene, cerca) não abre porta");
+  ok(par(by("kv6113"), by("elc6012")).length == 0, "Ligar: relé de porteiro não arma cerca");
   const pk = par(by("amt2018eg"), by("kv6113"))[0];
   ok(pk && pk.nivel == "rele" && pk.passos.join(" ").includes("290 Ω"), "Ligar: PGM de 50 mA pede relé e calcula a bobina");
   const el = par(by("amt2018eg"), by("elc6012")).find(r => r.e.id == "entliga");

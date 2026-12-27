@@ -160,10 +160,25 @@ function ligRegra(A,s,B,e){
   return r;
 }
 
+// Para que serve cada saída e o que cada entrada aceita. Evita sugerir ligação
+// que funciona no fio mas não faz sentido (cerca disparada abrindo a porta).
+//   comando = saída programável de central (o técnico escolhe o evento)
+//   status  = informa um estado (disparo, arme, sirene): só serve para zona
+//   abrir   = abre porta ou portão (relé de porteiro, módulo de portão)
+function ligPapel(A,s){
+  if(s.papel) return s.papel;
+  if(A.tipo==="central") return "comando";
+  if(A.tipo==="cerca") return "status";
+  return "abrir";
+}
+function ligAceita(e){
+  if(e.aceita) return e.aceita;
+  return {zona:["comando","status","abrir"],contato:["comando","abrir"],liga:["comando"],carga:["comando","abrir"]}[e.tipo]||[];
+}
 // Tudo o que A pode comandar em B.
 function ligarPar(A,B){
   const out=[];
-  (A.saidas||[]).forEach(s=>(B.entradas||[]).filter(e=>!e.info).forEach(e=>{
+  (A.saidas||[]).forEach(s=>(B.entradas||[]).filter(e=>!e.info&&ligAceita(e).includes(ligPapel(A,s))).forEach(e=>{
     const r=ligRegra(A,s,B,e); if(r) out.push(r);}));
   const ord={direto:0,rele:1,nao:2};
   return out.sort((x,y)=>ord[x.nivel]-ord[y.nivel]);

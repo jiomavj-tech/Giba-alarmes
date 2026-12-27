@@ -101,7 +101,7 @@ const APARELHOS=[
  aux:{v:12,i:1},
  fonte:"Manual de instalação Genno Cloud Alarm (Nice, 30005761)",
  saidas:[
-  {id:"sir",nome:"Saída de sirene sem o jumper SIRENE (CM, NF, SIR)",tipo:"rele",v:null,i:null,doc:[],
+  {id:"sir",nome:"Saída de sirene sem o jumper SIRENE (CM, NF, SIR)",tipo:"rele",v:null,i:null,doc:[],papel:"status",
    quando:"a central dispara (é a saída de sirene)",
    obs:"Com o jumper SIRENE a saída dá 12 Vcc. Sem o jumper, o relé vira contato seco: CM comum, NF e SIR como NA. O manual não informa a corrente do contato."}],
  entradas:[
