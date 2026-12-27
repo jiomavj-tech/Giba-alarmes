@@ -23,8 +23,23 @@ lista, então reordenar o conteúdo não quebra o atalho.
 
 As duas telas funcionam sem internet depois do primeiro acesso.
 
-O arquivo `build.py` (fora do repositório) remonta tudo a partir do clone original e do
-`bancada.html`. Qualquer mudança deve ser feita lá e não direto nestes arquivos.
+## Como mudar o app
+
+Os arquivos publicados (`index.html` e `consulta.html`) são montados a partir da pasta `src/`:
+
+- `src/diagnostico/` monta o `index.html` (diagnóstico por fabricante e modelo);
+- `src/bancada/` monta o `consulta.html` (Bancada);
+- em cada uma, `pagina.html` é o molde e `script-N/` tem os pedaços do código, colados em ordem de nome.
+
+Cada modelo de central ou eletrificador do diagnóstico fica num arquivo próprio
+(`src/diagnostico/script-0/20-flat-*.js`). Depois de mudar qualquer arquivo de `src/`, rode:
+
+```
+python3 build.py           # monta as duas páginas
+python3 build.py --check   # confere se as páginas publicadas batem com src/
+```
+
+Nunca edite `index.html` ou `consulta.html` à mão: a próxima montagem apaga a mudança.
 
 Referências: manuais dos fabricantes, ABNT NBR 5410, ABNT NBR 14565 e NR-10.
 

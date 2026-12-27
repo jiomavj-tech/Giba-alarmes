@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Giba Alarmes</title>
+<meta name="description" content="Diagnóstico de centrais de alarme em campo: falhas, testes e relatório de atendimento.">
+<meta name="theme-color" content="#050708">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192-g2.png">
+<link rel="apple-touch-icon" href="icons/icon-180-g2.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Giba Alarmes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+:root{
+  --bg:#E9EDF1;
+  --surface:#F7F9FB;
+  --shell:#DCE1E6;
+  --ink:#18212B;
+  --muted:#56626F;
+  --line:#C5CDD6;
+  --key:#B9C1CA;
+  --key-ink:#1E2731;
+  --key-edge:#98A2AD;
+  --lit:#2F86F6;
+  --lit-glow:rgba(47,134,246,.45);
+  --lit-ink:#FFFFFF;
+  --accent:#1F5FB8;
+  --ok:#2C7A4B;
+  --ok-bg:#E3F1E8;
+  --warn:#9A5B00;
+  --warn-bg:#FBEFD9;
+  --crit:#B3322A;
+  --crit-bg:#F8E3E1;
+  --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0F141A;--surface:#171E26;--shell:#1F2832;--ink:#E4E9EF;--muted:#9AA6B3;--line:#2E3A46;
+    --key:#3A4552;--key-ink:#E4E9EF;--key-edge:#2A333D;--lit:#4C98FF;--lit-glow:rgba(76,152,255,.5);
+    --accent:#7FB2FF;--ok:#6CCB92;--ok-bg:#16291E;--warn:#F0B35A;--warn-bg:#2E2412;--crit:#FF8A80;--crit-bg:#331A18;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0F141A;--surface:#171E26;--shell:#1F2832;--ink:#E4E9EF;--muted:#9AA6B3;--line:#2E3A46;
+  --key:#3A4552;--key-ink:#E4E9EF;--key-edge:#2A333D;--lit:#4C98FF;--lit-glow:rgba(76,152,255,.5);
+  --accent:#7FB2FF;--ok:#6CCB92;--ok-bg:#16291E;--warn:#F0B35A;--warn-bg:#2E2412;--crit:#FF8A80;--crit-bg:#331A18;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;padding-inline:16px;padding-block:12px 40px}
+.wrap{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:.01em;text-wrap:balance;margin:0;line-height:1.1}
+h1{font-size:30px}
+h2{font-size:22px}
+h3{font-size:19px}
+p{margin:0}
+.eyebrow{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
+header{display:flex;flex-direction:column;gap:4px}
+header p{color:var(--muted);font-size:14px}
+code,.cmd{font-family:var(--mono);font-size:13.5px}
+.cmd{display:inline-block;background:var(--shell);border:1px solid var(--line);border-radius:6px;padding:1px 7px;white-space:nowrap}
+
+/* tabs */
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);background:var(--shell);border-radius:10px;padding:4px;gap:4px;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+.tabs button{font:600 13px var(--body);border:0;background:transparent;color:var(--muted);padding:9px 4px;border-radius:7px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.tabs button:focus-visible,.key:focus-visible,.chip:focus-visible,.seg button:focus-visible,.legend button:focus-visible,.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+section.panel{display:flex;flex-direction:column;gap:16px}
+
+/* model segment */
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:500 13px var(--body);border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.howto{font-size:14px;color:var(--muted)}
+.howto strong{color:var(--ink)}
+
+/* steps */
+.steps{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.step{font-size:13px;font-weight:600;padding:5px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:var(--surface)}
+.step.on{border-color:var(--accent);color:var(--accent)}
+.prompt{font-size:15px}
+.prompt .cmd{margin-inline:2px}
+
+/* keypad replica */
+.device{background:var(--shell);border-radius:28px;padding:18px 14px;display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap}
+.pad{display:grid;grid-template-columns:44px repeat(3,56px) 44px;grid-template-rows:repeat(4,52px);gap:8px;background:var(--surface);border-radius:50%;padding:22px 20px}
+.key{font:700 22px var(--display);color:var(--key-ink);background:var(--key);border:0;border-bottom:3px solid var(--key-edge);border-radius:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .12s,box-shadow .12s,color .12s}
+.key.side{font:600 12px var(--body);letter-spacing:.04em;writing-mode:vertical-rl;transform:rotate(180deg);border-bottom:0;border-top:3px solid var(--key-edge)}
+.key.tall{grid-row:span 2}
+.key.side.f1{grid-column:1;grid-row:1 / span 2}
+.key.side.prog{grid-column:1;grid-row:3 / span 2}
+.key.side.apagar{grid-column:5;grid-row:1 / span 2}
+.key.side.enter{grid-column:5;grid-row:3 / span 2}
+.key.small{font:600 12px var(--body)}
+.key[disabled]{cursor:default;opacity:.55}
+.key.lit{background:var(--lit);color:var(--lit-ink);box-shadow:0 0 14px var(--lit-glow);border-bottom-color:var(--accent)}
+.leds{display:flex;flex-direction:column;gap:14px;font-size:13px;color:var(--muted);min-width:110px}
+.leds span{display:flex;align-items:center;gap:8px}
+.led{width:9px;height:9px;border-radius:50%;background:#2A2F35;display:inline-block}
+.led.blink{background:var(--lit);box-shadow:0 0 8px var(--lit-glow);animation:blink 1s steps(2,start) infinite}
+@keyframes blink{to{visibility:hidden}}
+@media (prefers-reduced-motion:reduce){.led.blink{animation:none}}
+@media (max-width:420px){
+  .pad{grid-template-columns:40px repeat(3,50px) 40px;grid-template-rows:repeat(4,48px);gap:7px;padding:18px 14px;border-radius:36px}
+  .leds{flex-direction:row;flex-wrap:wrap;min-width:0;justify-content:center}
+}
+
+/* legend */
+.legend{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+.legend button{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;text-align:left;font:400 14px var(--body);color:var(--ink);background:transparent;border:0;border-top:1px solid var(--line);padding:10px 12px;cursor:pointer}
+.legend button:first-child{border-top:0}
+.legend .n{font:700 17px var(--display);width:28px;height:28px;border-radius:6px;background:var(--key);color:var(--key-ink);display:flex;align-items:center;justify-content:center}
+.legend button[aria-pressed="true"] .n{background:var(--lit);color:var(--lit-ink)}
+.legend .go{font-size:12px;color:var(--accent);font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:600 14px var(--body);border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;padding:9px 14px;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+:root[data-theme="dark"] .btn.primary{color:#0F141A}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#0F141A}}
+
+/* chips for categories */
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font:600 13px var(--body);border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer}
+.chip[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+
+/* result cards */
+.results{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 14px 14px 16px;display:flex;flex-direction:column;gap:10px;border-left:5px solid var(--sev,var(--line))}
+.card.crit{--sev:var(--crit)}
+.card.warn{--sev:var(--warn)}
+.card.info{--sev:var(--accent)}
+.card .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.pill{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.crit .pill{background:var(--crit-bg);color:var(--crit)}
+.warn .pill{background:var(--warn-bg);color:var(--warn)}
+.info .pill{background:var(--shell);color:var(--accent)}
+.card h4{margin:0;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.card ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.catcard .chips{gap:6px}
+.catcard .chip[aria-pressed="true"]{background:var(--lit);border-color:var(--lit);color:var(--lit-ink)}
+.catcard p{font-size:14px}
+.r10{font-style:normal;font-size:12px;color:var(--warn);font-weight:600}
+.card .ref{font-size:12.5px;color:var(--muted)}
+.note{background:var(--warn-bg);color:var(--ink);border-radius:12px;padding:12px 14px;font-size:14px;display:flex;flex-direction:column;gap:6px}
+.note strong{color:var(--warn)}
+.empty{color:var(--muted);font-size:14px;border:1px dashed var(--line);border-radius:12px;padding:14px}
+
+/* measurements */
+.meas{display:flex;flex-direction:column;gap:12px}
+.field{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:1fr 120px;gap:6px 12px;align-items:center}
+.field label{font-weight:600}
+.field .hint{grid-column:1 / -1;font-size:13px;color:var(--muted)}
+.field input{font:500 18px var(--mono);width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+.verdict{grid-column:1 / -1;font-size:14px;border-radius:8px;padding:8px 10px}
+.verdict.ok{background:var(--ok-bg);color:var(--ok)}
+.verdict.warn{background:var(--warn-bg);color:var(--warn)}
+.verdict.crit{background:var(--crit-bg);color:var(--crit)}
+.verdict:empty{display:none}
+
+/* reference tables */
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:9px 12px;border-top:1px solid var(--line);vertical-align:top}
+tr:first-child th,tr:first-child td{border-top:0}
+th{font-weight:600;color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+td.v{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.foot{font-size:12.5px;color:var(--muted)}
+
+/* status toggle */
+.status{grid-column:1 / -1;display:flex;gap:6px}
+.status button{flex:1;font:600 13px var(--body);padding:7px 6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--muted);cursor:pointer}
+.status button[data-s="ok"][aria-pressed="true"]{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.status button[data-s="nok"][aria-pressed="true"]{background:var(--crit-bg);border-color:var(--crit);color:var(--crit)}
+.status button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* custom tests */
+.tests{display:flex;flex-direction:column;gap:10px}
+.test{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:1fr 120px;gap:8px 10px}
+.test input{font:500 15px var(--body);width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.test input.val{font-family:var(--mono);text-align:right}
+.test .status{grid-column:1 / -1}
+.test .del{grid-column:1 / -1;justify-self:end;font:500 12.5px var(--body);color:var(--crit);background:none;border:0;cursor:pointer;padding:2px 0}
+.quick{display:flex;gap:6px;flex-wrap:wrap}
+.quick button{font:500 13px var(--body);border:1px dashed var(--line);background:transparent;color:var(--accent);border-radius:999px;padding:6px 11px;cursor:pointer}
+
+/* report form */
+.form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form .full{grid-column:1 / -1}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.form input,.form textarea{font:400 15px var(--body);letter-spacing:0;text-transform:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:9px 10px;width:100%}
+.form textarea{min-height:74px;resize:vertical;line-height:1.45}
+@media (max-width:420px){.form{grid-template-columns:1fr}}
+.banner{background:var(--shell);border-radius:10px;padding:10px 12px;font-size:13.5px;color:var(--muted);display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.preview{font:500 13px/1.55 var(--mono);white-space:pre-wrap;word-break:break-word;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;color:var(--ink);width:100%;min-height:320px;resize:vertical}
+.copied{font-size:13.5px;color:var(--ok);font-weight:600}
+.sticky-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* navegação fabricante → modelo */
+.crumbs{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;color:var(--muted);min-height:18px}
+.crumbs button{font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--accent);background:none;border:0;padding:2px 0;cursor:pointer}
+.crumbs span.sep{color:var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.brand{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;cursor:pointer;color:var(--ink);font:inherit;min-height:112px}
+.brand .bn{font:700 24px var(--display);letter-spacing:.01em}
+.brand .bm{font-size:13px;color:var(--muted)}
+.brand .tag{margin-top:auto;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:var(--ok-bg);color:var(--ok)}
+.sechd{margin:26px 0 10px;font:700 15px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+a.brand{text-decoration:none;grid-column:1/-1;min-height:0;flex-direction:row;align-items:center;flex-wrap:wrap}
+a.brand .bn{font-size:22px}
+a.brand .bm{flex:1 1 100%;order:3}
+a.brand .tag{margin:0 0 0 auto;order:2;background:var(--lit);color:var(--lit-ink)}
+.bcx{margin:16px 0 6px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.bcx-h{font:700 12px var(--display);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:9px}
+.bcx-l{display:flex;flex-wrap:wrap;gap:7px}
+.bcx-a{display:inline-block;padding:6px 11px;border-radius:999px;border:1px solid var(--accent);
+ color:var(--accent);background:transparent;font-size:12.5px;font-weight:600;text-decoration:none}
+.bcx-a:active{background:var(--accent);color:#fff}
+.bcx-t td.v{white-space:normal;line-height:1.4}
+.bcx-t td{vertical-align:top}
+.brand[aria-disabled="true"]{cursor:default;border-style:dashed;background:transparent}
+.brand[aria-disabled="true"] .bn{color:var(--muted)}
+.brand[aria-disabled="true"] .tag{background:var(--shell);color:var(--muted)}
+.brand:not([aria-disabled="true"]):hover{border-color:var(--accent)}
+.list{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+.model{display:grid;grid-template-columns:1fr auto;gap:2px 10px;text-align:left;background:transparent;border:0;border-top:1px solid var(--line);padding:14px;cursor:pointer;color:var(--ink);font:inherit}
+.model:first-child{border-top:0}
+.model .mn{font:700 20px var(--display)}
+.model .md{grid-column:1;font-size:13px;color:var(--muted)}
+.model .ar{grid-row:1 / span 2;grid-column:2;align-self:center;color:var(--accent);font-weight:600}
+.model[aria-disabled="true"]{cursor:default}
+.model[aria-disabled="true"] .mn{color:var(--muted)}
+.model[aria-disabled="true"] .ar{color:var(--muted);font-size:12px}
+.brand:focus-visible,.model:focus-visible,.crumbs button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* XAT 3000 LED */
+.dev3000{flex-direction:column;align-items:stretch}
+.panel3000{background:#161B21;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.icons3000{display:flex;flex-wrap:wrap;gap:6px 14px;font:600 13px var(--mono);color:#8A96A3}
+.icons3000 .ic{display:flex;align-items:center;gap:6px}
+.icons3000 .ic.on{color:#E4E9EF}
+.zleds{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.zled{display:flex;flex-direction:column;align-items:center;gap:4px;background:transparent;border:0;color:#8A96A3;font:600 13px var(--mono);cursor:pointer;padding:4px 0;border-radius:8px}
+.zled i{width:16px;height:16px;border-radius:50%;background:#2A2F35;border:1px solid #3A424B;display:block}
+.zled.lit i{background:var(--lit);border-color:var(--lit);box-shadow:0 0 10px var(--lit-glow)}
+.zled.lit{color:#E4E9EF}
+.zled[disabled]{cursor:default;opacity:.45}
+.zled:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.panel3000 .devnote{color:#8A96A3}
+.pad3000{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.pad3000 span{background:var(--key);color:var(--key-ink);border-radius:7px;text-align:center;padding:7px 0;font:600 14px var(--display);opacity:.6}
+.devnote{font-size:13px;color:var(--muted);margin:0}
+/* LCD */
+.devlcd{flex-direction:column;align-items:stretch}
+.lcd{background:#9DB36B;color:#1D2610;border-radius:10px;padding:10px 14px 12px;border:6px solid #2A3138;box-shadow:inset 0 2px 8px rgba(0,0,0,.25);font-family:var(--mono)}
+.lcdicons{display:flex;gap:10px;align-items:center;font:600 13px var(--mono);margin-bottom:6px}
+.lcdicons .off{opacity:.18}
+.lcdicons .blinkc{animation:blink 1s steps(2,start) infinite}
+@media (prefers-reduced-motion:reduce){.lcdicons .blinkc{animation:none}}
+.lcdicons .bat{margin-left:auto;display:flex;gap:2px;border:2px solid #1D2610;border-radius:3px;padding:2px;position:relative}
+.lcdicons .bat::after{content:"";position:absolute;right:-5px;top:4px;width:3px;height:6px;background:#1D2610}
+.lcdicons .bat i{width:7px;height:8px;background:#1D2610;display:block}
+.lcdline{font:500 17px/1.35 var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.02em}
+.lcdlist{display:flex;flex-direction:column;gap:12px}
+.lcdgroup{display:flex;flex-direction:column;gap:6px}
+.lcdgroup h4{margin:0;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.lcdlist .chip[aria-pressed="true"]{background:var(--lit);border-color:var(--lit);color:var(--lit-ink)}
+.batinfo summary{cursor:pointer;font-weight:600;font-size:14px;padding:4px 0}
+.batinfo{display:flex;flex-direction:column;gap:8px}
+
+.brandrow{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.brandmark{width:56px;height:56px;flex:none;border-radius:14px}
+.brandtxt{display:flex;flex-direction:column;line-height:.9}
+.bt1{font:700 30px var(--display);letter-spacing:.01em;color:var(--ink)}
+.bt2{font:600 13px var(--display);letter-spacing:.34em;color:#1FA8A0}
+
+.axbox{display:flex;flex-direction:column;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px}
+.axbox0{display:flex;flex-direction:column;gap:6px}
+.axbox em{font-style:normal;font-weight:600}
+</style>
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <nav class="crumbs" id="crumbs" aria-label="Caminho"></nav>
+    <div class="brandrow" id="brandrow"><img class="brandmark" alt="" src="data:image/png;base64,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"><div class="brandtxt"><span class="bt1">GIBA</span><span class="bt2">ALARMES</span></div></div>
+    <h1 id="h1">Diagnóstico de Alarmes</h1>
+    <p id="sub">Escolha o fabricante da central.</p>
+  </header>
+
+  <!-- ================= FABRICANTES ================= -->
+  <section class="panel" id="view-brands">
+    <div class="grid" id="brands"></div>
+    <div class="sechd">Consulta técnica</div>
+    <div class="grid">
+      <a class="brand" href="consulta.html">
+        <span class="bn">Bancada</span>
+        <span class="bm">Esquemas de ligação com desenho, câmeras, DVR, portão, interfonia, normas e calculadoras</span>
+        <span class="tag">Abrir</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- ================= MODELOS ================= -->
+  <section class="panel" id="view-models" hidden>
+    <div class="list" id="models"></div>
+  </section>
+
+  <!-- ================= MODELO: AMT 2010/2110/2018 ================= -->
+  <div id="view-model" class="panel" hidden>
+  <nav class="tabs" role="tablist">
+    <button role="tab" id="tab-diag" aria-selected="true" data-tab="diag">Problemas</button>
+    <button role="tab" id="tab-meas" aria-selected="false" data-tab="meas">Testes</button>
+    <button role="tab" id="tab-rep" aria-selected="false" data-tab="rep">Relatório</button>
+    <button role="tab" id="tab-ref" aria-selected="false" data-tab="ref">Comandos</button>
+  </nav>
+
+  <!-- ================= DIAGNÓSTICO ================= -->
+  <section class="panel" id="panel-diag">
+    <div class="seg" id="model" aria-label="Modelo do teclado">
+      <button data-m="xat2000" aria-pressed="true">XAT 2000</button>
+      <button data-m="xat3000" aria-pressed="false">XAT 3000 LED</button>
+      <button data-m="lcd" aria-pressed="false">XAT 2000/4000 LCD</button>
+    </div>
+    <p class="howto" id="howto"></p>
+
+    <div class="steps" id="steps">
+      <span class="step on" id="st1">1 · Categoria</span>
+      <span class="step" id="st2">2 · Detalhe</span>
+    </div>
+    <p class="prompt" id="prompt"></p>
+
+    <div class="device" id="dev-xat2000">
+      <div class="pad" id="pad"></div>
+      <div class="leds" aria-hidden="true">
+        <span><i class="led"></i>ambiente A</span>
+        <span><i class="led"></i>ambiente B</span>
+        <span><i class="led"></i>cerca</span>
+        <span><i class="led blink"></i>problema</span>
+      </div>
+    </div>
+
+    <div class="device dev3000" id="dev-xat3000" hidden>
+      <div class="panel3000">
+        <div class="icons3000" aria-hidden="true">
+          <span class="ic on"><i class="led blink"></i>!</span>
+          <span class="ic"><i class="led"></i>Sirene</span>
+          <span class="ic"><i class="led"></i>P</span>
+          <span class="ic"><i class="led"></i>10+</span>
+          <span class="ic"><i class="led"></i>BYP</span>
+        </div>
+        <div class="icons3000 parts" aria-hidden="true">
+          <span class="ic"><i class="led"></i>A</span><span class="ic"><i class="led"></i>B</span><span class="ic"><i class="led"></i>C</span><span class="ic"><i class="led"></i>D</span>
+        </div>
+        <div class="zleds" id="zleds" aria-label="LEDs numéricos"></div>
+        <p class="devnote">Toque nos LEDs numéricos que acenderam.</p>
+      </div>
+      <div class="pad3000" aria-hidden="true">
+        <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>▲</span><span>0</span><span>Enter</span>
+      </div>
+    </div>
+
+    <div class="device devlcd" id="dev-lcd" hidden>
+      <div class="axbox" id="axbox" hidden><div id="axboxfixed" class="axbox0">
+        <strong>Onde ver as falhas no AX PRO</strong>
+        <span>App Hik-Connect / Hik-ProConnect: toque na central → <em>Manutenção</em> → <em>Status do dispositivo</em>, e confira as notificações e o registro de eventos. Pela web: <em>Maintenance → Device Status</em>.</span>
+        <span>A central também avisa por voz (prompts de falha ao armar e desarmar).</span>
+      </div><div id="axboxflat" class="axbox0" hidden></div></div>
+      <div class="lcd" id="lcdscreen" aria-live="polite">
+        <div class="lcdicons" aria-hidden="true">
+          <span>A</span><span>B</span><span class="off">C</span><span class="off">D</span>
+          <span class="blinkc">!</span><span class="off">P</span>
+          <span class="bat"><i></i><i></i><i></i></span>
+        </div>
+        <div class="lcdline" id="lcd1">Problema</div>
+        <div class="lcdline" id="lcd2">Toque abaixo</div>
+      </div>
+      <p class="devnote" id="lcdnote">Toque na mensagem que o visor mostrou. Havendo mais de um problema, o visor mostra um de cada vez: marque todos.</p>
+      <p class="devnote" id="lcd3010" hidden>Na AMT 3010: letra <strong>P</strong> no canto inferior esquerdo = central pronta para ativar (zonas fechadas); <strong>P</strong> no canto superior direito = modo de programação; letra <strong>A</strong> na linha do relógio = zona anulada.</p>
+      <div class="lcdlist" id="lcdlist"></div>
+      <details class="batinfo" id="batinfo">
+        <summary>Ícone de bateria do visor</summary>
+        <div class="tbl"><table>
+          <tr><th>Ícone</th><th>Tensão da bateria</th></tr>
+          <tr><td>Moldura piscando</td><td class="v">&lt; 11,5 V</td></tr>
+          <tr><td>Moldura acesa</td><td class="v">11,5–12,25 V</td></tr>
+          <tr><td>1º quadrado aceso</td><td class="v">12,25–12,5 V</td></tr>
+          <tr><td>2º quadrado aceso</td><td class="v">12,5–13 V</td></tr>
+          <tr><td>Completamente aceso</td><td class="v">&gt; 13 V</td></tr>
+        </table></div>
+        <p class="ref">Manual AMT 2010/2110/2018, item 4.1</p>
+      </details>
+    </div>
+
+    <div id="combo"></div>
+    <div class="results" id="results" aria-live="polite"></div>
+
+    <h3 id="allcats">Todas as categorias</h3>
+    <div class="chips" id="catchips" hidden></div>
+    <div class="legend" id="legend"></div>
+    <div class="row">
+      <button class="btn" id="back" hidden>← Voltar às categorias</button>
+      <button class="btn" id="reset">Limpar tudo</button>
+    </div>
+
+  </section>
+
+  <!-- ================= TESTES ================= -->
+  <section class="panel" id="panel-meas" hidden>
+    <p class="howto">Digite o valor medido e marque <strong>OK</strong> ou <strong>Não OK</strong>. As medições padrão sugerem a marcação sozinhas. Tudo vai para o relatório.</p>
+    <p class="note"><span><strong>Segurança:</strong> desligue o disjuntor antes de mexer em bornes ou fusível (NR-10).</span></p>
+    <h2>Medições elétricas</h2>
+    <div class="meas" id="meas"></div>
+    <h2>Outros testes</h2>
+    <div class="tests" id="tests"></div>
+    <div class="quick" id="quick"></div>
+    <div class="row"><button class="btn" id="addtest">+ Adicionar teste</button></div>
+  </section>
+
+  <!-- ================= RELATÓRIO ================= -->
+  <section class="panel" id="panel-rep" hidden>
+    <div class="banner" id="exbanner" hidden><span>Exemplo preenchido com o atendimento da AMT 2010.</span><button class="btn" id="novo2">Novo atendimento</button></div>
+    <div class="form">
+      <label>Data<input type="date" id="r-data"></label>
+      <label>Técnico<input id="r-tecnico" placeholder="Seu nome"></label>
+      <label class="full">Cliente<input id="r-cliente" placeholder="Nome do cliente"></label>
+      <label class="full">Endereço<input id="r-endereco" placeholder="Rua, número, bairro, cidade"></label>
+      <label class="full">Equipamento<input id="r-equip" placeholder="Central, teclado, receptor, fonte"></label>
+      <label class="full">Relato do cliente<textarea id="r-relato" placeholder="O que o cliente informou"></textarea></label>
+      <label class="full">Diagnóstico<textarea id="r-diag" placeholder="Causa encontrada"></textarea></label>
+      <label class="full">Serviços realizados<textarea id="r-serv" placeholder="O que foi feito na visita"></textarea></label>
+      <label class="full">Recomendações<textarea id="r-recom" placeholder="Troca, orçamento, próximos passos"></textarea></label>
+    </div>
+    <p class="howto">Os problemas marcados na aba <strong>Problemas</strong> e os testes da aba <strong>Testes</strong> entram automaticamente.</p>
+    <div class="sticky-actions">
+      <button class="btn primary" id="copy">Copiar relatório</button>
+      <button class="btn" id="novo">Novo atendimento</button>
+      <span class="copied" id="copied" aria-live="polite"></span>
+    </div>
+    <div class="row" id="confirmrow" hidden>
+      <span class="howto">Apagar todos os dados deste atendimento?</span>
+      <button class="btn" id="confirmyes">Apagar</button>
+      <button class="btn" id="confirmno">Cancelar</button>
+    </div>
+    <textarea class="preview" id="preview" readonly aria-label="Texto do relatório"></textarea>
+  </section>
+
+  <!-- ================= COMANDOS ================= -->
+  <section class="panel" id="panel-ref" hidden>
+    <div id="refbody"></div>
+
+    <h3>Teclados XAT (barramento T1/T2)</h3>
+    <div class="tbl"><table>
+      <tr><th>Item</th><th>Valor</th></tr>
+      <tr><td>Alimentação do teclado (na AUX da central)</td><td class="v">9 a 16 Vdc</td></tr>
+      <tr><td>Consumo XAT 3000 LED</td><td class="v">60 mA</td></tr>
+      <tr><td>Consumo XAT 2000/4000 LCD (guia rápido)</td><td class="v">100 mA</td></tr>
+      <tr><td>Consumo XAT 2000 LCD (manual e datasheet)</td><td class="v">190 mA</td></tr>
+      <tr><td>Distância máxima até a central</td><td class="v">100 m</td></tr>
+      <tr><td>Cabo do barramento</td><td class="v">4 × 26 AWG ou maior</td></tr>
+      <tr><td>Resistência total do barramento</td><td class="v">até 10 Ω</td></tr>
+      <tr><td>Topologia</td><td class="v">Estrela</td></tr>
+    </table></div>
+
+    <h3>Cores dos fios · XAT 2000 LCD</h3>
+    <div class="tbl"><table>
+      <tr><th>Fio</th><th>Ligação</th></tr>
+      <tr><td>Vermelho</td><td>+12 V (AUX+ da central)</td></tr>
+      <tr><td>Preto</td><td>− (AUX− da central) e comum das zonas</td></tr>
+      <tr><td>Verde</td><td>T1</td></tr>
+      <tr><td>Amarelo</td><td>T2</td></tr>
+      <tr><td>Azul</td><td>Zona Z1 do teclado</td></tr>
+      <tr><td>Branco</td><td>Zona Z2 do teclado</td></tr>
+    </table></div>
+
+    <h3>Endereço do teclado (jumper)</h3>
+    <div class="tbl"><table>
+      <tr><th>Endereço</th><th>XAT 2000 LCD v1.3.0 (CN2)</th><th>XAT 2000 LCD v2.0.0 (CN3)</th></tr>
+      <tr><td>1</td><td>Sem jumper</td><td>Jumper na posição 1</td></tr>
+      <tr><td>2</td><td>Jumper no 2 marcado</td><td>Jumper na posição 2</td></tr>
+      <tr><td>3</td><td>Jumper no 3 marcado</td><td>Jumper na posição 3</td></tr>
+      <tr><td>4</td><td>Dois jumpers</td><td>Jumper na posição 4</td></tr>
+    </table></div>
+    <p class="foot">Dois teclados com o mesmo endereço na mesma central não funcionam.</p>
+
+    <h3>Zonas dos teclados na central</h3>
+    <div class="tbl"><table>
+      <tr><th>Central</th><th>Teclado 1</th><th>Teclado 2</th><th>Teclado 3</th><th>Teclado 4</th></tr>
+      <tr><td>AMT 2010 · AMT 3010</td><td class="v">09 · 10</td><td class="v">11 · 12</td><td class="v">13 · 14</td><td class="v">15 · 16</td></tr>
+      <tr><td>AMT 2018 · 2018 E · 2018 EG</td><td class="v">09 · 10</td><td class="v">19 · 20</td><td class="v">21 · 22</td><td class="v">23 · 24</td></tr>
+    </table></div>
+    <p class="foot">Exemplo: na AMT 2010, a zona Z1 do teclado 1 aparece no visor como Zona 09. Os teclados na tampa da central não têm zonas.</p>
+    <p class="foot">Fontes dos teclados: Guia rápido XAT 3000 LED / XAT 2000 LCD / XAT 4000 LCD (01/22); Manual XAT 2000 LCD (01/24); Datasheet XAT 2000 LCD (01/20).</p>
+  </section>
+  </div>
+</div>
+
+<script>@@SCRIPT 0@@</script>
+
+<script>@@SCRIPT 1@@</script>
+</body>
+</html>

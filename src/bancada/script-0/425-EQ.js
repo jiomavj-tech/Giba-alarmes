@@ -1,0 +1,2 @@
+
+let EQ = lsGet("equip", []);
