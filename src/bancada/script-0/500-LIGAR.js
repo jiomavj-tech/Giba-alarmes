@@ -310,6 +310,21 @@ const APARELHOS=[
    efeito:"a fonte destrava a fechadura pelo tempo do jumper JP1 (2, 5, 11 ou 60 s)",
    obs:"Botão normalmente aberto. Qualquer contato seco NA em paralelo faz o mesmo papel."}]},
 
+{id:"fa1220s", tipo:"fonte", marca:"Intelbras", nome:"FA 1220S (fonte ininterrupta)",
+ aux:null,
+ fonte:"Datasheet FA 1220S (Intelbras, página do produto)",
+ saidas:[
+  {id:"fech",nome:"Saída para fechadura eletromagnética",tipo:"tensao",v:14.4,i:2,eletroima:true,doc:["carga"],
+   quando:"a fonte é acionada (contato ou comando do interfone)",
+   obs:"14,4 Vdc, 2 A no máximo (28,8 W). Saída temporizada de 1, 5, 15, 30 ou 60 s. Bateria de 7 Ah (XB 1270). Tem também saída auxiliar para controle de acesso."}],
+ entradas:[
+  {id:"contato",nome:"Acionamento por contato (configuração contato seco)",tipo:"contato",doc:["rele"],
+   efeito:"a fonte destrava a fechadura pelo tempo programado",
+   obs:"Contato NA, pulso negativo. Use quando quem comanda tem relé ou botoeira."},
+  {id:"interfone",nome:"Acionamento por tensão (configuração interfone)",tipo:"pulso",vmin:12,vmax:24,doc:["tensao"],
+   efeito:"a fonte destrava a fechadura pelo tempo programado",
+   obs:"Comando de 12 a 24 V, contínua ou alternada (pulso positivo). Serve para a saída de fechadura de porteiro e interfone."}]},
+
 {id:"fe20150", tipo:"fechadura", marca:"Intelbras", nome:"FE 20150 (eletroímã 150 kgf)",
  aux:null,
  fonte:"Guia de instalação FE 20150 (Intelbras, rev. 01.25)",
@@ -327,7 +342,7 @@ const LIG_FALTAM=[
  {n:"Atuador PGM 8000 (Intelbras)", d:"O manual da AMT 8000 não diz a corrente do contato. O manual próprio do PGM 8000 resolve."},
  {n:"JFL ECR-18 Plus", d:"O manual não traz a corrente das saídas DISP e ARME. Para zona de alarme isso não importa."},
  {n:"Hikvision DS-KV6113 (manual completo)", d:"Tenho o datasheet e o guia. O manual completo confirma o uso do AIN1 e AIN3 e a programação do relé."},
- {n:"Intelbras FA 1220S (fonte do eletroímã)", d:"O manual do IV 4010 HS manda usar essa fonte com o relé em NF. Com o manual dela, a ligação entra aqui como a da CS FC 1210T."},
+ {n:"Intelbras FA 1220S (guia de instalação)", d:"Entrou pelo datasheet. O guia de instalação dá o nome dos bornes de acionamento, que aqui estão descritos pela função."},
  {n:"Intelbras IPR 1010", d:"O manual não informa a corrente da saída NA. Para portão (botoeira) não importa."},
  {n:"Hikvision AX PRO (módulo de saída)", d:"A central é sem fio e as saídas dependem do módulo de relé sem fio. Falta o manual desse módulo."}
 ];
