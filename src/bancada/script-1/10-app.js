@@ -1051,6 +1051,10 @@ function render(){
             <div class="modnota">${esc(o.nota)}</div>
             <div class="modfoot">${o.conf?"confirmado em manual":"confirme na ficha antes de comprar"} · ${esc(o.fonte)}</div>
           </div>`).join("")}`:""}
+        ${(()=>{const cen={jfl:"active32",amt:"amt2018eg",anm:"anm24"}[f.id];
+          const outros={cerca:["elc6012","ecr18"],vp:["kv6113","iv7010hs","iv4010hs"],pgm:["cp1001","fc1210t","fa1220s"]}[c.id];
+          if(!cen||!outros) return "";
+          return `<h2>Borne a borne</h2>`+outros.map(o=>{const x=APARELHOS.find(a=>a.id===o); return x?`<a class="card" href="#lig=${cen}:${o}"><span class="tag t-out">⇄</span><span class="card-b"><span class="card-t">Ligar com ${esc(x.marca==="CS Comunicação e Segurança"?"CS":x.marca)} ${esc(ligCurto(x))}</span><span class="card-s">Esquema, relé e limites dos dois manuais</span></span><span class="chev">›</span></a>`:"";}).join("");})()}
         <p class="src">Fonte: ${esc(i.fonte)}</p>`;
       b.innerHTML=`<button class="btn" data-go="proj:resultado">Voltar ao projeto</button>`;
     }
