@@ -1,4 +1,22 @@
 
+function cidResultado(txt,fab){
+  const r=cidLer(txt,fab);
+  if(!r)return '<p class="porque">Digite a mensagem que a monitoradora recebeu (16 dígitos), ou só o código do evento.</p>';
+  if(r.erro)return '<p class="porque">'+esc(r.erro)+'</p>';
+  const L=[];
+  if(r.conta)L.push(["Conta",r.conta]);
+  if(r.mt)L.push(["Tipo de mensagem",r.mt+(r.mt==="18"||r.mt==="98"?" (Contact ID)":"")]);
+  if(r.q)L.push(["Qualificador",r.q+" · "+r.qual]);
+  L.push(["Evento",r.ev+(r.desc?" · "+r.desc:" · código fora das tabelas")]);
+  if(r.sia)L.push(["Equivalente SIA",r.sia]);
+  if(r.gg)L.push(["Partição",r.gg]);
+  if(r.ccc)L.push([r.quem,r.ccc]);
+  if(r.ver!==undefined)L.push(["Dígito verificador",r.ver?"confere":"NÃO confere: a mensagem pode ter chegado com erro"]);
+  return '<table class="tb">'+L.map(([a,b])=>'<tr><td>'+esc(a)+'</td><td>'+esc(b)+'</td></tr>').join("")+'</table>'+
+    (r.avisoMt?'<p class="porque">'+esc(r.avisoMt)+'</p>':'')+
+    (r.fonteDesc?'<p class="src">Descrição: '+esc(r.fonteDesc)+'. Para 400 a 409, qualificador 1 = desarmou e 3 = armou.</p>':'');
+}
+
 // ══════ ESTADO GLOBAL ══════
 let _ultima="";
 function ligaAssinatura(){
@@ -1622,6 +1640,9 @@ function renderAlarme(v,b){
     leds(0,1,0,0,f.nome+" · códigos de evento");
     v.innerHTML=`<h1>${esc(f.cidT||"Códigos SIA e CID")}</h1>
       <p class="sub">${esc(f.cidSub||"O que a central de monitoramento recebe quando o painel reporta.")}</p>
+      <div class="block ok"><div class="block-t">Decodificar a mensagem recebida</div>
+        <input class="search" id="cidmsg" inputmode="numeric" placeholder="Ex.: 1234 18 1 301 00 000 9 · E301 · 384" value="${esc(S.cidmsg||"")}" autocomplete="off">
+        <div id="cidres">${cidResultado(S.cidmsg,f)}</div></div>
       <input class="search" id="cq" placeholder="Ex.: 130, bateria, tamper" value="${esc(S.cidq||"")}" autocomplete="off">
       ${grupos.map(g=>`<h2>${esc(g)}</h2>
         <div class="block"><table class="tb">${lista.filter(x=>x.g===g).map(x=>
@@ -1632,6 +1653,7 @@ function renderAlarme(v,b){
     const cq=$("cq");
     cq.oninput=e=>{S.cidq=e.target.value;const p=e.target.selectionStart;render();
       const n=$("cq");n.focus();n.setSelectionRange(p,p)};
+    $("cidmsg").oninput=e=>{S.cidmsg=e.target.value;$("cidres").innerHTML=cidResultado(S.cidmsg,f);};
   }
 
   else if(S.tela==="fab"){
@@ -1989,15 +2011,15 @@ document.addEventListener("click",e=>{
     const rel={id:uid(),cliente:RELF.cliente||"(sem nome)",endereco:RELF.endereco||"",data:new Date().toISOString().slice(0,10),
       checklist:[...RELF.checklist,...extras],assinatura:RELF.assinaturaData||null,criado:Date.now()};
     RELAT.push(rel); salvarRELAT();
-    baixar("relatorio-"+rel.cliente.replace(/[^a-z0-9]+/gi,"-").toLowerCase()+".html", gerarHTMLRelatorio(rel), "text/html;charset=utf-8");
+    baixar("relatorio-"+String(rel.cliente||"cliente").replace(/[^a-z0-9]+/gi,"-").toLowerCase()+".html", gerarHTMLRelatorio(rel), "text/html;charset=utf-8");
     S.mod="eu";S.tela="relLista";
   }
   else if(d.relver){S.mod="eu";S.relVerId=d.relver;S.tela="relView";}
   else if(d.relbaixar){const r=RELAT.find(x=>x.id===d.relbaixar);
-    if(r) baixar("relatorio-"+r.cliente.replace(/[^a-z0-9]+/gi,"-").toLowerCase()+".html", gerarHTMLRelatorio(r), "text/html;charset=utf-8");}
+    if(r) baixar("relatorio-"+String(r.cliente||"cliente").replace(/[^a-z0-9]+/gi,"-").toLowerCase()+".html", gerarHTMLRelatorio(r), "text/html;charset=utf-8");}
   else if(d.reldel){ if(confirm("Excluir este relatório?")){RELAT=RELAT.filter(r=>r.id!==d.reldel);salvarRELAT();} S.mod="eu";S.tela="relLista"; }
   else if(d.lembrete){const [dias,cliente]=d.lembrete.split("|");
-    baixar("lembrete.ics", gerarICS("Retorno técnico — "+cliente, +dias, "Gerado pelo app Bancada"), "text/calendar;charset=utf-8");}
+    baixar("lembrete.ics", gerarICS("Retorno técnico — "+cliente, +dias, "Gerado pelo Giba Alarmes"), "text/calendar;charset=utf-8");}
   else if(d.bkexport){
     const pacote={versao:1,exportadoEm:new Date().toISOString(),equip:EQ,projetos:PROJ,precos:PRECOS,relatorios:RELAT};
     baixar("bancada-backup-"+new Date().toISOString().slice(0,10)+".json", JSON.stringify(pacote,null,2), "application/json");
@@ -2010,7 +2032,11 @@ document.addEventListener("click",e=>{
       reader.onload=ev=>{
         try{
           const p=JSON.parse(ev.target.result);
-          if(!confirm("Isto substitui os dados atuais deste aparelho. Continuar?"))return;
+          const lista=v=>v==null||Array.isArray(v);
+          if(!p||typeof p!=="object"||Array.isArray(p)||!("equip" in p||"projetos" in p||"precos" in p||"relatorios" in p)){alert("Este arquivo não é um backup da Bancada.");return;}
+          if(!lista(p.equip)||!lista(p.projetos)||!lista(p.relatorios)||(p.precos!=null&&(typeof p.precos!=="object"||!Array.isArray(p.precos.itens||[])))){alert("Backup com formato inesperado. Nada foi alterado.");return;}
+          const resumo=(p.equip||[]).length+" equipamentos, "+(p.projetos||[]).length+" projetos, "+(p.relatorios||[]).length+" relatórios";
+          if(!confirm("Backup de "+(p.exportadoEm?String(p.exportadoEm).slice(0,10):"data desconhecida")+" com "+resumo+". Isto substitui os dados atuais deste aparelho. Continuar?"))return;
           EQ=p.equip||[]; PROJ=p.projetos||[]; PRECOS=p.precos||{itens:[],horaValor:0}; RELAT=p.relatorios||[];
           salvarEQ();salvarPROJ();salvarPRECOS();salvarRELAT();
           alert("Importado.");render();
