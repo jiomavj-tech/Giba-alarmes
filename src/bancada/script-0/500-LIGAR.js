@@ -133,7 +133,7 @@ const APARELHOS=[
   {id:"disp",nome:"Saída DISP (disparo)",tipo:"rele",nf:true,v:null,i:null,doc:["zona"],
    quando:"a cerca dispara",
    obs:"Contato seco, normalmente fechado. Na central monitorável, use os resistores de fim de linha que acompanham a central (item 7.2). O manual manda nunca ligar saída com tensão nas zonas da central."},
-  {id:"arme",nome:"Saída ARME (status)",tipo:"rele",v:null,i:null,doc:["zona"],
+  {id:"arme",nome:"Saída ARME (status)",tipo:"rele",v:null,i:null,doc:["zona"],estado:"arme",
    quando:"a cerca é armada ou desarmada",
    obs:"Contato seco que informa o arme e o desarme. Não junte DISP e ARME na mesma zona."}],
  entradas:[
@@ -149,7 +149,7 @@ const APARELHOS=[
   {id:"stdisp",nome:"STATUS DISP. (disparo)",tipo:"rele",nf:true,v:15,i:0.05,doc:["zona"],
    quando:"a cerca dispara",
    obs:"Contato seco que atua como NF. Pelo app pode virar PGM 1 (aí atua como NA). Limite como PGM: 15 Vdc / 50 mA. Cabo até 100 m e 80 Ω."},
-  {id:"stcerca",nome:"STATUS CERCA (ligada ou desligada)",tipo:"rele",v:15,i:0.05,doc:["zona"],
+  {id:"stcerca",nome:"STATUS CERCA (ligada ou desligada)",tipo:"rele",v:15,i:0.05,doc:["zona"],estado:"arme",
    quando:"a cerca é ligada ou desligada",
    obs:"Contato seco que atua como NA com o sistema desativado. Pelo app pode virar PGM 2. Limite como PGM: 15 Vdc / 50 mA."}],
  entradas:[
@@ -160,6 +160,22 @@ const APARELHOS=[
   {id:"z1",nome:"Zona Z1",tipo:"zona",doc:[],info:true,
    efeito:"o setor de alarme do eletrificador recebe o contato",
    obs:"Tire o jumper CN3 para habilitar. Cabo até 4 × 26 AWG, 100 m e 40 Ω."}]},
+
+{id:"xel5001", tipo:"cerca", marca:"Intelbras", nome:"XEL 5001 (módulo de choque)",
+ aux:null, consomeAux:0.35,
+ fonte:"Manual do usuário XEL 5001 (Intelbras, 01-24), itens 2, 4.1 e 5.3 a 5.5, do Drive da Giba",
+ saidas:[
+  {id:"s1",nome:"Saída 1 (violação)",tipo:"rele",nf:true,v:null,i:null,doc:["zona"],
+   quando:"a cerca é violada (rompimento ou curto)",
+   obs:"Contato seco NF em relação ao Comum, armado ou não. Abre na violação e fecha 4 s depois que ela acaba."},
+  {id:"s2",nome:"Saída 2 (armado)",tipo:"rele",v:null,i:null,doc:["zona"],estado:"arme",
+   quando:"o módulo é armado ou desarmado",
+   obs:"Contato seco: fechado com o módulo armado, aberto desarmado. Comum compartilhado com a Saída 1."}],
+ entradas:[
+  {id:"arme",nome:"ARME",tipo:"liga",doc:["rele","neg"],
+   modo:"A entrada é retentiva: o choque fica ligado enquanto a PGM ou a chave estiver fechada no negativo. Programe a PGM em liga/desliga, não em pulso.",
+   efeito:"o choque da cerca liga",
+   obs:"Acionada pela PGM da central de alarme ou por uma chave entre ARME e negativo. O módulo é alimentado pela saída auxiliar da central (12 a 16 Vdc, 350 mA). O manual lista como compatíveis ANM 2004/2008 MF, ANM 24 Net, AMT 2008 RF, AMT 2010/2110/2018, AMT 2018 E/EG, AMT 2118 EG, AMT 1016 Net e AMT 4010 Smart/Smart Net."}]},
 
 {id:"kv6113", tipo:"porteiro", marca:"Hikvision", nome:"DS-KV6113-WPE1(C) (IP)",
  aux:null,
