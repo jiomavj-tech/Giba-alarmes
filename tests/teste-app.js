@@ -160,6 +160,10 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
   AP.forEach(A => AP.forEach(B => { if (A !== B) par(A, B).forEach(r => { total++;
     ok(r.passos.length > 0 && r.serve && ["direto", "rele", "nao"].includes(r.nivel), "Ligar: resultado completo " + r.chave); }); }));
   ok(total > 20, "Ligar: combinações geradas (" + total + ")");
+  let semDesenho = [];
+  AP.forEach(A => AP.forEach(B => { if (A !== B) par(A, B).forEach(r => {
+    if (r.nivel != "nao" && r.esq != "forca") { const svg = w.ligEsquema(r); if (!svg.includes("<path")) semDesenho.push(r.chave); } }); }));
+  ok(semDesenho.length == 0, "Ligar: toda ligação possível tem esquema desenhado: " + semDesenho.slice(0, 5).join(", "));
   const kf = par(by("kv6113"), by("fe20150"))[0];
   ok(kf && kf.nivel == "direto" && kf.passos.join(" ").includes("NF no + da fechadura"), "Ligar: porteiro IP no eletroímã usa o NF");
   const fa = par(by("iv7010hs"), by("fe20150")).find(r => r.s.id == "fa");

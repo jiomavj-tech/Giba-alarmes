@@ -37,6 +37,18 @@ const APARELHOS=[
    efeito:"a central recebe o evento na zona (dispara ou só registra, conforme o tipo de zona)",
    obs:"Resistor de fim de linha 2K2 (incluso); zona dupla com 2K2 e 3K9. Fiação até 40 Ω por zona (datasheet)."}]},
 
+{id:"anm24", tipo:"central", marca:"Intelbras", nome:"ANM 24 Net (não monitorada)",
+ aux:{v:14.5,i:0.5},
+ fonte:"Manual ANM 24 Net (Intelbras, 01-22), itens 1, 5.5 e 5.6, do Drive da Giba",
+ saidas:[
+  {id:"pgm",nome:"PGM",tipo:"neg",v:13,i:0.05,doc:["carga"],releDoc:true,
+   quando:"a PGM aciona (liga/desliga, pulso, temporizada ou espelho de sirene)",
+   obs:"13 Vdc / 50 mA. O − do aparelho vai na PGM e o + no AUX+. Acima disso, o manual manda usar relé."}],
+ entradas:[
+  {id:"zona",nome:"Zona com fio (01 a 04)",tipo:"zona",doc:["rele"],
+   efeito:"a central recebe o evento na zona",
+   obs:"4 zonas com fio (01 a 04); as zonas 05 a 24 são sem fio. Central não monitorada: não reporta para empresa de monitoramento."}]},
+
 {id:"amt4010", tipo:"central", marca:"Intelbras", nome:"AMT 4010 Smart / Smart Net",
  aux:{v:14.5,i:1.2},
  fonte:"Guia unificado AMT 4010 SmartNet (01/26) e datasheet AMT 4010 SMART NET (02/19)",
@@ -115,11 +127,11 @@ const APARELHOS=[
 
 {id:"ecr18", tipo:"cerca", marca:"JFL", nome:"ECR-18 Plus / 18i Plus",
  aux:{v:14,i:0.3}, negComum:true,
- fonte:"Manual do usuário JFL ECR-18 Plus e 18i Plus (versão 2.3 ou superior), itens 7.1 a 7.3",
+ fonte:"Manual do usuário JFL ECR-18 Plus e 18i Plus (versão do Drive da Giba), itens da placa, 5.4.7, 7.2 e 7.3",
  saidas:[
   {id:"disp",nome:"Saída DISP (disparo)",tipo:"rele",nf:true,v:null,i:null,doc:["zona"],
    quando:"a cerca dispara",
-   obs:"Contato seco, normalmente fechado. O manual manda nunca ligar saída com tensão nas zonas da central."},
+   obs:"Contato seco, normalmente fechado. Na central monitorável, use os resistores de fim de linha que acompanham a central (item 7.2). O manual manda nunca ligar saída com tensão nas zonas da central."},
   {id:"arme",nome:"Saída ARME (status)",tipo:"rele",v:null,i:null,doc:["zona"],
    quando:"a cerca é armada ou desarmada",
    obs:"Contato seco que informa o arme e o desarme. Não junte DISP e ARME na mesma zona."}],
@@ -127,7 +139,7 @@ const APARELHOS=[
   {id:"liga",nome:"Entrada LIGA",tipo:"liga",doc:["rele"],
    modo:"A entrada LIGA pode ser com ou sem retenção (PROGRAMAR + tecla 2 do controle). Com retenção, deixe a saída que comanda ligada enquanto o alarme estiver armado; sem retenção, use pulso.",
    efeito:"o eletrificador arma junto (e desarma quando o comando abre)",
-   obs:"Referenciada ao negativo. Pode ser programada com ou sem retenção (PROGRAMAR + tecla 2 do controle)."}]},
+   obs:"Arma e desarma com pulso negativo: chave ou relé de contato seco entre LIGA e −. Fábrica: sem retenção. Com retenção, o controle remoto perde a função de arme (item 5.4.7)."}]},
 
 {id:"elc6012", tipo:"cerca", marca:"Intelbras", nome:"ELC 6012 NET",
  aux:{v:14.5,i:0.25},

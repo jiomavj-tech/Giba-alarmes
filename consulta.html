@@ -5459,6 +5459,18 @@ const APARELHOS=[
    efeito:"a central recebe o evento na zona (dispara ou só registra, conforme o tipo de zona)",
    obs:"Resistor de fim de linha 2K2 (incluso); zona dupla com 2K2 e 3K9. Fiação até 40 Ω por zona (datasheet)."}]},
 
+{id:"anm24", tipo:"central", marca:"Intelbras", nome:"ANM 24 Net (não monitorada)",
+ aux:{v:14.5,i:0.5},
+ fonte:"Manual ANM 24 Net (Intelbras, 01-22), itens 1, 5.5 e 5.6, do Drive da Giba",
+ saidas:[
+  {id:"pgm",nome:"PGM",tipo:"neg",v:13,i:0.05,doc:["carga"],releDoc:true,
+   quando:"a PGM aciona (liga/desliga, pulso, temporizada ou espelho de sirene)",
+   obs:"13 Vdc / 50 mA. O − do aparelho vai na PGM e o + no AUX+. Acima disso, o manual manda usar relé."}],
+ entradas:[
+  {id:"zona",nome:"Zona com fio (01 a 04)",tipo:"zona",doc:["rele"],
+   efeito:"a central recebe o evento na zona",
+   obs:"4 zonas com fio (01 a 04); as zonas 05 a 24 são sem fio. Central não monitorada: não reporta para empresa de monitoramento."}]},
+
 {id:"amt4010", tipo:"central", marca:"Intelbras", nome:"AMT 4010 Smart / Smart Net",
  aux:{v:14.5,i:1.2},
  fonte:"Guia unificado AMT 4010 SmartNet (01/26) e datasheet AMT 4010 SMART NET (02/19)",
@@ -5537,11 +5549,11 @@ const APARELHOS=[
 
 {id:"ecr18", tipo:"cerca", marca:"JFL", nome:"ECR-18 Plus / 18i Plus",
  aux:{v:14,i:0.3}, negComum:true,
- fonte:"Manual do usuário JFL ECR-18 Plus e 18i Plus (versão 2.3 ou superior), itens 7.1 a 7.3",
+ fonte:"Manual do usuário JFL ECR-18 Plus e 18i Plus (versão do Drive da Giba), itens da placa, 5.4.7, 7.2 e 7.3",
  saidas:[
   {id:"disp",nome:"Saída DISP (disparo)",tipo:"rele",nf:true,v:null,i:null,doc:["zona"],
    quando:"a cerca dispara",
-   obs:"Contato seco, normalmente fechado. O manual manda nunca ligar saída com tensão nas zonas da central."},
+   obs:"Contato seco, normalmente fechado. Na central monitorável, use os resistores de fim de linha que acompanham a central (item 7.2). O manual manda nunca ligar saída com tensão nas zonas da central."},
   {id:"arme",nome:"Saída ARME (status)",tipo:"rele",v:null,i:null,doc:["zona"],
    quando:"a cerca é armada ou desarmada",
    obs:"Contato seco que informa o arme e o desarme. Não junte DISP e ARME na mesma zona."}],
@@ -5549,7 +5561,7 @@ const APARELHOS=[
   {id:"liga",nome:"Entrada LIGA",tipo:"liga",doc:["rele"],
    modo:"A entrada LIGA pode ser com ou sem retenção (PROGRAMAR + tecla 2 do controle). Com retenção, deixe a saída que comanda ligada enquanto o alarme estiver armado; sem retenção, use pulso.",
    efeito:"o eletrificador arma junto (e desarma quando o comando abre)",
-   obs:"Referenciada ao negativo. Pode ser programada com ou sem retenção (PROGRAMAR + tecla 2 do controle)."}]},
+   obs:"Arma e desarma com pulso negativo: chave ou relé de contato seco entre LIGA e −. Fábrica: sem retenção. Com retenção, o controle remoto perde a função de arme (item 5.4.7)."}]},
 
 {id:"elc6012", tipo:"cerca", marca:"Intelbras", nome:"ELC 6012 NET",
  aux:{v:14.5,i:0.25},
@@ -5794,17 +5806,19 @@ function ligRegra(A,s,B,e){
     else destino="entre o negativo (−) do "+cB+" e o borne "+ligQ(e.nome);
 
     if(s.tipo==="neg"&&e.tipo==="liga"&&docB){
+      r.esq="neg_liga";
       r.passos.push("Ligue a saída "+ligQ(s.nome)+" do "+cA+" no borne "+ligQ(e.nome)+" do "+cB+".");
       r.passos.push("Ligue o negativo (−) do "+cA+" no negativo (−) do "+cB+". Sem esse fio o comando não funciona.");
       r.passos.push(e.modo||"Programe essa saída para acionar no arme (ou no evento que você quiser) e deixe ligada enquanto o evento durar.");
     } else if(s.tipo==="neg"){
-      r.nivel="rele";
+      r.nivel="rele"; r.esq="rele_sinal";
       if(s.releDoc){r.conf="doc";r.docDe=ligNome(A);}
       const x=ligPassosRele(A,s,destino,e.tipo==="zona"?"NA ou NF":"NA"); r.passos.push(...x.p); r.mat.push(...x.m);
       if(e.tipo==="liga"&&e.modo) r.passos.push(e.modo);
     } else { // contato seco
       if(e.tipo==="zona"){
         const nf=s.nf;
+        r.esq="seco_zona";
         r.passos.push("Ligue o COM e o contato "+(nf?"NF":"NA ou NF")+" de "+ligQ(s.nome)+" "+destino+".");
         r.passos.push("Coloque o resistor de fim de linha que a central pede junto do "+cA+", e não no borne da central.");
         r.passos.push("Programe a zona com o mesmo tipo de contato ("+(nf?"NF":"o que você usou")+").");
@@ -5812,9 +5826,11 @@ function ligRegra(A,s,B,e){
           ?"Programe a zona como disparo de cerca elétrica, se a central tiver, ou como 24 horas (manual do ELC 6012 NET, item 4.1)."
           :"Programe como zona 24 horas, para a cerca avisar mesmo com o alarme desarmado.");
       } else if(e.tipo==="contato"){
+        r.esq="seco_contato";
         r.passos.push("Ligue o COM e o NA de "+ligQ(s.nome)+" "+destino+", em paralelo com a botoeira se houver.");
         r.passos.push("Programe a saída do "+cA+" em pulso. Se ela ficar fechada direto, o "+cB+" fica acionado o tempo todo.");
       } else {
+        r.esq="seco_liga";
         r.passos.push("Ligue o COM do contato no negativo (−) do "+cB+" e o NA no borne "+ligQ(e.nome)+".");
         r.passos.push(e.modo||("Programe a saída do "+cA+" para ficar ligada enquanto o sistema estiver armado (liga/desliga, não pulso)."));
       }
@@ -5838,16 +5854,18 @@ function ligRegra(A,s,B,e){
         r.nivel="nao";
         r.passos.push("A fechadura puxa "+ligA(e.i)+" e a saída "+ligQ(s.nome)+" dá no máximo "+ligA(s.i)+". Use uma fonte maior.");
       } else {
+        r.esq="tensao_carga";
         r.passos.push("Ligue o + e o − de "+ligQ(s.nome)+" do "+cA+" no + e − da "+cB+".");
         if(s.eletroima) r.passos.push("A "+cA+" mantém a fechadura energizada e corta a energia pelo tempo do jumper. É o uso previsto pelo fabricante da fonte.");
         r.passos.push("Consumo da fechadura: "+ligA(e.i)+". A saída aguenta "+ligA(s.i)+".");
       }
     } else if(s.tipo==="rele"&&s.semNF&&e.failsafe){
-      r.nivel="rele";
+      r.nivel="rele"; r.esq="fonte_temp";
       r.passos.push("A saída "+ligQ(s.nome)+" só tem contato NA. O eletroímã precisa de um contato que abra para destravar (NF).");
       r.passos.push("Ligue o COM e o NA no botão de uma fonte com temporizador para eletroímã (ex.: CS FC 1210T). A fonte alimenta a "+cB+" e corta a energia pelo tempo programado.");
       r.mat.push("Fonte com temporizador para eletroímã");
     } else if(s.tipo==="rele"&&s.i==null&&docA){
+      r.esq="seco_carga";
       r.passos.push("Alimente a "+cB+" com "+fonteTxt+". O manual do "+cA+" pede alimentação externa.");
       r.passos.push(e.failsafe
         ?"Passe o + da fonte pelo contato: COM no + da fonte e NF no + da fechadura. Assim ela fica energizada (travada) e o relé corta a energia só no pulso de abrir."
@@ -5856,16 +5874,18 @@ function ligRegra(A,s,B,e){
       r.avisos.push("O manual do "+cA+" não diz quanto o contato aguenta. Leia a corrente escrita no corpo do relé da placa antes: precisa passar de "+ligA(e.i)+".");
       r.mat.push("Fonte "+ligV(e.v)+" com bateria");
     } else if(s.tipo==="rele"&&s.i==null){
-      r.nivel="rele";
+      r.nivel="rele"; r.esq="fonte_temp";
       r.passos.push("O manual do "+cA+" não diz quanto o contato aguenta. Não passe a corrente da fechadura por ele.");
       r.passos.push("Use o contato só como comando: COM e NA no botão de uma fonte com temporizador (ex.: CS FC 1210T), ou na bobina de um relé de força.");
       r.passos.push("A fechadura fica na fonte, que tem bateria e corta a energia na hora de abrir.");
       r.mat.push("Fonte com temporizador para eletroímã, ou relé de força");
     } else if(s.tipo==="rele"&&((e.i!=null&&e.i>s.i)||(s.v!=null&&e.v!=null&&e.v>s.v))){
       r.nivel="rele";
+      r.esq="forca";
       r.passos.push("O contato aguenta "+ligA(s.i)+" / "+ligV(s.v)+" e a fechadura pede "+ligA(e.i)+" / "+ligV(e.v)+". Passe por um relé de força ou contactora.");
       r.mat.push("Relé de força ou contactora");
     } else if(s.tipo==="rele"){
+      r.esq="seco_carga";
       r.passos.push("Alimente a "+cB+" com "+fonteTxt+".");
       if(e.failsafe){
         r.passos.push("Passe o + da fonte pelo contato: COM no + da fonte e NF no + da fechadura. Assim ela fica energizada (travada) e o relé corta a energia só no pulso de abrir.");
@@ -5879,7 +5899,7 @@ function ligRegra(A,s,B,e){
       if(e.i!=null&&e.i<=s.i&&s.v!=null&&e.v!=null&&e.v<=s.v){
         r.passos.push("Ligue o + da fechadura no AUX+ e o − na saída "+ligQ(s.nome)+".");
       } else {
-        r.nivel="rele";
+        r.nivel="rele"; r.esq="neg_carga";
         if(s.releDoc){r.conf="doc";r.docDe=ligNome(A);}
         const x=ligPassosRele(A,s,"no + da fechadura: COM no + da fonte e o outro no + da fechadura",e.failsafe?"NF":"NA");
         r.passos.push(...x.p); r.mat.push(...x.m);
@@ -8136,6 +8156,7 @@ function ligCard(r,testes){
     <div style="margin-bottom:8px">${ligBadge(r)}${t?` <span class="badge b-ok">Testado em campo ${esc(t.data||"")}</span>`:""}</div>
     <div class="block-t">${esc(r.s.nome)} → ${esc(r.e.nome)}</div>
     <p class="porque">${esc(r.serve)}</p>
+    ${r.nivel==="nao"?"":ligEsquema(r)}
     ${r.passos.map((p,i)=>`<div class="step"><span class="step-n">${String(i+1).padStart(2,"0")}</span><span>${esc(p)}</span></div>`).join("")}
     ${r.mat.length?`<div class="chips" style="margin-top:10px">${r.mat.map(m=>`<span class="chip">${esc(m)}</span>`).join("")}</div>`:""}
     ${r.avisos.length?`<div style="margin-top:12px">${r.avisos.map(a=>`<div class="cause">${esc(a)}</div>`).join("")}</div>`:""}
@@ -8237,6 +8258,71 @@ function ligClique(e){
   render();
 }
 document.addEventListener("click",ligClique);
+
+// ── Esquema desenhado de cada ligação (SVG simples, fio por fio) ──
+// Caixas em colunas; cada borne fica do lado que encara o fio.
+function ligEsqDados(r){
+  const nA=ligCurto(r.A), nB=ligCurto(r.B), ent=r.e.nome.split(" (")[0], sai=r.s.nome.split(" (")[0];
+  const cx=(id,t,c,terms,y0)=>({id,t,c,terms,y0:y0||0});
+  const T=(n,lado)=>({n,lado});
+  const nfOuNa=r.s.nf?"NF":"NA";
+  switch(r.esq){
+    case "seco_zona": return {cols:2,caixas:[cx("a",nA,0,[T("COM","R"),T(r.s.nf?"NF":"NA/NF","R")]),cx("b",nB,1,[T("COM","L"),T(ent,"L")])],
+      fios:[["a","COM","b","COM","sig"],["a",r.s.nf?"NF":"NA/NF","b",ent,"sig"]],nota:"Resistor de fim de linha junto do "+nA+"."};
+    case "seco_contato": return {cols:2,caixas:[cx("a",nA,0,[T("COM","R"),T("NA","R")]),cx("b",nB,1,[T("comum","L"),T(ent,"L")])],
+      fios:[["a","COM","b","comum","neg"],["a","NA","b",ent,"sig"]]};
+    case "seco_liga": return {cols:2,caixas:[cx("a",nA,0,[T("COM","R"),T("NA","R")]),cx("b",nB,1,[T("−","L"),T(ent,"L")])],
+      fios:[["a","COM","b","−","neg"],["a","NA","b",ent,"sig"]]};
+    case "neg_liga": return {cols:2,caixas:[cx("a",nA,0,[T(sai,"R"),T("−","R")]),cx("b",nB,1,[T(ent,"L"),T("−","L")])],
+      fios:[["a",sai,"b",ent,"sig"],["a","−","b","−","neg"]]};
+    case "rele_sinal": {
+      const cont=r.e.tipo==="zona"?"NA/NF":"NA";
+      return {cols:3,caixas:[cx("a",nA,0,[T("AUX+","R"),T(sai,"R")]),
+        cx("k","Relé 12 V",1,[T("bobina","L"),T("bobina ","L"),T("COM","R"),T(cont,"R")]),
+        cx("b",nB,2,[T("comum","L"),T(ent,"L")])],
+        fios:[["a","AUX+","k","bobina","pos"],["a",sai,"k","bobina ","neg"],["k","COM","b","comum","neg"],["k",cont,"b",ent,"sig"]]};}
+    case "tensao_carga": return {cols:2,caixas:[cx("a",nA,0,[T("+","R"),T("−","R")]),cx("b",nB,1,[T("+","L"),T("−","L")])],
+      fios:[["a","+","b","+","pos"],["a","−","b","−","neg"]]};
+    case "seco_carga": return {cols:3,caixas:[cx("a",nA,0,[T("COM","R"),T(r.e.failsafe?"NF":"NA","R")]),
+        cx("f","Fonte "+ligV(r.e.v),1,[T("+","L"),T("−","R")],70),
+        cx("b",nB,2,[T("+","L"),T("−","L")])],
+        fios:[["f","+","a","COM","pos"],["a",r.e.failsafe?"NF":"NA","b","+","pos"],["f","−","b","−","neg"]],nota:"Fonte com bateria, só para a fechadura."};
+    case "neg_carga": return {cols:4,caixas:[cx("a",nA,0,[T("AUX+","R"),T(sai,"R")]),
+        cx("k","Relé 12 V",1,[T("bobina","L"),T("bobina ","L"),T("COM","R"),T(r.e.failsafe?"NF":"NA","R")]),
+        cx("f","Fonte",2,[T("+","L"),T("−","R")],90),
+        cx("b",nB,3,[T("+","L"),T("−","L")])],
+        fios:[["a","AUX+","k","bobina","pos"],["a",sai,"k","bobina ","neg"],["f","+","k","COM","pos"],["k",r.e.failsafe?"NF":"NA","b","+","pos"],["f","−","b","−","neg"]],nota:"Fonte com bateria, só para a fechadura."};
+    case "fonte_temp": return {cols:3,caixas:[cx("a",nA,0,[T("COM","R"),T("NA","R")]),
+        cx("f","Fonte c/ tempo",1,[T("Botão","L"),T("Botão ","L"),T("Fech. +","R"),T("Fech. −","R")]),
+        cx("b",nB,2,[T("+","L"),T("−","L")])],
+        fios:[["a","COM","f","Botão","sig"],["a","NA","f","Botão ","sig"],["f","Fech. +","b","+","pos"],["f","Fech. −","b","−","neg"]],nota:"Fonte com temporizador para eletroímã (ex.: CS FC 1210T)."};
+    default: return null;
+  }
+}
+function ligEsquema(r){
+  const d=ligEsqDados(r); if(!d) return "";
+  const W=340, gap=26, bw=Math.floor((W-gap*(d.cols-1)-4)/d.cols), lh=20, top=34;
+  const pos={}; let H=0;
+  const box=d.caixas.map(c=>{
+    const x=2+c.c*(bw+gap), y=6+c.y0, h=top+lh*c.terms.length;
+    H=Math.max(H,y+h+8);
+    c.terms.forEach((t,i)=>{pos[c.id+"|"+t.n]={x:t.lado==="R"?x+bw:x, y:y+top+lh*i-6, lado:t.lado};});
+    const mx=Math.floor(bw/6.4), titulo=c.t.length>mx?c.t.slice(0,mx-1)+"…":c.t;
+    return `<rect x="${x}" y="${y}" width="${bw}" height="${h}" rx="6" fill="#1E222A" stroke="#2A2F38"/>
+      <text x="${x+bw/2}" y="${y+16}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#EDEFF2">${esc(titulo)}</text>`+
+      c.terms.map((t,i)=>{const p=pos[c.id+"|"+t.n]; const tx=t.lado==="R"?p.x-6:p.x+6;
+        const mt=Math.floor(bw/6.2)-1, nome=t.n.trim().length>mt?t.n.trim().slice(0,mt-1)+"…":t.n.trim();
+        return `<circle cx="${p.x}" cy="${p.y}" r="3" fill="#F5C518"/><text x="${tx}" y="${p.y+3.5}" text-anchor="${t.lado==="R"?"end":"start"}" font-size="9.5" fill="#8992A0">${esc(nome)}</text>`;}).join("");
+  }).join("");
+  const cor={pos:"#E5484D",neg:"#8992A0",sig:"#F5C518"};
+  const fios=d.fios.map((f,i)=>{
+    const p1=pos[f[0]+"|"+f[1]], p2=pos[f[2]+"|"+f[3]]; if(!p1||!p2) return "";
+    const n=d.fios.length, xm=p1.x+(p2.x-p1.x)*(0.25+0.5*(n>1?i/(n-1):0.5));
+    return `<path d="M${p1.x} ${p1.y} H${xm} V${p2.y} H${p2.x}" fill="none" stroke="${cor[f[4]]}" stroke-width="1.8"/>`;
+  }).join("");
+  return `<div class="esq-lig" style="margin:10px 0"><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Esquema da ligação">${box}${fios}</svg>
+    <p class="src" style="padding-top:4px">Vermelho: positivo · cinza: negativo ou comum · amarelo: sinal.${d.nota?" "+esc(d.nota):""} Desenho do caminho dos fios, sem escala.</p></div>`;
+}
 </script>
 <a id="voltadiag" href="index.html">← Diagnóstico de centrais</a>
 </body>

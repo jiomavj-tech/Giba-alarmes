@@ -41,6 +41,7 @@ function ligCard(r,testes){
     <div style="margin-bottom:8px">${ligBadge(r)}${t?` <span class="badge b-ok">Testado em campo ${esc(t.data||"")}</span>`:""}</div>
     <div class="block-t">${esc(r.s.nome)} → ${esc(r.e.nome)}</div>
     <p class="porque">${esc(r.serve)}</p>
+    ${r.nivel==="nao"?"":ligEsquema(r)}
     ${r.passos.map((p,i)=>`<div class="step"><span class="step-n">${String(i+1).padStart(2,"0")}</span><span>${esc(p)}</span></div>`).join("")}
     ${r.mat.length?`<div class="chips" style="margin-top:10px">${r.mat.map(m=>`<span class="chip">${esc(m)}</span>`).join("")}</div>`:""}
     ${r.avisos.length?`<div style="margin-top:12px">${r.avisos.map(a=>`<div class="cause">${esc(a)}</div>`).join("")}</div>`:""}
@@ -142,3 +143,68 @@ function ligClique(e){
   render();
 }
 document.addEventListener("click",ligClique);
+
+// ── Esquema desenhado de cada ligação (SVG simples, fio por fio) ──
+// Caixas em colunas; cada borne fica do lado que encara o fio.
+function ligEsqDados(r){
+  const nA=ligCurto(r.A), nB=ligCurto(r.B), ent=r.e.nome.split(" (")[0], sai=r.s.nome.split(" (")[0];
+  const cx=(id,t,c,terms,y0)=>({id,t,c,terms,y0:y0||0});
+  const T=(n,lado)=>({n,lado});
+  const nfOuNa=r.s.nf?"NF":"NA";
+  switch(r.esq){
+    case "seco_zona": return {cols:2,caixas:[cx("a",nA,0,[T("COM","R"),T(r.s.nf?"NF":"NA/NF","R")]),cx("b",nB,1,[T("COM","L"),T(ent,"L")])],
+      fios:[["a","COM","b","COM","sig"],["a",r.s.nf?"NF":"NA/NF","b",ent,"sig"]],nota:"Resistor de fim de linha junto do "+nA+"."};
+    case "seco_contato": return {cols:2,caixas:[cx("a",nA,0,[T("COM","R"),T("NA","R")]),cx("b",nB,1,[T("comum","L"),T(ent,"L")])],
+      fios:[["a","COM","b","comum","neg"],["a","NA","b",ent,"sig"]]};
+    case "seco_liga": return {cols:2,caixas:[cx("a",nA,0,[T("COM","R"),T("NA","R")]),cx("b",nB,1,[T("−","L"),T(ent,"L")])],
+      fios:[["a","COM","b","−","neg"],["a","NA","b",ent,"sig"]]};
+    case "neg_liga": return {cols:2,caixas:[cx("a",nA,0,[T(sai,"R"),T("−","R")]),cx("b",nB,1,[T(ent,"L"),T("−","L")])],
+      fios:[["a",sai,"b",ent,"sig"],["a","−","b","−","neg"]]};
+    case "rele_sinal": {
+      const cont=r.e.tipo==="zona"?"NA/NF":"NA";
+      return {cols:3,caixas:[cx("a",nA,0,[T("AUX+","R"),T(sai,"R")]),
+        cx("k","Relé 12 V",1,[T("bobina","L"),T("bobina ","L"),T("COM","R"),T(cont,"R")]),
+        cx("b",nB,2,[T("comum","L"),T(ent,"L")])],
+        fios:[["a","AUX+","k","bobina","pos"],["a",sai,"k","bobina ","neg"],["k","COM","b","comum","neg"],["k",cont,"b",ent,"sig"]]};}
+    case "tensao_carga": return {cols:2,caixas:[cx("a",nA,0,[T("+","R"),T("−","R")]),cx("b",nB,1,[T("+","L"),T("−","L")])],
+      fios:[["a","+","b","+","pos"],["a","−","b","−","neg"]]};
+    case "seco_carga": return {cols:3,caixas:[cx("a",nA,0,[T("COM","R"),T(r.e.failsafe?"NF":"NA","R")]),
+        cx("f","Fonte "+ligV(r.e.v),1,[T("+","L"),T("−","R")],70),
+        cx("b",nB,2,[T("+","L"),T("−","L")])],
+        fios:[["f","+","a","COM","pos"],["a",r.e.failsafe?"NF":"NA","b","+","pos"],["f","−","b","−","neg"]],nota:"Fonte com bateria, só para a fechadura."};
+    case "neg_carga": return {cols:4,caixas:[cx("a",nA,0,[T("AUX+","R"),T(sai,"R")]),
+        cx("k","Relé 12 V",1,[T("bobina","L"),T("bobina ","L"),T("COM","R"),T(r.e.failsafe?"NF":"NA","R")]),
+        cx("f","Fonte",2,[T("+","L"),T("−","R")],90),
+        cx("b",nB,3,[T("+","L"),T("−","L")])],
+        fios:[["a","AUX+","k","bobina","pos"],["a",sai,"k","bobina ","neg"],["f","+","k","COM","pos"],["k",r.e.failsafe?"NF":"NA","b","+","pos"],["f","−","b","−","neg"]],nota:"Fonte com bateria, só para a fechadura."};
+    case "fonte_temp": return {cols:3,caixas:[cx("a",nA,0,[T("COM","R"),T("NA","R")]),
+        cx("f","Fonte c/ tempo",1,[T("Botão","L"),T("Botão ","L"),T("Fech. +","R"),T("Fech. −","R")]),
+        cx("b",nB,2,[T("+","L"),T("−","L")])],
+        fios:[["a","COM","f","Botão","sig"],["a","NA","f","Botão ","sig"],["f","Fech. +","b","+","pos"],["f","Fech. −","b","−","neg"]],nota:"Fonte com temporizador para eletroímã (ex.: CS FC 1210T)."};
+    default: return null;
+  }
+}
+function ligEsquema(r){
+  const d=ligEsqDados(r); if(!d) return "";
+  const W=340, gap=26, bw=Math.floor((W-gap*(d.cols-1)-4)/d.cols), lh=20, top=34;
+  const pos={}; let H=0;
+  const box=d.caixas.map(c=>{
+    const x=2+c.c*(bw+gap), y=6+c.y0, h=top+lh*c.terms.length;
+    H=Math.max(H,y+h+8);
+    c.terms.forEach((t,i)=>{pos[c.id+"|"+t.n]={x:t.lado==="R"?x+bw:x, y:y+top+lh*i-6, lado:t.lado};});
+    const mx=Math.floor(bw/6.4), titulo=c.t.length>mx?c.t.slice(0,mx-1)+"…":c.t;
+    return `<rect x="${x}" y="${y}" width="${bw}" height="${h}" rx="6" fill="#1E222A" stroke="#2A2F38"/>
+      <text x="${x+bw/2}" y="${y+16}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#EDEFF2">${esc(titulo)}</text>`+
+      c.terms.map((t,i)=>{const p=pos[c.id+"|"+t.n]; const tx=t.lado==="R"?p.x-6:p.x+6;
+        const mt=Math.floor(bw/6.2)-1, nome=t.n.trim().length>mt?t.n.trim().slice(0,mt-1)+"…":t.n.trim();
+        return `<circle cx="${p.x}" cy="${p.y}" r="3" fill="#F5C518"/><text x="${tx}" y="${p.y+3.5}" text-anchor="${t.lado==="R"?"end":"start"}" font-size="9.5" fill="#8992A0">${esc(nome)}</text>`;}).join("");
+  }).join("");
+  const cor={pos:"#E5484D",neg:"#8992A0",sig:"#F5C518"};
+  const fios=d.fios.map((f,i)=>{
+    const p1=pos[f[0]+"|"+f[1]], p2=pos[f[2]+"|"+f[3]]; if(!p1||!p2) return "";
+    const n=d.fios.length, xm=p1.x+(p2.x-p1.x)*(0.25+0.5*(n>1?i/(n-1):0.5));
+    return `<path d="M${p1.x} ${p1.y} H${xm} V${p2.y} H${p2.x}" fill="none" stroke="${cor[f[4]]}" stroke-width="1.8"/>`;
+  }).join("");
+  return `<div class="esq-lig" style="margin:10px 0"><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Esquema da ligação">${box}${fios}</svg>
+    <p class="src" style="padding-top:4px">Vermelho: positivo · cinza: negativo ou comum · amarelo: sinal.${d.nota?" "+esc(d.nota):""} Desenho do caminho dos fios, sem escala.</p></div>`;
+}
