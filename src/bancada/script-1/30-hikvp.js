@@ -75,6 +75,7 @@ function hvpPassos(P){
     {p:F.t+": ligue nos bornes "+F.borne+" do relé.",f:"M 2.2.1"},
     {p:F.d}
   ];
+  if(!E.rele) fechItens.push({p:"Não tenho a ficha oficial com o limite do relé deste módulo externo ("+E.nome+"). Confira no aparelho ou na ficha do modelo quanto ele aguenta antes de ligar a fechadura.",sug:true});
   if(E.rele) fechItens.push({p:"O relé do "+E.nome+" aguenta "+E.rele.v+" Vcc e "+String(E.rele.i).replace(".",",")+" A. Confira o consumo da fechadura antes; em \"Ligar dois aparelhos\" tem a conta pronta.",f:"D"});
   else fechItens.push({p:"Confira na ficha do seu modelo quanto o relé aguenta antes de ligar a fechadura direto nele.",sug:true});
   fechItens.push({p:"Botoeira de saída no AIN3; sensor de porta no AIN1.",f:"D"});
