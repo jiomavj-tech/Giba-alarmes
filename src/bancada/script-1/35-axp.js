@@ -114,7 +114,7 @@ function renderAxp(v,b){
   v.innerHTML=`<h1>Projeto de alarme Hikvision AX PRO</h1>
     <p class="porque">Monte na visita: zonas, áreas, periféricos e comunicação. O app confere os limites da central DS-PWA96-M-WB pelo datasheet e os tempos pelo manual, e sai em PDF.</p>
     <h2>Cliente</h2>
-    ${campo("cliente","Nome do cliente",P.cliente,"Ex.: Hamilton")}
+    ${campo("cliente","Nome do cliente",P.cliente,"Ex.: Condomínio Jardim")}
     ${campo("endereco","Endereço",P.endereco,"Rua, número, bairro")}
     <h2>Áreas: ${P.areas.length}</h2>
     ${P.areas.map((a,i)=>`<input class="search" data-axa="${i}" value="${esc(a.nome||"")}" placeholder="Nome da área" aria-label="Área ${i+1}" autocomplete="off">`).join("")}

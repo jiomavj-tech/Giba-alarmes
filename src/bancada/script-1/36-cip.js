@@ -115,7 +115,7 @@ function renderCip(v,b){
   v.innerHTML=`<h1>Projeto de câmeras IP Hikvision</h1>
     <p class="porque">Escolha o gravador, liste as câmeras e o app confere canais, portas e potência PoE, banda de entrada e quantos dias o HD grava, pelos datasheets oficiais. Sai em PDF.</p>
     <h2>Cliente</h2>
-    ${campo("cliente","Nome do cliente",P.cliente,"Ex.: Ítala")}
+    ${campo("cliente","Nome do cliente",P.cliente,"Ex.: Pousada da Praia")}
     ${campo("endereco","Endereço",P.endereco,"Rua, número, bairro")}
     <h2>Gravador</h2>
     ${CIP_NVRS.map(n=>`<button class="chip cbtn${P.nvr===n.id?" sel":""}" data-cin="${n.id}">${P.nvr===n.id?"✓ ":""}${esc(n.nome)}</button>`).join(" ")}
