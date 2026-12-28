@@ -116,6 +116,8 @@ No GitHub, `.github/workflows/testes.yml` roda tudo isso sozinho a cada envio, j
 alguma tela sair da largura ou se um botão da barra de baixo ficar cortado. As fotos ficam guardadas
 14 dias na própria execução do GitHub.
 
+O teste também confere que todo botão tratado no clique principal da Bancada está na lista de seletores desse clique. Até 28/12/2026, 53 botões (Minha bancada, Reforma, Automação, Condomínio, Nobreak, Lote, Orçamento e Relatório) estavam fora dessa lista e não respondiam ao toque.
+
 ### Regra das fontes
 
 Todo dado técnico (corrente, borne, menu, limite) sai de documento oficial do fabricante e diz de onde

@@ -381,6 +381,12 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
   w.eval("ligaAssinatura()");
   if (d.querySelector('[data-sigclear]')) clicar(w, d.querySelector('[data-sigclear]'));
   ok(w.eval("S.tela") == "relForm" && w.eval("RELF.assinaturaData") === "", "Relatório: Limpar assinatura apaga a assinatura");
+  w.eval('baixar=(n,c)=>{window.__relNome=n;window.__relHtml=c;}');
+  const nrel = w.eval("RELAT.length");
+  const cli = d.querySelector('#view input[id*="cliente"], #view input[placeholder="Nome do cliente"]');
+  if (cli) { cli.value = "Cliente Rel"; cli.dispatchEvent(new w.Event("input", { bubbles: true })); cli.dispatchEvent(new w.Event("change", { bubbles: true })); }
+  clicar(w, d.querySelector('[data-relgerar]'));
+  ok(w.eval("RELAT.length") == nrel + 1 && /^relatorio-.*\.html$/.test(w.__relNome || "") && (w.__relHtml || "").length > 500 && w.eval("S.tela") == "relLista", "Relatório: Gerar e baixar salva e baixa o HTML");
   { const src = d.documentElement.innerHTML; const m = src.match(/closest\("\[data-nor\][\s\S]*?\);/);
     const sel = new Set((m ? m[0] : "").match(/data-[a-z0-9-]+/g) || []);
     const i0 = src.indexOf(m ? m[0] : "@@"), corpo = src.slice(i0, src.indexOf("\n});", i0));
