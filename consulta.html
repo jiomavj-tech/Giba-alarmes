@@ -8799,6 +8799,12 @@ function hvpPassos(P){
   const I=hvpIPs(P), E=hvpExt(P), F=HVP_FECH[P.fech]||HVP_FECH.ima, n=P.monitores.length;
   const G=[];
   const sec=(t,itens)=>G.push({t,itens});
+  sec("Na visita, antes de fechar o orçamento",[
+    {p:"Porta abre para dentro ou para fora, e tem batente em cima? Isso decide se o eletroímã precisa de suporte LZ ou U, que é vendido à parte.",f:"guia CS EL-180-2 / EL-280-2"},
+    {p:"Meça o caminho do cabo do switch até o módulo externo e até cada monitor: cada lance de cabo de rede vai até 100 m.",sug:true},
+    {p:"Veja onde ficam o roteador e o switch, se sobra porta e se tem tomada para a fonte da fechadura com bateria.",sug:true},
+    {p:"Pergunte quem vai atender pelo celular e se a internet do local é estável: sem internet, o celular não toca.",sug:true}
+  ]);
   sec("Antes de começar",[
     {p:"Monte e configure tudo na bancada, antes de prender na parede.",sug:true},
     {p:"Atualize o firmware do módulo externo e dos monitores antes de configurar.",f:"BR"},

@@ -234,6 +234,7 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
   ok(fp.includes("Se der problema") && fp.includes("Call Management Center"), "Porteiro IP: PDF traz o que fazer se der problema");
   ok(w.eval('hvpMateriais(S.hvp).some(x=>/Potência PoE: pelo menos/.test(x))'), "Porteiro IP: material traz a potência PoE");
   ok(w.eval('hvpPassos(S.hvp).some(g=>g.t==="Integrar com outros sistemas")'), "Porteiro IP: seção de integração com outros sistemas");
+  ok(w.eval('hvpPassos(S.hvp)[0].t').startsWith("Na visita"), "Porteiro IP: roteiro começa pelas perguntas da visita");
   const ipAntes = w.eval('hvpIPs(S.hvp).monitores.map(m=>m.ip).join(",")+"|"+hvpIPs(S.hvp).externo');
   w.eval('S.hvp.ext2=true;S.hvp.ext2nome="Garagem";');
   const ipDepois = w.eval('hvpIPs(S.hvp).monitores.map(m=>m.ip).join(",")+"|"+hvpIPs(S.hvp).externo');
