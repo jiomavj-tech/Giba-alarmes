@@ -1240,6 +1240,7 @@ const HIK_ETAPAS = [
  porque:"O AX PRO não tem borne de zona nem PGM na placa. Tudo o que ele liga ou recebe de fora passa por módulo sem fio: relé, interruptor, tomada e transmissor de entrada. Câmera entra pela rede. Sabendo o que cada um faz, dá para abrir portão, acender luz e armar pela chave sem gambiarra.",
  passos:[
   {t:"Os módulos de saída que o manual cita", d:"Módulo de saída sem fio DS-PM1-O1L-WE, interruptor de parede DS-PM1-O1H-WE, transmissor multi IO DS-PM1-I16O2-WE e tomada inteligente DS-PSP1-WE (com versões por país). O manual não informa quanto o contato aguenta: confira na ficha do módulo antes de ligar carga."},
+  {t:"Relé de 433 MHz: quanto aguenta", d:"Pelo datasheet do DS-PM1-O1L-WB (Hikvision, 12/11/2025): 1 relé NO/NC de 0 a 36 Vcc e até 5 A, alimentação de 7 a 24 Vcc, 433 MHz, 800 m em campo aberto. A ficha não dá valor em corrente alternada: para lâmpada ou motor em 127/220 V, use uma contactora comandada pelo relé. Confira a frequência da central antes de comprar o módulo: os dois têm que ser iguais (leitura da Giba)."},
   {t:"Cadastrar o relé", d:"No aplicativo: + e leia o QR Code do módulo, ou digite o número de série e o tipo (item 5.1.1). Na web: Dispositivo → + Adicionar → área de dispositivo sem fio → Adicionar manualmente, tipo Automação, com número de série e modelo (item 5.3.3)."},
   {t:"Estado e modo do relé", d:"Em cada saída: estado original normalmente aberto ou normalmente fechado; modo Pulso (volta ao estado original depois do tempo) ou Trava (fica até mandar voltar). Para abrir portão, use pulso. Para luz que fica acesa enquanto armado, use trava com a saída de arme."},
   {t:"O que pode acionar o relé", d:"Tabela C-1 do manual: Arme (aciona ao armar), Desarme (ao desarmar), Alarme (aciona no disparo, depois do tempo de entrada ou saída), Vinculação de zona (uma zona específica aciona o relé) e Manual (pelo app). Para o cliente acionar pelo app, o usuário precisa da permissão Controle de dispositivo de automação."},
@@ -5523,7 +5524,8 @@ const LIG_TIPOS={
  portao:{t:"Centrais de portão",n:"Central de portão"},
  fonte:{t:"Fontes de fechadura",n:"Fonte"},
  fechadura:{t:"Fechaduras",n:"Fechadura"},
- camera:{t:"Câmeras com alarme",n:"Câmera"}
+ camera:{t:"Câmeras com alarme",n:"Câmera"},
+ modulo:{t:"Módulos de relé",n:"Módulo"}
 };
 
 const APARELHOS=[
@@ -5931,6 +5933,15 @@ const APARELHOS=[
    efeito:"a câmera gera um evento (por exemplo, laço ou sensor de presença do veículo)",
    obs:"2 entradas. A ficha não dá o tipo nem os limites: use contato seco."}]},
 
+{id:"pm1o1lwb", tipo:"modulo", marca:"Hikvision", nome:"DS-PM1-O1L-WB (relé sem fio do AX PRO, 433 MHz)",
+ aux:null,
+ fonte:"Datasheet DS-PM1-O1L-WB (Hikvision, 12/11/2025)",
+ saidas:[
+  {id:"rele",nome:"Relé (NO e NC)",tipo:"rele",v:36,i:5,doc:[],secoNaoConfirmado:true,
+   quando:"a central AX PRO aciona o relé: pelo app, teclado, controle, alarme, falha ou horário",
+   obs:"1 relé NO/NC de 0 a 36 Vcc e até 5 A (a ficha não dá valor em corrente alternada). Alimentação de 7 a 24 Vcc. Rádio de 433 MHz com alcance de 800 m. A central e o módulo têm que ser da mesma frequência."}],
+ entradas:[]},
+
 {id:"fe20150", tipo:"fechadura", marca:"Intelbras", nome:"FE 20150 (eletroímã 150 kgf)",
  aux:null,
  fonte:"Guia de instalação FE 20150 (Intelbras, rev. 01.25)",
@@ -5967,7 +5978,7 @@ const LIG_FALTAM=[
  {n:"Hikvision DS-KV6113 (manual completo)", d:"Tenho o datasheet e o guia. O manual completo confirma o uso do AIN1 e AIN3 e a programação do relé."},
  {n:"Intelbras FA 1220S (guia de instalação)", d:"Entrou pelo datasheet. O guia de instalação dá o nome dos bornes de acionamento, que aqui estão descritos pela função."},
  {n:"Intelbras IPR 1010", d:"O manual não informa a corrente da saída NA. Para portão (botoeira) não importa."},
- {n:"Hikvision AX PRO (módulo de saída)", d:"A central é sem fio e as saídas dependem do módulo de relé sem fio. Falta o manual desse módulo."}
+ {n:"Hikvision AX PRO: módulos de relé de 868 MHz (final WE)", d:"O de 433 MHz (DS-PM1-O1L-WB) já está aqui pelo datasheet. Dos de 868 MHz, falta a ficha com a corrente do contato."}
 ];
 
 // Regras de ligação entre uma SAÍDA de um aparelho e uma ENTRADA de outro.
@@ -6231,6 +6242,8 @@ const MANUAIS_OFICIAIS=[
   {n:"Monitor interno (plataforma R0), guia de configuração 2.1.14", d:"Configuração pela tela, extensões, Hik-Connect, zonas", u:"https://assets.hikvision.com/prd/public/all/doc/m000066094/UD22939B-A_Baseline_Video-Intercom-Indoor-Station-R0-Platform_Configuration-Guide_V2.1.14_20221117.pdf"},
   {n:"Monitor interno 6320, guia rápido V2.1.10", d:"Bornes: 8 entradas de alarme, 2 relés NO/COM, RS-485, 12 Vdc", u:"https://pinfo.hikvision.com/hkwsen/unzip/20260304203308_06183_doc/UD20183B-F_Multi-Lingual%20Network%20Indoor%20Station(6320)_QSG_V2.1.10.pdf"},
   {n:"DS-KH6320-WTDE1, guia de configuração 1.1", d:"Monitor de 7 polegadas da linha atual", u:"https://www.hikvision.com/content/dam/hikvision/products/S000000001/S000000083/S000000129/S000000131/OFR000164/M000059543/Configuration_Manual/UD28082B-A_DS-KH6320-WTDE1-Series-Network-Indoor-Station_Configuration-Guide_V1.1_20230214.pdf"},
+  {n:"DS-PM1-O1L-WB (relé sem fio do AX PRO, 433 MHz), datasheet 12/11/2025", d:"Relé NO/NC até 36 Vcc e 5 A, alimentação 7 a 24 Vcc, 800 m", u:"https://assets.hikvision.com/prd/normal/all/doc/m000038131/DS-PM1-O1L-WB_Datasheet_20251112.pdf"},
+  {n:"iVMS-4200, manual do programa V3.8.0", d:"Cadastro de pessoas e cartões, porteiro, câmeras", u:"https://us-legacy.hikvision.com/en/system/files_force/manual/ud28638b_ivms-4200_client_user_manual_v3.8.0_pdf1-test_en-us_20220629.pdf?download=1"},
   {n:"iDS-2CD7A26G0/P-IZHSY(C) (câmera que lê placa), datasheet", d:"Listas de liberados e bloqueados, saídas de alarme, Wiegand", u:"https://assets.hikvision.com/prd/public/all/doc/m000069961/iDS-2CD7A26G0_P-IZHSY-C_UK_Datasheet_V5.7.80_2025.pdf"},
   {n:"DS-2CD2346G3-IZS2UY/SL (câmera com luz e som), datasheet 15/08/2025", d:"Entrada e saída de alarme, áudio, alimentação", u:"https://assets.hikvision.com/prd/normal/all/doc/m000166891/DS-2CD2346G3-IZS2UY_SLRB_Datasheet_20250815.pdf"},
   {n:"DS-K1T342MFX (terminal facial), datasheet 06/05/2026", d:"Capacidade, saída de fechadura, entradas, alimentação", u:"https://assets.hikvision.com/prd/normal/all/doc/m000054134/DS-K1T342MFX_Datasheet_20260506.pdf"},
@@ -8521,7 +8534,8 @@ function ligReceitas(){
    {t:"Facial Intelbras abre o eletroímã pela fonte", a:"ss3530", b:"fc1210t"},
    {t:"Central Intelbras avisa o monitor Hikvision", a:"amt2018eg", b:"kh6320"},
    {t:"Câmera Hikvision que lê placa abre o portão", a:"anpr7a26", b:"cp1001"},
-   {t:"Porteiro Hikvision abre o eletroímã CS", a:"kv6113", b:"el1802"}
+   {t:"Porteiro Hikvision abre o eletroímã CS", a:"kv6113", b:"el1802"},
+   {t:"Alarme Hikvision abre o portão pelo app (relé sem fio)", a:"pm1o1lwb", b:"cp1001"}
   ];
 }
 function ligSelect(sel,id,rotulo){

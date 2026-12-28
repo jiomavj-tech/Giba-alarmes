@@ -29,7 +29,8 @@ function ligReceitas(){
    {t:"Facial Intelbras abre o eletroímã pela fonte", a:"ss3530", b:"fc1210t"},
    {t:"Central Intelbras avisa o monitor Hikvision", a:"amt2018eg", b:"kh6320"},
    {t:"Câmera Hikvision que lê placa abre o portão", a:"anpr7a26", b:"cp1001"},
-   {t:"Porteiro Hikvision abre o eletroímã CS", a:"kv6113", b:"el1802"}
+   {t:"Porteiro Hikvision abre o eletroímã CS", a:"kv6113", b:"el1802"},
+   {t:"Alarme Hikvision abre o portão pelo app (relé sem fio)", a:"pm1o1lwb", b:"cp1001"}
   ];
 }
 function ligSelect(sel,id,rotulo){
