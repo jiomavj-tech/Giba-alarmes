@@ -183,6 +183,7 @@ function sld(lab,path,val,un,[min,max],step){
 function render(){
   const v=$("view"),b=$("bar");
   const T=S.mod+":"+S.tela;
+  const vd=$("voltadiag"); if(vd) vd.style.display=(S.mod==="home")?"":"none";
   if(S.mod==="lig"){renderLig(v,b);scrollSeMudou();return;}
   if(S.mod==="hvp"){renderHvp(v,b);scrollSeMudou();return;}
   if(S.mod==="man"){renderMan(v,b);scrollSeMudou();return;}
