@@ -235,6 +235,7 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
   w.eval('S.hvp.tags=[{nome:"Diarista",num:"",ini:"2027-01-04",fim:"2027-03-31",hor:"seg a sex, 8h às 17h"}];');
   ok(w.eval('hvpValTxt(S.hvp.tags[0])')==="de 04/01/2027 até 31/03/2027 · seg a sex, 8h às 17h", "Porteiro IP: validade e horário da TAG em texto");
   ok(w.eval('hvpPassos(S.hvp).some(g=>g.itens.some(x=>/Agenda de acesso/.test(x.p)))'), "Porteiro IP: roteiro traz agenda de acesso");
+  ok(w.eval('hvpPassos(S.hvp).some(g=>/firmware novo/.test(g.t) && g.itens.some(x=>/Press Button to Call/.test(x.p)))'), "Porteiro IP: roteiro traz os menus do firmware novo");
   w.eval('S.hvp.tags=' + tagsAntes);
   w.eval('S.hvp.externo="kb8113"');
   ok(w.eval('hvpPassos(S.hvp).some(g=>g.itens.some(x=>/limite do relé deste módulo externo \\(Campainha DS-KB8113/.test(x.p)))'), "Porteiro IP: campainha KB8113 avisa que o limite do relé não está confirmado");
