@@ -193,6 +193,18 @@ const APARELHOS=[
    efeito:"o porteiro lê como porta aberta ou fechada",
    obs:"Use para sensor magnético da porta."}]},
 
+{id:"kh6320", tipo:"porteiro", marca:"Hikvision", nome:"Monitor DS-KH6320-WTE1 (interno IP)",
+ aux:null,
+ fonte:"Guia rápido do monitor interno 6320 (Hikvision UD20183B-F, V2.1.10), item 2",
+ saidas:[
+  {id:"no1",nome:"Saída de relé 1 (NO1 e COM1)",tipo:"rele",v:null,i:null,doc:[],soNA:true,
+   quando:"o monitor aciona a saída, conforme a configuração da saída de alarme no próprio monitor",
+   obs:"O monitor tem 2 saídas (NO1/COM1 e NO2/COM2). O guia não dá a corrente do contato nem tem NF. O modelo DS-KH6320-TE1 não tem essas saídas. Alimentação 12 Vdc."}],
+ entradas:[
+  {id:"ain",nome:"Entrada de alarme (AIN1 a AIN8)",tipo:"contato",doc:[],
+   efeito:"o monitor recebe o alarme da zona e avisa na tela e no app, conforme a zona estiver armada",
+   obs:"8 entradas de alarme e 1 GND. O guia não diz se pede resistor: comece com contato seco direto."}]},
+
 {id:"kb2411", tipo:"porteiro", marca:"Hikvision", nome:"DS-KB2411-IM (4 fios)",
  aux:null,
  fonte:"Manual do usuário Vídeo Porteiro DS-KB2411-IM e DS-KH2200 (UD01857B-A), tabela 3-2",

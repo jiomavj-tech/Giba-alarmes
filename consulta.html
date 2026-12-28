@@ -5690,6 +5690,18 @@ const APARELHOS=[
    efeito:"o porteiro lê como porta aberta ou fechada",
    obs:"Use para sensor magnético da porta."}]},
 
+{id:"kh6320", tipo:"porteiro", marca:"Hikvision", nome:"Monitor DS-KH6320-WTE1 (interno IP)",
+ aux:null,
+ fonte:"Guia rápido do monitor interno 6320 (Hikvision UD20183B-F, V2.1.10), item 2",
+ saidas:[
+  {id:"no1",nome:"Saída de relé 1 (NO1 e COM1)",tipo:"rele",v:null,i:null,doc:[],soNA:true,
+   quando:"o monitor aciona a saída, conforme a configuração da saída de alarme no próprio monitor",
+   obs:"O monitor tem 2 saídas (NO1/COM1 e NO2/COM2). O guia não dá a corrente do contato nem tem NF. O modelo DS-KH6320-TE1 não tem essas saídas. Alimentação 12 Vdc."}],
+ entradas:[
+  {id:"ain",nome:"Entrada de alarme (AIN1 a AIN8)",tipo:"contato",doc:[],
+   efeito:"o monitor recebe o alarme da zona e avisa na tela e no app, conforme a zona estiver armada",
+   obs:"8 entradas de alarme e 1 GND. O guia não diz se pede resistor: comece com contato seco direto."}]},
+
 {id:"kb2411", tipo:"porteiro", marca:"Hikvision", nome:"DS-KB2411-IM (4 fios)",
  aux:null,
  fonte:"Manual do usuário Vídeo Porteiro DS-KB2411-IM e DS-KH2200 (UD01857B-A), tabela 3-2",
@@ -5989,11 +6001,11 @@ function ligRegra(A,s,B,e){
       if(e.tipo==="liga"&&e.modo) r.passos.push(e.modo);
     } else { // contato seco
       if(e.tipo==="zona"){
-        const nf=s.nf;
+        const nf=s.nf, so=s.soNA;
         r.esq="seco_zona";
-        r.passos.push("Ligue o COM e o contato "+(nf?"NF":"NA ou NF")+" de "+ligQ(s.nome)+" "+destino+".");
+        r.passos.push("Ligue o COM e o contato "+(nf?"NF":so?"NA":"NA ou NF")+" de "+ligQ(s.nome)+" "+destino+".");
         r.passos.push("Coloque o resistor de fim de linha que a central pede junto do "+cA+", e não no borne da central.");
-        r.passos.push("Programe a zona com o mesmo tipo de contato ("+(nf?"NF":"o que você usou")+").");
+        r.passos.push("Programe a zona com o mesmo tipo de contato ("+(nf?"NF":so?"NA: essa saída não tem NF":"o que você usou")+").");
         if(A.tipo==="cerca"&&s.estado==="arme") r.passos.push("Esta saída só informa se a cerca está armada. Escolha o tipo da zona pelo que o cliente quer: a central disparar quando a cerca for desligada, ou só registrar.");
         else if(A.tipo==="cerca") r.passos.push(A.id==="elc6012"
           ?"Programe a zona como disparo de cerca elétrica, se a central tiver, ou como 24 horas (manual do ELC 6012 NET, item 4.1)."
@@ -6183,6 +6195,7 @@ const MANUAIS_OFICIAIS=[
   {n:"DS-KB8113 (campainha com vídeo), manual", d:"O módulo do procedimento da Hikvision do Brasil com o monitor KH6350", u:"https://us-legacy.hikvision.com/en/system/files_force/manual/um_kb8113_doorbell_021821na.pdf?download=1"},
   {n:"DS-KV6124-E1, datasheet em português 07/08/2025", d:"Outro módulo villa da série 6", u:"https://assets.hikvision.com/prd/normal/all/doc/m000168989/pt-pt/DS-KV6124-E1_Datasheet_20250807.pdf"},
   {n:"Monitor interno (plataforma R0), guia de configuração 2.1.14", d:"Configuração pela tela, extensões, Hik-Connect, zonas", u:"https://assets.hikvision.com/prd/public/all/doc/m000066094/UD22939B-A_Baseline_Video-Intercom-Indoor-Station-R0-Platform_Configuration-Guide_V2.1.14_20221117.pdf"},
+  {n:"Monitor interno 6320, guia rápido V2.1.10", d:"Bornes: 8 entradas de alarme, 2 relés NO/COM, RS-485, 12 Vdc", u:"https://pinfo.hikvision.com/hkwsen/unzip/20260304203308_06183_doc/UD20183B-F_Multi-Lingual%20Network%20Indoor%20Station(6320)_QSG_V2.1.10.pdf"},
   {n:"DS-KH6320-WTDE1, guia de configuração 1.1", d:"Monitor de 7 polegadas da linha atual", u:"https://www.hikvision.com/content/dam/hikvision/products/S000000001/S000000083/S000000129/S000000131/OFR000164/M000059543/Configuration_Manual/UD28082B-A_DS-KH6320-WTDE1-Series-Network-Indoor-Station_Configuration-Guide_V1.1_20230214.pdf"},
   {n:"DS-K1T342MFX (terminal facial), datasheet 06/05/2026", d:"Capacidade, saída de fechadura, entradas, alimentação", u:"https://assets.hikvision.com/prd/normal/all/doc/m000054134/DS-K1T342MFX_Datasheet_20260506.pdf"},
   {n:"DS-3WF0BC-2NT(B) (ponte para elevador), datasheet 05/03/2026", d:"200 m, PoE passivo, kit em par", u:"https://assets.hikvision.com/prd/normal/all/doc/m000146027/DS-3WF0BC-2NTB_Datasheet_20260305.pdf"},
@@ -8464,7 +8477,8 @@ function ligReceitas(){
    {t:"Porteiro IV 4010 HS abre o portão", a:"iv4010hs", b:"cp1001"},
    {t:"Módulo Wi-Fi Izzy abre o eletroímã pela fonte", a:"izzy", b:"fc1210t"},
    {t:"Câmera Hikvision com IA vira zona da central Intelbras", a:"cam2346g3", b:"amt2018eg"},
-   {t:"Facial Intelbras abre o eletroímã pela fonte", a:"ss3530", b:"fc1210t"}
+   {t:"Facial Intelbras abre o eletroímã pela fonte", a:"ss3530", b:"fc1210t"},
+   {t:"Central Intelbras avisa o monitor Hikvision", a:"amt2018eg", b:"kh6320"}
   ];
 }
 function ligSelect(sel,id,rotulo){
@@ -8806,6 +8820,12 @@ function hvpPassos(P){
     cel.push({p:"O aplicativo atende um celular por vez.",f:"M 6.5.1"});
     sec("Celular do cliente",cel);
   }
+  sec("O que mais o monitor faz (para oferecer ao cliente)",[
+    {p:"O monitor DS-KH6320-WTE1 tem 8 entradas de alarme (AIN1 a AIN8): dá para ligar sensor de porta, janela ou botão de pânico direto nele e receber o aviso na tela e no celular.",f:"guia rápido 6320, item 2",sug2:"exemplos de uso"},
+    {p:"Tem 2 saídas de relé (NO1/COM1 e NO2/COM2), sem NF e sem corrente informada: use só como comando (botão da fonte do portão ou de uma segunda fechadura, ou relé de força). O DS-KH6320-TE1 não tem essas saídas.",f:"guia rápido 6320, item 2",sug2:"exemplos de uso"},
+    {p:"Ligação da central Intelbras com o monitor: veja \"Ligar dois aparelhos\" (AMT 2018 E com o monitor).",sug:true}
+  ]);
+  G[G.length-1].link="amt2018eg:kh6320";
   if(P.facial) sec("Reconhecimento facial",[
     {p:"O "+E.nome+" não faz reconhecimento facial: o manual só fala em detectar rosto na imagem.",f:"M 5.3.1"},
     {p:"Para abrir pelo rosto, use um terminal facial ligado na mesma fechadura, ou troque por um porteiro facial da Hikvision (linha DS-KD9633). Confira a ficha do modelo antes de orçar.",sug:true},
