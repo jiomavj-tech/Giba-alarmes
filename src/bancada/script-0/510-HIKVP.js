@@ -14,6 +14,8 @@ const HVP_FONTES={
 const HVP_EXTERNOS=[
  {id:"kv6113", nome:"DS-KV6113-WPE1(C)", rele:{v:30,i:2},
   d:"Villa, 1 botão, PoE ou 12 Vdc, leitor de cartão Mifare, 1 relé (NO, NC, COM) de até 30 Vcc e 2 A.", f:"D"},
+ {id:"kb8113", nome:"Campainha DS-KB8113-IME1", rele:null,
+  d:"É o modelo do procedimento da Hikvision do Brasil (KB8113 chamando KH6350). Não achei a ficha oficial com o limite do relé: confira no aparelho antes de ligar a fechadura.", f:"BR"},
  {id:"kv61x3", nome:"Outro módulo villa da série 6 (DS-KV61x3)", rele:null,
   d:"Mesmo manual da série. Confira na ficha do modelo o limite do relé e se tem leitor de cartão.", f:"M"}
 ];
