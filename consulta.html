@@ -7065,6 +7065,8 @@ function render(){
           <span class="card-t">Meu equipamento</span><span class="card-s">${EQ.length} cadastrado${EQ.length!==1?"s":""}</span></span><span class="chev">›</span></button>
         <button class="card" data-eu="projLista"><span class="tag t-int">◆</span><span class="card-b">
           <span class="card-t">Meus projetos</span><span class="card-s">${PROJ.length} salvo${PROJ.length!==1?"s":""}</span></span><span class="chev">›</span></button>
+        <button class="card" data-go="hikp:home"><span class="tag t-hik">HIK</span><span class="card-b">
+          <span class="card-t">Projetos Hikvision</span><span class="card-s">${hvpLista().length} de porteiro, ${axpLista().length} de alarme, ${cipLista().length} de câmeras</span></span><span class="chev">›</span></button>
         <button class="card" data-eu="orcamento"><span class="tag t-hik">R$</span><span class="card-b">
           <span class="card-t">Orçamento</span><span class="card-s">Seus preços, seu cálculo</span></span><span class="chev">›</span></button>
         <button class="card" data-eu="relLista"><span class="tag t-out">✓</span><span class="card-b">
@@ -7252,6 +7254,7 @@ function render(){
       const total=EQ.length+PROJ.length+RELAT.length+PRECOS.itens.length;
       v.innerHTML=`<h1>Backup</h1>
         <p class="sub">Tudo que está salvo neste aparelho: ${EQ.length} equipamento${EQ.length!==1?"s":""}, ${PROJ.length} projeto${PROJ.length!==1?"s":""}, ${RELAT.length} relatório${RELAT.length!==1?"s":""} e ${PRECOS.itens.length} preço${PRECOS.itens.length!==1?"s":""}.</p>
+        <p class="sub">Projetos Hikvision: ${hvpLista().length} de porteiro IP, ${axpLista().length} de alarme AX PRO e ${cipLista().length} de câmeras IP. Também vão no arquivo.</p>
         <button class="card destaque" data-bkexport="1"><span class="tag t-jfl">↓</span><span class="card-b">
           <span class="card-t">Exportar tudo</span><span class="card-s">Baixa um arquivo para guardar ou transferir</span></span><span class="chev">›</span></button>
         <h2>Importar</h2>
@@ -8308,7 +8311,15 @@ document.addEventListener("click",e=>{
     "[data-ft],[data-fu],[data-set],[data-preset],[data-add],[data-del],"+
     "[data-eq],[data-arv],[data-op],[data-prob],[data-cod],[data-aula],[data-modos],[data-modo],"+
     "[data-conc],[data-fab],[data-mod],[data-esq],[data-extra],[data-fab2],[data-hik],[data-fab2h],"+
-    "[data-cid],[data-sens],[data-sensid],[data-sensaula],[data-perifid],[data-intaula]");
+    "[data-cid],[data-sens],[data-sensid],[data-sensaula],[data-perifid],[data-intaula],"+
+    // Botões da Minha bancada, Reforma, Automação, Condomínio, Nobreak, Lote, Orçamento e Relatório:
+    // estavam fora desta lista e não respondiam ao toque (corrigido em 28/12/2026).
+    "[data-auc],[data-aue],[data-aumarcas],[data-auset],[data-bkexport],[data-bkimport],[data-camod],[data-cdcrit],[data-cde],"+
+    "[data-cdeco],[data-digcrit],[data-dige],[data-digm],[data-eqchip],[data-eqdel],[data-eqeditar],[data-eqnovo],[data-eqsave],"+
+    "[data-eqver],[data-eu],[data-in],[data-lembrete],[data-loteadd],[data-loteb],[data-loted],[data-lotedel],[data-lotei],"+
+    "[data-nbadd],[data-nbdel],[data-nbmais],[data-nbmenos],[data-nbset],[data-orcbaixar],[data-orcdel],[data-orcmais],[data-orcmenos],"+
+    "[data-orcuse],[data-pradd],[data-prdel],[data-prhora],[data-projdel],[data-projsalvar],[data-projver],[data-refq],[data-reft],"+
+    "[data-refver],[data-relbaixar],[data-relchk],[data-reldel],[data-relgerar],[data-relnovo],[data-relver],[data-sintir]");
   if(!el)return;
   const d=el.dataset;
 
@@ -8402,7 +8413,7 @@ document.addEventListener("click",e=>{
   else if(d.lembrete){const [dias,cliente]=d.lembrete.split("|");
     baixar("lembrete.ics", gerarICS("Retorno técnico — "+cliente, +dias, "Gerado pelo Giba Alarmes"), "text/calendar;charset=utf-8");}
   else if(d.bkexport){
-    const pacote={versao:1,exportadoEm:new Date().toISOString(),equip:EQ,projetos:PROJ,precos:PRECOS,relatorios:RELAT,ligTestes:lsGet("lig_testes",{})};
+    const pacote={versao:1,exportadoEm:new Date().toISOString(),equip:EQ,projetos:PROJ,precos:PRECOS,relatorios:RELAT,ligTestes:lsGet("lig_testes",{}),porteiros:hvpLista(),alarmesAxpro:axpLista(),cameras:cipLista()};
     baixar("bancada-backup-"+new Date().toISOString().slice(0,10)+".json", JSON.stringify(pacote,null,2), "application/json");
   }
   else if(d.bkimport){
@@ -8414,9 +8425,10 @@ document.addEventListener("click",e=>{
         try{
           const p=JSON.parse(ev.target.result);
           const lista=v=>v==null||Array.isArray(v);
-          if(!p||typeof p!=="object"||Array.isArray(p)||!("equip" in p||"projetos" in p||"precos" in p||"relatorios" in p)){alert("Este arquivo não é um backup da Bancada.");return;}
-          if(!lista(p.equip)||!lista(p.projetos)||!lista(p.relatorios)||(p.precos!=null&&(typeof p.precos!=="object"||!Array.isArray(p.precos.itens||[])))){alert("Backup com formato inesperado. Nada foi alterado.");return;}
-          const resumo=(p.equip||[]).length+" equipamentos, "+(p.projetos||[]).length+" projetos, "+(p.relatorios||[]).length+" relatórios";
+          if(!p||typeof p!=="object"||Array.isArray(p)||!("equip" in p||"projetos" in p||"precos" in p||"relatorios" in p||"porteiros" in p||"alarmesAxpro" in p||"cameras" in p)){alert("Este arquivo não é um backup da Bancada.");return;}
+          if(!lista(p.equip)||!lista(p.projetos)||!lista(p.relatorios)||!lista(p.porteiros)||!lista(p.alarmesAxpro)||!lista(p.cameras)||(p.precos!=null&&(typeof p.precos!=="object"||!Array.isArray(p.precos.itens||[])))){alert("Backup com formato inesperado. Nada foi alterado.");return;}
+          const nHik=(p.porteiros||[]).length+(p.alarmesAxpro||[]).length+(p.cameras||[]).length;
+          const resumo=(p.equip||[]).length+" equipamentos, "+(p.projetos||[]).length+" projetos, "+(p.relatorios||[]).length+" relatórios"+(nHik?" e "+nHik+" projetos Hikvision":"");
           if(!confirm("Backup de "+(p.exportadoEm?String(p.exportadoEm).slice(0,10):"data desconhecida")+" com "+resumo+". Isto substitui os dados atuais deste aparelho. Continuar?"))return;
           EQ=p.equip||[]; PROJ=p.projetos||[]; PRECOS=p.precos||{itens:[],horaValor:0}; RELAT=p.relatorios||[];
           salvarEQ();salvarPROJ();salvarPRECOS();salvarRELAT();
@@ -8424,6 +8436,12 @@ document.addEventListener("click",e=>{
             const lt={}; Object.keys(p.ligTestes).forEach(k=>{const x=p.ligTestes[k];
               if(x&&typeof x==="object")lt[String(k)]={data:String(x.data||"").slice(0,10)};});
             lsSet("lig_testes",lt);}
+          const ehObj=x=>x&&typeof x==="object"&&!Array.isArray(x);
+          const soObj=(v,campo)=>(v||[]).filter(x=>ehObj(x)&&Array.isArray(x[campo])).slice(0,200).map(x=>{
+            const y=Object.assign({},x); ["monitores","tags","zonas","areas","cams"].forEach(k=>{if(k in y) y[k]=Array.isArray(y[k])?y[k].filter(ehObj):[];}); return y;});
+          if(p.porteiros!=null) lsSet("hvp_lista",soObj(p.porteiros,"monitores"));
+          if(p.alarmesAxpro!=null) lsSet("axp_lista",soObj(p.alarmesAxpro,"zonas"));
+          if(p.cameras!=null) lsSet("cip_lista",soObj(p.cameras,"cams"));
           alert("Importado.");render();
         }catch(e){alert("Arquivo inválido.");}
       };
