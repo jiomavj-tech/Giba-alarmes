@@ -144,6 +144,10 @@ function renderCip(v,b){
     ${cipPassos(P).filter(s=>s.t!=="Atenção").map(s=>`<div class="block"><div class="block-t">${esc(s.t)}</div>
       ${s.itens.map(it=>`<p class="porque">• ${esc(it.p)}${cipFonteTxt(it)?` <span style="color:var(--muted,#8992A0);font-size:13px">(${esc(cipFonteTxt(it))})</span>`:""}</p>`).join("")}
       ${s.link?`<button class="chip cbtn" data-lgr="${esc(s.link)}">⇄ Ver a ligação borne a borne</button>`:""}</div>`).join("")}
+    <div class="block"><div class="block-t">Se der problema</div>
+      <p class="porque">Diagnóstico passo a passo de câmera e de gravador.</p>
+      <button class="chip cbtn" data-cipdiag="cam">Câmera sem imagem ou com defeito</button>
+      <button class="chip cbtn" data-cipdiag="dvr">Gravador com defeito</button></div>
     <div class="block warn"><div class="block-t">De onde vem</div>
       <p class="porque">N = ${esc(C.N.f)}</p>
       <p class="porque">Os dias de gravação são uma conta aproximada (sugestão da Giba): dependem da taxa real de cada câmera, da cena e da noite.</p></div>`;
@@ -185,4 +189,9 @@ document.addEventListener("change",e=>{
   if(d.cii!==undefined) P[d.cii]=t.value.trim();
   else {const [i,k]=d.cic.split(":"); const c=P.cams[+i]; if(c&&["nome","w","mbps","m"].includes(k)) c[k]=t.value.trim();}
   cipSalvarAtual(); S.mod="cip"; render();
+});
+document.addEventListener("click",e=>{
+  const el=e.target.closest("[data-cipdiag]"); if(!el) return;
+  const k=el.dataset.cipdiag; if(!CATS[k]) return;
+  S.mod=k; S.tela="diag"; S.no=CATS[k].d.diag.raiz; S.pilha=[]; render();
 });
