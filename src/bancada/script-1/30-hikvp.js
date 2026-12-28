@@ -129,6 +129,8 @@ function hvpPassos(P){
   if(E.id!=="kb8113") sec("Integrar com outros sistemas",[
     {p:"O módulo externo fala RTSP e ONVIF, com vídeo em H.264, H.265 ou MJPEG.",f:"D"},
     {p:"Imagem do porteiro no gravador do cliente, mesmo de outra marca: adicione o módulo no gravador como câmera ONVIF (ou pelo endereço RTSP). Confira no gravador se ele aceita o perfil ONVIF do módulo antes de prometer.",sug:true},
+    {p:"Endereço RTSP no formato da Hikvision: rtsp://usuário:senha@"+I.externo+":porta/Streaming/channels/101 (101 é o fluxo principal, 102 o secundário). A porta é a RTSP do aparelho; o artigo cita 554.",f:"artigo de suporte da Hikvision EUA sobre RTSP (out/2025)"},
+    {p:"O artigo fala de câmeras e gravadores: no módulo externo, teste o endereço na bancada antes de usar.",sug:true},
     {p:"O monitor DS-KH6320-WTE1 fala SIP e RTSP pelo datasheet. Ligar o porteiro numa central telefônica IP (PABX) depende do modelo da central: confira o guia de integração do fabricante dela.",f:"datasheet DS-KH6320-WTE1 (Hikvision EUA)",sug2:"PABX"}
   ]);
   if(I.externo2) sec("Segundo módulo externo ("+(P.ext2nome||"Portão")+")",[
