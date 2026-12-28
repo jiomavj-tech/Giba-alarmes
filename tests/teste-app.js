@@ -231,6 +231,11 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
   ok(w.__imprimiu == 1 && fp.includes("98476-2698") && fp.includes("Cliente Teste") && fp.includes("Maria") && fp.includes("192.168.0.200"), "Porteiro IP: PDF com telefone, cliente, IPs e TAGs");
   ok(fp.includes("888999") && fp.includes("Group Network Settings"), "Porteiro IP: PDF traz o roteiro pela tela e o da Hikvision do Brasil");
   ok(fp.includes("Se der problema") && fp.includes("Call Management Center"), "Porteiro IP: PDF traz o que fazer se der problema");
+  const tagsAntes = w.eval('JSON.stringify(S.hvp.tags)');
+  w.eval('S.hvp.tags=[{nome:"Diarista",num:"",ini:"2027-01-04",fim:"2027-03-31",hor:"seg a sex, 8h às 17h"}];');
+  ok(w.eval('hvpValTxt(S.hvp.tags[0])')==="de 04/01/2027 até 31/03/2027 · seg a sex, 8h às 17h", "Porteiro IP: validade e horário da TAG em texto");
+  ok(w.eval('hvpPassos(S.hvp).some(g=>g.itens.some(x=>/Agenda de acesso/.test(x.p)))'), "Porteiro IP: roteiro traz agenda de acesso");
+  w.eval('S.hvp.tags=' + tagsAntes);
   w.eval('S.hvp.externo="kb8113"');
   ok(w.eval('hvpPassos(S.hvp).some(g=>g.itens.some(x=>/limite do relé deste módulo externo \\(Campainha DS-KB8113/.test(x.p)))'), "Porteiro IP: campainha KB8113 avisa que o limite do relé não está confirmado");
   ok(w.eval('hvpPassos(S.hvp).some(g=>g.itens.some(x=>/não fala de leitor de cartão/.test(x.p)))'), "Porteiro IP: KB8113 não promete leitor de TAG");
@@ -254,7 +259,7 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
   // ── Manuais oficiais ──
   w.location.hash = "#mod=man:home"; w.eval("S.busca='';abrirAtalho();render();");
   const links = [...d.querySelectorAll('a.card[href]')].map(a => a.getAttribute("href"));
-  ok(links.length >= 30 && links.every(u => /^https:\/\/(www\.hikvision\.com|assets\.hikvision\.com|us-legacy\.hikvision\.com|backend\.intelbras\.com|cs\.ind\.br)\//.test(u)), "Manuais: todos os links são de site oficial (" + links.length + ")");
+  ok(links.length >= 30 && links.every(u => /^https:\/\/(www\.hikvision\.com|assets\.hikvision\.com|us-legacy\.hikvision\.com|pinfo\.hikvision\.com|backend\.intelbras\.com|cs\.ind\.br)\//.test(u)), "Manuais: todos os links são de site oficial (" + links.length + ")");
   const sc = d.getElementById("sc"); sc.value = "elevador"; sc.dispatchEvent(new w.Event("input", { bubbles: true }));
   ok(d.querySelectorAll('a.card[href]').length == 2 && d.body.textContent.includes("DS-3WF0BC-2NT"), "Manuais: busca filtra");
   ok(erros.length == 0, "Manuais sem erro de script:\n  " + erros.slice(0, 3).join("\n  "));
