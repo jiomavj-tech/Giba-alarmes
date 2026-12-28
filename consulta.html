@@ -6211,7 +6211,9 @@ const HVP_LIM={
  pessoas:2000,          // D e N 7.4: 2.000 pessoas, até 5 cartões por pessoa
  desvioMax:20,          // G 1.5: desvio para o celular de 0 a 20 s
  ipExterno:"192.0.0.65", ipMonitor:"192.0.0.64", // M 4.1 e G 1.2.1
- senhaAdminMonitor:"888999" // G 1.3: senha de configuração de fábrica do monitor
+ senhaAdminMonitor:"888999", // G 1.3: senha de configuração de fábrica do monitor
+ wExterno:10,           // D: módulo externo consome menos de 10 W
+ wMonitor:6             // datasheet DS-KH6320-WTE1 (Hikvision EUA): até 6 W, PoE 802.3af ou 12 Vdc 1 A
 };
 // ═══ MANUAIS OFICIAIS POR MARCA ═══
 // Só endereços dos próprios fabricantes (hikvision.com, assets.hikvision.com,
@@ -8913,6 +8915,10 @@ function hvpMateriais(P){
   l.push("1 módulo externo "+hvpExt(P).nome);
   l.push(n+" monitor"+(n>1?"es":"")+" (1 principal"+(n>1?" + "+(n-1)+" extens"+(n>2?"ões":"ão"):"")+")");
   l.push("Switch PoE com pelo menos "+(n+2+hvpCams(P))+" portas (1 externo, "+n+" monitor"+(n>1?"es":"")+(hvpCams(P)?", "+hvpCams(P)+" câmera"+(hvpCams(P)>1?"s":""):"")+" e 1 para o roteador), ou fonte 12 Vdc em cada um");
+  const w=HVP_LIM.wExterno+n*HVP_LIM.wMonitor;
+  l.push("Potência PoE: pelo menos "+w+" W para o porteiro e "+(n>1?"os monitores":"o monitor")+" (módulo até "+HVP_LIM.wExterno+" W, monitor DS-KH6320-WTE1 até "+HVP_LIM.wMonitor+" W cada)"+(hvpCams(P)?", mais o consumo de cada câmera pela ficha dela":"")+". Switch PoE 802.3af ou melhor");
+  l.push("Caixa de embutir de 75 × 75 × 50 mm para cada monitor (guia rápido 6320, item 3)");
+  l.push("Cabo de rede Cat5e ou melhor, no máximo 100 m por ponto até o switch (limite da rede Ethernet)");
   l.push((HVP_FECH[P.fech]||HVP_FECH.ima).t+(P.fech==="ima"?" + fonte com bateria":""));
   const nc=hvpCams(P); if(nc) l.push(nc+" câmera"+(nc>1?"s":"")+" IP para ver no monitor");
     if(P.sensor) l.push("Sensor magnético da porta (AIN1)");

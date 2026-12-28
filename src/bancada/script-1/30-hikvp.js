@@ -169,6 +169,10 @@ function hvpMateriais(P){
   l.push("1 módulo externo "+hvpExt(P).nome);
   l.push(n+" monitor"+(n>1?"es":"")+" (1 principal"+(n>1?" + "+(n-1)+" extens"+(n>2?"ões":"ão"):"")+")");
   l.push("Switch PoE com pelo menos "+(n+2+hvpCams(P))+" portas (1 externo, "+n+" monitor"+(n>1?"es":"")+(hvpCams(P)?", "+hvpCams(P)+" câmera"+(hvpCams(P)>1?"s":""):"")+" e 1 para o roteador), ou fonte 12 Vdc em cada um");
+  const w=HVP_LIM.wExterno+n*HVP_LIM.wMonitor;
+  l.push("Potência PoE: pelo menos "+w+" W para o porteiro e "+(n>1?"os monitores":"o monitor")+" (módulo até "+HVP_LIM.wExterno+" W, monitor DS-KH6320-WTE1 até "+HVP_LIM.wMonitor+" W cada)"+(hvpCams(P)?", mais o consumo de cada câmera pela ficha dela":"")+". Switch PoE 802.3af ou melhor");
+  l.push("Caixa de embutir de 75 × 75 × 50 mm para cada monitor (guia rápido 6320, item 3)");
+  l.push("Cabo de rede Cat5e ou melhor, no máximo 100 m por ponto até o switch (limite da rede Ethernet)");
   l.push((HVP_FECH[P.fech]||HVP_FECH.ima).t+(P.fech==="ima"?" + fonte com bateria":""));
   const nc=hvpCams(P); if(nc) l.push(nc+" câmera"+(nc>1?"s":"")+" IP para ver no monitor");
     if(P.sensor) l.push("Sensor magnético da porta (AIN1)");
