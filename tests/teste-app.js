@@ -234,6 +234,12 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
   ok(fp.includes("Se der problema") && fp.includes("Call Management Center"), "Porteiro IP: PDF traz o que fazer se der problema");
   ok(w.eval('hvpMateriais(S.hvp).some(x=>/Potência PoE: pelo menos/.test(x))'), "Porteiro IP: material traz a potência PoE");
   ok(w.eval('hvpPassos(S.hvp).some(g=>g.t==="Integrar com outros sistemas")'), "Porteiro IP: seção de integração com outros sistemas");
+  const ipAntes = w.eval('hvpIPs(S.hvp).monitores.map(m=>m.ip).join(",")+"|"+hvpIPs(S.hvp).externo');
+  w.eval('S.hvp.ext2=true;S.hvp.ext2nome="Garagem";');
+  const ipDepois = w.eval('hvpIPs(S.hvp).monitores.map(m=>m.ip).join(",")+"|"+hvpIPs(S.hvp).externo');
+  ok(w.eval('!!hvpIPs(S.hvp).externo2') && ipAntes === ipDepois, "Porteiro IP: segundo módulo ganha IP sem mudar os outros");
+  ok(w.eval('hvpPassos(S.hvp).some(g=>/Segundo módulo externo \\(Garagem\\)/.test(g.t))') && w.eval('hvpMateriais(S.hvp)[0].startsWith("2 módulos externos")'), "Porteiro IP: roteiro e material do segundo módulo");
+  w.eval('S.hvp.ext2=false;');
   const tagsAntes = w.eval('JSON.stringify(S.hvp.tags)');
   w.eval('S.hvp.tags=[{nome:"Diarista",num:"",ini:"2027-01-04",fim:"2027-03-31",hor:"seg a sex, 8h às 17h"}];');
   ok(w.eval('hvpValTxt(S.hvp.tags[0])')==="de 04/01/2027 até 31/03/2027 · seg a sex, 8h às 17h", "Porteiro IP: validade e horário da TAG em texto");
