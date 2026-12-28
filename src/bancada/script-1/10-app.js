@@ -516,7 +516,7 @@ function render(){
       v.innerHTML=`<h1>Câmera como alarme</h1>
         <div class="block"><div class="block-t">${esc(CAMALARME.intro.t)}</div>
           <p class="porque">${esc(CAMALARME.intro.p)}</p></div>
-        <h2>As três formas de usar</h2>
+        <h2>As ${CAMALARME.modos.length} formas de usar</h2>
         ${CAMALARME.modos.map(m=>`<button class="aula" data-camod="${m.id}">
           <span class="aula-n">${m.n}</span><span class="aula-b">
           <span class="aula-t">${esc(m.t)}</span><span class="aula-s">${esc(m.quando)}</span>
@@ -542,7 +542,8 @@ function render(){
         <div class="block warn"><div class="block-t">Os limites, para falar com o cliente</div>
           ${m.limites.map(x=>`<div class="cause">${esc(x)}</div>`).join("")}</div>
         <div class="block ok"><div class="block-t">Onde isso é a melhor escolha</div>
-          <p class="porque">${esc(m.ideal)}</p></div>`;
+          <p class="porque">${esc(m.ideal)}</p></div>
+        ${m.fonte?`<p class="src">Fonte: ${esc(m.fonte)}.</p>`:""}`;
       b.innerHTML=`<button class="btn" data-go="camal:home">Voltar</button>
         ${i<CAMALARME.modos.length-1?`<button class="btn btn-p" data-camod="${CAMALARME.modos[i+1].id}">Forma ${CAMALARME.modos[i+1].n}</button>`:`<button class="btn btn-p" data-camod="mods">Ver modelos</button>`}`;
     }

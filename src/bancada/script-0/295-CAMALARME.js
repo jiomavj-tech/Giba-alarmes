@@ -6,7 +6,7 @@ const CAMALARME = {
   p:"Existe uma classe de câmera que muda o desenho do projeto: ela detecta a invasão, classifica se é pessoa ou veículo, acende luz de alerta, toca aviso sonoro, fecha um contato de alarme e ainda deixa você falar com quem está lá — tudo dentro do próprio equipamento. Em obra pequena, isso substitui parte do que a central de alarme faria, com menos cabo e menos equipamento. Não substitui tudo, e é importante saber onde está o limite."
  },
 
- // ── as três arquiteturas possíveis ──
+ // ── as formas possíveis ──
  modos:[
  {id:"a1", n:"01", t:"Câmera sozinha, sem central de alarme",
   quando:"Obra pequena, cliente que não quer central, ou ponto isolado longe da central existente.",
@@ -61,7 +61,26 @@ const CAMALARME = {
    "Não há o toque contínuo de campainha nem o botão físico de abrir porta dentro de casa.",
    "A conversa depende de o cliente abrir o aplicativo, o que leva alguns segundos. O visitante pode desistir antes.",
    "Alinhe isso com o cliente antes de vender, ou ele vai comparar com o vídeo porteiro da casa do vizinho e reclamar."],
-  ideal:"Casa sem infraestrutura para vídeo porteiro, cliente que vive no celular, ou portão secundário que não justifica um sistema completo."}
+  ideal:"Casa sem infraestrutura para vídeo porteiro, cliente que vive no celular, ou portão secundário que não justifica um sistema completo."},
+
+ {id:"a4", n:"04", t:"Câmera com IA dispara a central Intelbras pela rede, sem fio de zona",
+  quando:"Cliente com AMT 1000 Smart ou AMT 2018 E Smart e câmera ou gravador Intelbras com linha virtual e cerca virtual. Não precisa passar fio da câmera até a central.",
+  como:[
+   {t:"O que precisa",
+    d:"Central AMT 1000 Smart ou AMT 2018 E Smart na versão 6.0.0 ou mais nova, e câmera ou gravador Intelbras com Linha Virtual e Cerca Virtual que filtram pessoa e veículo, fabricado a partir de janeiro de 2022. Central e câmera na mesma rede, na mesma faixa de IP."},
+   {t:"Onde configura",
+    d:"Tudo no Programador AMT Remoto Desktop, aba DISPOSITIVOS - CÂMERA IP / GRAVADOR. Tenha o IP, o usuário e a senha da câmera ou do gravador. Escolha o modo, preencha, clique em ASSOCIAR (ele mostra o primeiro setor livre), depois salve e envie. A regra de linha ou cerca virtual se configura antes, na própria câmera ou gravador."},
+   {t:"Os modos e os limites",
+    d:"Até 4 conexões IP por central. Câmera IP: até 4 câmeras, cada uma ocupa um setor sem fio. Gravador + canal: usa os 4 primeiros canais, um por setor. Gravador multicanal: até 4 gravadores, escolhendo os canais que disparam. Multicanal com identificação de canal: zonas 301 a 332 (gravador 1), 401 a 432, 501 a 532 e 601 a 632."},
+   {t:"Supervisão",
+    d:"A central confere a câmera ou o gravador de 1 a 9 minutos (fábrica: 5). Se perder a comunicação, dá falha de supervisão e abre o setor. Nos modos com gravador, a falha é do gravador, não de cada câmera."},
+   {t:"O que ela NÃO faz",
+    d:"A central não grava nem manda imagem: ela só recebe o disparo da zona e reporta para o monitoramento. A câmera não substitui sensor comum. Câmera VIPW com detecção de pessoa só serve em ambiente interno sem animal; fora disso dá disparo falso."}],
+  limites:["Só centrais AMT 1000 Smart e AMT 2018 E Smart a partir da versão 6.0.0. A ANM 24 Net e a AMT 4010 não aparecem no guia.",
+   "Câmera Hikvision não entra por esse caminho: o guia é da linha Intelbras. Para Hikvision na central Intelbras, use a saída de alarme da câmera numa zona com fio (forma 02).",
+   "Troque a senha de fábrica da central e de cada câmera ou gravador antes de associar."],
+  ideal:"Cliente com AMT 2018 E Smart que vai pôr câmera Intelbras com IA no muro ou no portão e quer que a cerca virtual dispare a sirene e vá para o monitoramento, sem fio novo.",
+  fonte:"Guia de integração AMT 1000 Smart / AMT 2018 E Smart com CFTV Intelbras com IA (Intelbras, 02-26)"}
  ],
 
  // ── modelos confirmados ──
