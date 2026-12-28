@@ -65,12 +65,12 @@ function axpPassos(P){
   ]);
   sec("Comunicação",[
     {p:"A central tem rede com fio, Wi-Fi e 3G/4G com dois chips. Este projeto usa: "+[P.lan&&"rede com fio",P.wifi&&"Wi-Fi",P.chip&&"chip 3G/4G"].filter(Boolean).join(", ")+(P.lan||P.wifi||P.chip?".":"nenhuma."),f:"D"},
-    {p:"Para central de monitoramento: SIA DC-09 com Contact ID, pelo Hik-IP Receiver.",f:"D"}
+    {p:"Para central de monitoramento: protocolo SIA DC-09 com Contact ID. O datasheet cita também o receptor Hik-IP Receiver.",f:"D"}
   ]);
   if(axpNum(P.reles,999)){ sec("Relés (automação)",[
     {p:"Cada relé DS-PM1-O1L-WB tem 1 contato NO/NC de até 36 Vcc e 5 A, e é alimentado com 7 a 24 Vcc. A ficha não dá valor em corrente alternada.",f:"R"},
     {p:"Para lâmpada ou motor em 127/220 V, comande uma contactora pelo relé.",sug:true},
-    {p:"Para abrir portão, use o modo pulso. O botão abaixo mostra a ligação com a central do portão.",sug:true}
+    {p:"Para abrir portão, use o modo pulso. A ligação com a central do portão está em Ligar dois aparelhos.",sug:true}
   ]); G[G.length-1].link="pm1o1lwb:cp1001"; }
   sec("Entrega",[
     {p:"Acione cada zona com o sistema armado e desarmado: o comportamento tem que bater com o tipo escolhido.",f:"U"},
