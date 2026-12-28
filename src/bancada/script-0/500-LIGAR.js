@@ -378,7 +378,7 @@ const APARELHOS=[
 
 // Aparelhos que o técnico usa e que ainda não têm manual oficial aqui.
 const LIG_FALTAM=[
- {n:"Eletroímã da CS Comunicação e Segurança", d:"Tenho a fonte FC 1210T da CS, mas não o manual do eletroímã (consumo em mA e se tem sensor)."},
+ {n:"Eletroímã da CS Comunicação e Segurança (EL180-2, EL180P-5 ou EL280)", d:"O catálogo 2026 da CS dá a força (150 e 250 kg) mas não o consumo em mA nem se tem sensor. Falta o manual ou a etiqueta do modelo que você usa."},
  {n:"PPA, ECP e Paradox", d:"Não achei manual oficial em PDF. Sem ele, essas marcas ficam fora."},
  {n:"Atuador PGM 8000 (Intelbras)", d:"O manual da AMT 8000 não diz a corrente do contato. O manual próprio do PGM 8000 resolve."},
  {n:"JFL ECR-18 Plus", d:"O manual não traz a corrente das saídas DISP e ARME. Para zona de alarme isso não importa."},
