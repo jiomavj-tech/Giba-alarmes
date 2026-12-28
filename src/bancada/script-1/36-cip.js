@@ -67,7 +67,7 @@ function cipPassos(P){
     {p:"Proteção de perímetro (cerca virtual e invasão de área) feita pelo gravador em "+CIP_LIM.perimetro4mp+" canais de até 4 MP, ou "+CIP_LIM.perimetro8mp+" de 5 a 8 MP. Câmera AcuSense faz em todos os canais.",f:"N"},
     {p:"Comparação de rosto em 8 canais e busca rápida AcuSeek com câmera AcuSense.",f:"N"},
     {p:"O gravador tem "+CIP_LIM.alarmeIn+" entradas e "+CIP_LIM.alarmeOut+" saída de alarme. A ficha não dá a corrente da saída: confira na bancada antes de ligar em outra central.",f:"N"},
-    {p:"Câmera Hikvision com saída de alarme pode virar zona da central de alarme. O botão abaixo mostra a ligação.",sug:true}
+    {p:"Câmera Hikvision com saída de alarme pode virar zona da central de alarme. A ligação está em Ligar dois aparelhos.",sug:true}
   ]);
   G[G.length-1].link="cam2346g3:amt2018eg";
   sec("Na obra",[
