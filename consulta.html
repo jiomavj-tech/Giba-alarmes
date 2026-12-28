@@ -8679,6 +8679,8 @@ function hvpPassos(P){
   const sec=(t,itens)=>G.push({t,itens});
   sec("Antes de começar",[
     {p:"Monte e configure tudo na bancada, antes de prender na parede.",sug:true},
+    {p:"Atualize o firmware do módulo externo e dos monitores antes de configurar.",f:"BR"},
+    {p:"No computador, use o SADP para achar, ativar e trocar o IP de cada aparelho na rede.",f:"datasheet do kit DS-KIS605-P"},
     {p:"Ligue um aparelho de cada vez na rede. O módulo externo sai de fábrica com o IP "+HVP_LIM.ipExterno+" e o monitor com "+HVP_LIM.ipMonitor+": dois monitores novos juntos brigam pelo mesmo IP.",f:"M 4.1 · G 1.2.1"},
     {p:"Ative cada aparelho criando a senha (mínimo de 8 caracteres, com 3 destes 4: maiúscula, minúscula, número e símbolo). No monitor, a tela de ativação abre sozinha na primeira vez.",f:"M 4.2 · G 1.1"},
     {p:"Anote as senhas na etiqueta do quadro do cliente, não neste app nem no celular.",sug:true}
