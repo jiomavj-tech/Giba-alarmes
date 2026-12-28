@@ -186,6 +186,7 @@ function render(){
   const vd=$("voltadiag"); if(vd) vd.style.display=(S.mod==="home")?"":"none";
   if(S.mod==="lig"){renderLig(v,b);scrollSeMudou();return;}
   if(S.mod==="hvp"){renderHvp(v,b);scrollSeMudou();return;}
+  if(S.mod==="axp"){renderAxp(v,b);scrollSeMudou();return;}
   if(S.mod==="man"){renderMan(v,b);scrollSeMudou();return;}
 
   // ─── HOME GERAL ───
@@ -201,6 +202,9 @@ function render(){
       <button class="card destaque" data-go="hvp:home"><span class="tag t-hik">▣</span><span class="card-b">
         <span class="card-t">Projeto de vídeo porteiro IP</span>
         <span class="card-s">Hikvision: monitores, IPs, TAGs, tempo da fechadura e roteiro pela tela</span></span><span class="chev">›</span></button>
+      <button class="card destaque" data-go="axp:home"><span class="tag t-hik">◉</span><span class="card-b">
+        <span class="card-t">Projeto de alarme AX PRO</span>
+        <span class="card-s">Hikvision: zonas, áreas, periféricos e tempos, conferidos pelos limites da central</span></span><span class="chev">›</span></button>
       <button class="card destaque" data-go="ref:home"><span class="tag t-hik">⟳</span><span class="card-b">
         <span class="card-t">Reforma</span>
         <span class="card-s">O cliente já tem algo — o que falta para o que ele quer</span></span><span class="chev">›</span></button>

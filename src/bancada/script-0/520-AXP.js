@@ -1,0 +1,39 @@
+// ═══ PROJETO DE ALARME HIKVISION AX PRO ═══
+// Limites do datasheet oficial do DS-PWA96-M-WB e tipos de zona do manual do AX PRO.
+//  D = Datasheet DS-PWA96-M-WB (Hikvision, arquivo de 09/12/2025)
+//  U = AX PRO User Manual UD25814B v1.2.9 (seção Zone Management e anexo de tipos de zona)
+//  R = Datasheet DS-PM1-O1L-WB (relé sem fio de 433 MHz, Hikvision, 12/11/2025)
+// O que é sugestão da Giba vem com sug:true.
+const AXP_FONTES={
+ D:"Datasheet DS-PWA96-M-WB (Hikvision, arquivo de 09/12/2025)",
+ U:"AX PRO User Manual UD25814B v1.2.9 (Hikvision)",
+ R:"Datasheet DS-PM1-O1L-WB (Hikvision, 12/11/2025)"
+};
+const AXP_LIM={
+ zonas:96,        // D: 96 zonas ou saídas sem fio
+ pircam:48,       // D: até 48 PIRCAM
+ teclados:8,      // D: 8 teclados (contando leitor de tag)
+ tags:48,         // D
+ sirenes:6,       // D: 6 sirenes sem fio
+ repetidores:4,   // D
+ controles:48,    // D: 48 controles
+ areas:32,        // D
+ usuarios:46,     // D: 1 instalador, 1 administrador e 46 usuários
+ tempoMax:45,     // U: tempo de entrada ou saída até 45 s (EN 50131-1)
+ bateriaH:12      // D: até 12 horas na bateria interna
+};
+// Tipos de zona do manual (anexo de tipos de zona), com o uso de cada um.
+const AXP_TIPOS=[
+ {id:"delay",   t:"Temporizada (Delay)",   d:"Porta de entrada e saída, onde fica o teclado."},
+ {id:"follow",  t:"Seguidora (Follow)",    d:"Caminho até o teclado: temporizada só durante o tempo de entrada."},
+ {id:"instant", t:"Instantânea (Instant)", d:"Dispara na hora com o sistema armado."},
+ {id:"panic",   t:"Pânico (Panic)",        d:"24 horas: botão de pânico, fumaça, quebra de vidro."},
+ {id:"fire",    t:"Incêndio (Fire)",       d:"24 horas, reporta incêndio."},
+ {id:"gas",     t:"Gás (Gas)",             d:"24 horas, reporta gás."},
+ {id:"medical", t:"Médica (Medical)",       d:"24 horas, reporta alarme médico."},
+ {id:"h24",     t:"24 horas (24-hour)",    d:"Sempre ativa, com som e luz, armada ou não."},
+ {id:"key",     t:"Chave (Keyswitch)",     d:"Arma e desarma por contato externo."},
+ {id:"timeout", t:"Tempo limite (Timeout)", d:"Alarma se ficar acionada além do tempo."},
+ {id:"off",     t:"Desabilitada (Disabled)", d:"Ignora o detector (use no lugar de arrancar um com defeito)."}
+];
+const AXP_DISP=["Contato magnético","Infravermelho","Infravermelho com câmera (PIRCAM)","Infravermelho externo","Fumaça","Botão de pânico","Quebra de vidro","Transmissor de entrada (contato seco)","Outro"];

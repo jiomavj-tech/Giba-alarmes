@@ -66,6 +66,10 @@ Atalho: `consulta.html#mod=hvp:home`.
 
 As duas telas funcionam sem internet depois do primeiro acesso.
 
+### Projeto de alarme AX PRO (Hikvision)
+
+Na tela inicial da Bancada, "Projeto de alarme AX PRO". Monta na visita a lista de zonas (aparelho, tipo e área), os periféricos, os tempos e a comunicação da central DS-PWA96-M-WB, e confere tudo contra os limites do datasheet oficial (96 zonas ou saídas, 32 áreas, 8 teclados, 6 sirenes, 4 repetidores, 48 controles e tags) e o teto de 45 s do manual para entrada e saída. Avisa porta de entrada como instantânea, falta de zona temporizada e central sem comunicação. Sai em PDF com material, zonas, roteiro e linhas para as senhas escritas à mão. O que não está no manual aparece como sugestão da Giba.
+
 ## Como mudar o app
 
 Os arquivos publicados (`index.html` e `consulta.html`) são montados a partir da pasta `src/`:
