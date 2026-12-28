@@ -8837,7 +8837,8 @@ function hvpPassos(P){
   if(!E.rele) fechItens.push({p:"Não tenho a ficha oficial com o limite do relé deste módulo externo ("+E.nome+"). Confira no aparelho ou na ficha do modelo quanto ele aguenta antes de ligar a fechadura.",sug:true});
   if(E.rele) fechItens.push({p:"O relé do "+E.nome+" aguenta "+E.rele.v+" Vcc e "+String(E.rele.i).replace(".",",")+" A. Confira o consumo da fechadura antes; em \"Ligar dois aparelhos\" tem a conta pronta.",f:"D"});
   else fechItens.push({p:"Confira na ficha do seu modelo quanto o relé aguenta antes de ligar a fechadura direto nele.",sug:true});
-  fechItens.push({p:"Botoeira de saída no AIN3; sensor de porta no AIN1.",f:"D"});
+  if(E.id==="kb8113") fechItens.push({p:"A campainha tem uma entrada só (A1, com GND no A2). Para sensor de porta, configure essa entrada como estado da porta.",f:"manual DS-KB8113 (Hikvision EUA) 2.1 · 2.2.2"});
+  else fechItens.push({p:"Botoeira de saída na entrada 3 (AIN3) e sensor de porta na entrada 1 (AIN1). No navegador, em Parâmetros de E/S, a entrada 3 vira Botão de saída e a entrada 1 já vem como Estado da porta.",f:"N 6.7.7"});
   sec("Fechadura",fechItens);
   if(E.cartao===false) sec("TAGs (cartões)",[
     {p:"O manual do "+E.nome+" não fala de leitor de cartão. Para TAG, use um leitor ou terminal à parte (como o terminal facial abaixo), ou escolha o DS-KV6113, que lê cartão M1 (Mifare).",f:"manual DS-KB8113 (Hikvision EUA)"}
