@@ -9,6 +9,7 @@ const TELAS = [
   ["inicio", "index.html"],
   ["bancada", "consulta.html"],
   ["porteiro-ip", "consulta.html#mod=hvp:home"],
+  ["alarme-axpro", "consulta.html#mod=axp:home"],
   ["ligar", "consulta.html#mod=lig:home"],
   ["manuais", "consulta.html#mod=man:home"]
 ];

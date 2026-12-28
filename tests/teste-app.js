@@ -266,6 +266,43 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
   clicar(w, d.querySelector('[data-go="hvp:home"]'));
   clicar(w, d.querySelector('[data-lgr]'));
   ok(w.eval("S.mod") == "lig" && d.body.textContent.includes("Ligar dois aparelhos"), "Porteiro IP: atalho para conferir a fechadura");
+
+  // ── Projeto de alarme AX PRO (Hikvision) ──
+  w.eval('lsSet("axp_atual",null);S.axp=null;');
+  w.location.hash = "#mod=axp:home"; w.eval("abrirAtalho();render();");
+  ok(d.body.textContent.includes("Projeto de alarme Hikvision AX PRO") && d.body.textContent.includes("Zonas: 2 de 96"), "AX PRO: abre pelo atalho com 2 zonas de 96");
+  mudar('[data-axi="cliente"]', "Cliente Alarme");
+  mudar('[data-axi="entrada"]', "60");
+  ok(d.body.textContent.includes("não passar de 45 s"), "AX PRO: avisa tempo de entrada acima de 45 s (manual)");
+  mudar('[data-axi="entrada"]', "30");
+  ok(!d.body.textContent.includes("não passar de 45 s"), "AX PRO: aviso some com 30 s");
+  mudar('[data-axz="0:tipo"]', "instant");
+  ok(d.body.textContent.includes("Nenhuma zona temporizada") && d.body.textContent.includes("Tem porta de entrada como instantânea"), "AX PRO: avisa porta de entrada instantânea");
+  mudar('[data-axz="0:tipo"]', "delay");
+  clicar(w, d.querySelector('[data-axzn]'));
+  ok(w.eval("S.axp.zonas.length") == 3 && d.body.textContent.includes("Zonas: 3 de 96"), "AX PRO: + zona");
+  mudar('[data-axi="reles"]', "95");
+  ok(d.body.textContent.includes("Zonas e relés somam 98"), "AX PRO: avisa limite de 96 zonas ou saídas (datasheet)");
+  mudar('[data-axi="reles"]', "1");
+  ok(d.body.textContent.includes("contactora") && d.querySelector('[data-lgr="pm1o1lwb:cp1001"]'), "AX PRO: relé traz contactora e ligação com o portão");
+  clicar(w, d.querySelector('[data-axan="1"]'));
+  ok(w.eval("S.axp.areas.length") == 2 && d.querySelector('[data-axz="0:area"]'), "AX PRO: segunda área mostra escolha de área por zona");
+  clicar(w, d.querySelector('[data-axt="lan"]'));
+  ok(d.body.textContent.includes("Sem rede, Wi-Fi nem chip"), "AX PRO: avisa sem comunicação");
+  clicar(w, d.querySelector('[data-axt="chip"]'));
+  ok(w.eval("axpMateriais(S.axp).some(x=>/Chip de celular/.test(x))") && w.eval("axpMateriais(S.axp).some(x=>/1 × Contato magnético/.test(x))"), "AX PRO: material conta aparelhos e chip");
+  w.__imprimiu = 0; clicar(w, d.querySelector('[data-axp]'));
+  const fax = d.getElementById("lig-print").textContent;
+  ok(w.__imprimiu == 1 && fax.includes("98476-2698") && fax.includes("Cliente Alarme") && fax.includes("Temporizada") && fax.includes("escreva à mão"), "AX PRO: PDF com telefone, cliente, zonas e linha de senha à mão");
+  clicar(w, d.querySelector('[data-axs]'));
+  ok(w.eval("axpLista().length") >= 1, "AX PRO: salva na lista");
+  clicar(w, d.querySelector('[data-axx]'));
+  ok(w.eval("S.axp.cliente") === "", "AX PRO: novo projeto limpa");
+  w.location.hash = "#mod=axp:lista"; w.eval("abrirAtalho();render();");
+  clicar(w, d.querySelector('[data-axo]'));
+  ok(w.eval("S.axp.cliente") === "Cliente Alarme", "AX PRO: abre o salvo");
+  w.location.hash = "#mod=home:home"; w.eval("abrirAtalho();render();");
+  ok(d.querySelector('[data-go="axp:home"]'), "AX PRO: atalho na tela inicial da Bancada");
   ok(erros.length == 0, "Porteiro IP sem erro de script:\n  " + erros.slice(0, 3).join("\n  "));
   // ── Manuais oficiais ──
   w.location.hash = "#mod=man:home"; w.eval("S.busca='';abrirAtalho();render();");
