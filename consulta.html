@@ -6239,6 +6239,9 @@ const MANUAIS_OFICIAIS=[
   {n:"DS-KV6124-E1, datasheet em português 07/08/2025", d:"Outro módulo villa da série 6", u:"https://assets.hikvision.com/prd/normal/all/doc/m000168989/pt-pt/DS-KV6124-E1_Datasheet_20250807.pdf"},
   {n:"Monitor interno 6320, guia rápido V2.1.10", d:"Bornes: 8 entradas de alarme, 2 relés NO/COM, RS-485, 12 Vdc", u:"https://pinfo.hikvision.com/hkwsen/unzip/20260304203308_06183_doc/UD20183B-F_Multi-Lingual%20Network%20Indoor%20Station(6320)_QSG_V2.1.10.pdf"},
   {n:"DS-KH6320-WTDE1, guia de configuração 1.1", d:"Monitor de 7 polegadas da linha atual", u:"https://www.hikvision.com/content/dam/hikvision/products/S000000001/S000000083/S000000129/S000000131/OFR000164/M000059543/Configuration_Manual/UD28082B-A_DS-KH6320-WTDE1-Series-Network-Indoor-Station_Configuration-Guide_V1.1_20230214.pdf"},
+  {n:"DS-7604NXI-K1/4P (gravador 4 canais PoE), datasheet 20/03/2026", d:"4 canais, 4 PoE até 50 W, entrada 40 Mbps, 1 HD até 16 TB, alarme 4/1", u:"https://assets.hikvision.com/prd/normal/all/doc/m000148409/DS-7604NXI-K1_4P_VPro_Datasheet_20260320.pdf"},
+  {n:"DS-7608NXI-K2/8P (gravador 8 canais PoE), datasheet 05/02/2026", d:"8 canais, 8 PoE até 80 W, entrada 80 Mbps, 2 HD até 16 TB, alarme 4/1", u:"https://assets.hikvision.com/prd/normal/all/doc/m000148403/DS-7608NXI-K2_8P_VPro_Datasheet_20260205.pdf"},
+  {n:"DS-7616NXI-K2/16P (gravador 16 canais PoE), datasheet 05/02/2026", d:"16 canais, 16 PoE até 200 W, entrada 160 Mbps, 2 HD até 16 TB, alarme 4/1", u:"https://assets.hikvision.com/prd/normal/all/doc/m000148404/DS-7616NXI-K2_16P_VPro_Datasheet_20260205.pdf"},
   {n:"DS-PWA96-M-WB (central AX PRO 433 MHz), datasheet 09/12/2025", d:"96 zonas ou saídas, 32 áreas, 8 teclados, 6 sirenes, 4 repetidores, 48 controles e tags, rede, Wi-Fi e 4G", u:"https://assets.hikvision.com/prd/normal/all/doc/sm000092001/DS-PWA96-M-WB_Datasheet_20251209.pdf"},
   {n:"DS-PM1-O1L-WB (relé sem fio do AX PRO, 433 MHz), datasheet 12/11/2025", d:"Relé NO/NC até 36 Vcc e 5 A, alimentação 7 a 24 Vcc, 800 m", u:"https://assets.hikvision.com/prd/normal/all/doc/m000038131/DS-PM1-O1L-WB_Datasheet_20251112.pdf"},
   {n:"iDS-2CD7A26G0/P-IZHSY(C) (câmera que lê placa), datasheet", d:"Listas de liberados e bloqueados, saídas de alarme, Wiegand", u:"https://assets.hikvision.com/prd/public/all/doc/m000069961/iDS-2CD7A26G0_P-IZHSY-C_UK_Datasheet_V5.7.80_2025.pdf"},
@@ -6332,6 +6335,18 @@ const AXP_TIPOS=[
  {id:"off",     t:"Desabilitada (Disabled)", d:"Ignora o detector (use no lugar de arrancar um com defeito)."}
 ];
 const AXP_DISP=["Contato magnético","Infravermelho","Infravermelho com câmera (PIRCAM)","Infravermelho externo","Fumaça","Botão de pânico","Quebra de vidro","Transmissor de entrada (contato seco)","Outro"];
+// ═══ PROJETO DE CÂMERAS IP HIKVISION (NVR COM PoE) ═══
+// Limites dos datasheets oficiais dos gravadores da linha K (assets.hikvision.com).
+const CIP_NVRS=[
+ {id:"k1_4p", nome:"DS-7604NXI-K1/4P", canais:4,  poe:4,  poeW:50,  mbps:40,  hds:1, f:"Datasheet DS-7604NXI-K1/4P (Hikvision, 20/03/2026)"},
+ {id:"k2_8p", nome:"DS-7608NXI-K2/8P", canais:8,  poe:8,  poeW:80,  mbps:80,  hds:2, f:"Datasheet DS-7608NXI-K2/8P (Hikvision, 05/02/2026)"},
+ {id:"k2_16p",nome:"DS-7616NXI-K2/16P",canais:16, poe:16, poeW:200, mbps:160, hds:2, f:"Datasheet DS-7616NXI-K2/16P (Hikvision, 05/02/2026)"}
+];
+// Comum aos três datasheets: até 16 TB por HD, 4 entradas e 1 saída de alarme,
+// proteção de perímetro pelo gravador em 2 canais até 4 MP (1 canal de 5 a 8 MP), PoE IEEE 802.3af/at.
+const CIP_LIM={tbPorHd:16, alarmeIn:4, alarmeOut:1, perimetro4mp:2, perimetro8mp:1};
+// Sugestões da Giba (não estão nos datasheets dos gravadores):
+const CIP_SUG={wCamera:12.95, mbpsCamera:4, caboMax:100, folgaPoe:0.8};
 </script>
 <script>
 function cidResultado(txt,fab){
@@ -6522,6 +6537,7 @@ function render(){
   if(S.mod==="lig"){renderLig(v,b);scrollSeMudou();return;}
   if(S.mod==="hvp"){renderHvp(v,b);scrollSeMudou();return;}
   if(S.mod==="axp"){renderAxp(v,b);scrollSeMudou();return;}
+  if(S.mod==="cip"){renderCip(v,b);scrollSeMudou();return;}
   if(S.mod==="man"){renderMan(v,b);scrollSeMudou();return;}
 
   // ─── HOME GERAL ───
@@ -6540,6 +6556,9 @@ function render(){
       <button class="card destaque" data-go="axp:home"><span class="tag t-hik">◉</span><span class="card-b">
         <span class="card-t">Projeto de alarme AX PRO</span>
         <span class="card-s">Hikvision: zonas, áreas, periféricos e tempos, conferidos pelos limites da central</span></span><span class="chev">›</span></button>
+      <button class="card destaque" data-go="cip:home"><span class="tag t-hik">◎</span><span class="card-b">
+        <span class="card-t">Projeto de câmeras IP</span>
+        <span class="card-s">Hikvision: gravador, PoE, banda e dias de gravação pelos datasheets</span></span><span class="chev">›</span></button>
       <button class="card destaque" data-go="ref:home"><span class="tag t-hik">⟳</span><span class="card-b">
         <span class="card-t">Reforma</span>
         <span class="card-s">O cliente já tem algo — o que falta para o que ele quer</span></span><span class="chev">›</span></button>
@@ -9346,6 +9365,188 @@ document.addEventListener("change",e=>{
     if(z&&["nome","disp","tipo"].includes(k)) z[k]=t.value.trim();
     if(z&&k==="area") z.area=axpNum(t.value,AXP_LIM.areas-1);}
   axpSalvarAtual(); S.mod="axp"; render();
+});
+// ══════ PROJETO DE CÂMERAS IP HIKVISION ══════
+// Escolhe o gravador, lista as câmeras com consumo e taxa de vídeo,
+// e confere canais, portas PoE, potência, banda de entrada e dias de gravação.
+function cipNovo(){
+  return {id:uid(), cliente:"", endereco:"", nvr:"k2_8p", hd:2, hdTb:4, obs:"",
+    cams:[{nome:"Frente",w:"",mbps:"",m:""},{nome:"Garagem",w:"",mbps:"",m:""}]};
+}
+function cipEstado(){
+  if(!S.cip){ const a=lsGet("cip_atual",null); S.cip=(a&&typeof a==="object"&&Array.isArray(a.cams))?a:cipNovo(); }
+  return S.cip;
+}
+function cipSalvarAtual(){ lsSet("cip_atual",S.cip); }
+function cipLista(){ const l=lsGet("cip_lista",[]); return Array.isArray(l)?l:[]; }
+function cipNvr(P){ return CIP_NVRS.find(n=>n.id===P.nvr)||CIP_NVRS[1]; }
+function cipN(v){ const n=parseFloat(String(v==null?"":v).replace(",",".")); return isNaN(n)||n<0?null:n; }
+function cipFmt(n,c){ return (Math.round(n*Math.pow(10,c||0))/Math.pow(10,c||0)).toLocaleString("pt-BR"); }
+// Contas do projeto. Câmera sem consumo ou sem taxa usa a sugestão da Giba e fica marcada.
+function cipContas(P){
+  const N=cipNvr(P);
+  let w=0, mb=0, wSug=0, mbSug=0, cabo=0;
+  P.cams.forEach(c=>{
+    const cw=cipN(c.w), cm=cipN(c.mbps), cl=cipN(c.m);
+    if(cw==null){w+=CIP_SUG.wCamera; wSug++;} else w+=cw;
+    if(cm==null){mb+=CIP_SUG.mbpsCamera; mbSug++;} else mb+=cm;
+    if(cl!=null&&cl>CIP_SUG.caboMax) cabo++;
+  });
+  const hd=Math.max(0,Math.min(N.hds,parseInt(P.hd,10)||0)), tb=Math.max(0,Math.min(CIP_LIM.tbPorHd,cipN(P.hdTb)||0));
+  const bytesDia=mb*1e6/8*86400, total=hd*tb*1e12*0.93;
+  const dias=bytesDia>0&&total>0?total/bytesDia:0;
+  return {N,w,mb,wSug,mbSug,cabo,hd,tb,dias,foraPoe:Math.max(0,P.cams.length-N.poe)};
+}
+function cipAvisos(P){
+  const C=cipContas(P), N=C.N, A=[];
+  if(P.cams.length>N.canais) A.push({p:P.cams.length+" câmeras: o "+N.nome+" grava até "+N.canais+" canais.",f:"N",grave:true});
+  else if(C.foraPoe) A.push({p:C.foraPoe+" câmera(s) a mais que as "+N.poe+" portas PoE: precisa de um switch PoE.",f:"N"});
+  if(C.w>N.poeW) A.push({p:"As câmeras somam "+cipFmt(C.w,1)+" W: o PoE do gravador entrega até "+N.poeW+" W no total.",f:"N",grave:true});
+  else if(C.w>N.poeW*CIP_SUG.folgaPoe) A.push({p:"As câmeras somam "+cipFmt(C.w,1)+" W, mais de 80% dos "+N.poeW+" W do PoE: com IR ligado à noite pode faltar.",sug:true});
+  if(C.mb>N.mbps) A.push({p:"As câmeras somam "+cipFmt(C.mb,1)+" Mbps: a banda de entrada do gravador é "+N.mbps+" Mbps. Baixe a taxa ou use H.265.",f:"N",grave:true});
+  if(parseInt(P.hd,10)>N.hds) A.push({p:"O "+N.nome+" tem "+N.hds+" baia(s) de HD.",f:"N",grave:true});
+  if((cipN(P.hdTb)||0)>CIP_LIM.tbPorHd) A.push({p:"Cada HD vai até "+CIP_LIM.tbPorHd+" TB neste gravador.",f:"N",grave:true});
+  if(C.hd===0||C.tb===0) A.push({p:"Sem HD o gravador não grava.",sug:true,grave:true});
+  if(C.cabo) A.push({p:C.cabo+" câmera(s) com cabo acima de 100 m: o lance de cabo de rede vai até 100 m. Use switch no meio ou extensor PoE.",sug:true,grave:true});
+  if(C.wSug||C.mbSug) A.push({p:"Faltou o consumo ou a taxa de "+Math.max(C.wSug,C.mbSug)+" câmera(s): a conta usou "+cipFmt(CIP_SUG.wCamera,2)+" W e "+CIP_SUG.mbpsCamera+" Mbps por câmera. Pegue os valores no datasheet de cada câmera.",sug:true});
+  return A;
+}
+function cipMateriais(P){
+  const C=cipContas(P), l=[];
+  l.push("1 gravador "+C.N.nome+" ("+C.N.canais+" canais, "+C.N.poe+" portas PoE, até "+C.N.poeW+" W)");
+  if(C.hd&&C.tb) l.push(C.hd+" HD de "+cipFmt(C.tb)+" TB (próprio para gravação contínua)");
+  l.push(P.cams.length+" câmera(s) IP");
+  if(C.foraPoe) l.push("1 switch PoE com pelo menos "+C.foraPoe+" porta(s) PoE");
+  const m=P.cams.reduce((s,c)=>s+(cipN(c.m)||0),0);
+  if(m) l.push("Cabo de rede: "+cipFmt(m)+" m somados, mais folga");
+  l.push(P.cams.length+" caixa(s) de passagem e conectores RJ-45");
+  return l;
+}
+function cipPassos(P){
+  const C=cipContas(P), N=C.N, G=[], sec=(t,itens)=>G.push({t,itens});
+  sec("Conta do gravador",[
+    {p:"Canais: "+P.cams.length+" de "+N.canais+". Portas PoE: "+Math.min(P.cams.length,N.poe)+" de "+N.poe+".",f:"N"},
+    {p:"Potência PoE: "+cipFmt(C.w,1)+" W de "+N.poeW+" W"+(C.wSug?" (com "+C.wSug+" câmera(s) na conta de "+cipFmt(CIP_SUG.wCamera,2)+" W)":"")+".",f:"N"},
+    {p:"Banda de entrada: "+cipFmt(C.mb,1)+" Mbps de "+N.mbps+" Mbps"+(C.mbSug?" (com "+C.mbSug+" câmera(s) na conta de "+CIP_SUG.mbpsCamera+" Mbps)":"")+".",f:"N"},
+    {p:C.dias?"Gravação contínua 24 h: cerca de "+cipFmt(C.dias)+" dia(s) com "+C.hd+" HD de "+cipFmt(C.tb)+" TB. Gravando só por movimento, dura mais.":"Sem HD, sem gravação.",sug:true}
+  ]);
+  const av=cipAvisos(P); if(av.length) sec("Atenção",av);
+  sec("O que o gravador faz além de gravar",[
+    {p:"Proteção de perímetro (cerca virtual e invasão de área) feita pelo gravador em "+CIP_LIM.perimetro4mp+" canais de até 4 MP, ou "+CIP_LIM.perimetro8mp+" de 5 a 8 MP. Câmera AcuSense faz em todos os canais.",f:"N"},
+    {p:"Comparação de rosto em 8 canais e busca rápida AcuSeek com câmera AcuSense.",f:"N"},
+    {p:"O gravador tem "+CIP_LIM.alarmeIn+" entradas e "+CIP_LIM.alarmeOut+" saída de alarme. A ficha não dá a corrente da saída: confira na bancada antes de ligar em outra central.",f:"N"},
+    {p:"Câmera Hikvision com saída de alarme pode virar zona da central de alarme. O botão abaixo mostra a ligação.",sug:true}
+  ]);
+  G[G.length-1].link="cam2346g3:amt2018eg";
+  sec("Na obra",[
+    {p:"Cada lance de cabo de rede vai até 100 m, do gravador ou switch até a câmera.",sug:true},
+    {p:"Ative o gravador e as câmeras com senha forte e anote à mão na folha, não neste app.",sug:true},
+    {p:"Use HD próprio para gravação contínua (linha de vigilância).",sug:true},
+    {p:"Na entrega, abra cada câmera no celular do cliente e reproduza um trecho gravado.",sug:true}
+  ]);
+  return G;
+}
+function cipFonteTxt(it){ return it.f?"fonte "+it.f:(it.sug?"sugestão da Giba":""); }
+function cipFolha(P){
+  const C=cipContas(P), passos=cipPassos(P);
+  return `<h1>Projeto de câmeras IP Hikvision${P.cliente?" · "+esc(P.cliente):""}</h1>
+    <div class="lp-sub">Giba Soluções · (48) 98476-2698 · ${esc(new Date().toLocaleDateString("pt-BR"))}${P.endereco?" · "+esc(P.endereco):""}</div>
+    <h2>Material</h2><ol>${cipMateriais(P).map(x=>`<li>${esc(x)}</li>`).join("")}</ol>
+    <h2>Câmeras</h2>
+    <table style="border-collapse:collapse;width:100%;font-size:10.5pt">
+      <tr><th style="text-align:left;border-bottom:1px solid #999">#</th><th style="text-align:left;border-bottom:1px solid #999">Câmera</th><th style="text-align:left;border-bottom:1px solid #999">Consumo (W)</th><th style="text-align:left;border-bottom:1px solid #999">Taxa (Mbps)</th><th style="text-align:left;border-bottom:1px solid #999">Cabo (m)</th></tr>
+      ${P.cams.map((c,i)=>`<tr><td>${i+1}</td><td>${esc(c.nome||"")}</td><td>${esc(c.w||"—")}</td><td>${esc(c.mbps||"—")}</td><td>${esc(c.m||"—")}</td></tr>`).join("")}
+    </table>
+    ${passos.map(s=>`<h2>${esc(s.t)}</h2><ol>${s.itens.map(it=>`<li>${esc(it.p)}${cipFonteTxt(it)?` <span style="color:#555;font-size:9pt">(${esc(cipFonteTxt(it))})</span>`:""}</li>`).join("")}</ol>`).join("")}
+    ${P.obs?`<h2>Observações</h2><p>${esc(P.obs)}</p>`:""}
+    <h2>Senhas (escreva à mão)</h2>
+    <p>Gravador: ______________ &nbsp; Câmeras: ______________ &nbsp; Conta do app: ______________</p>
+    <div class="lp-foot">N = ${esc(C.N.f)}. O que está marcado como sugestão da Giba não está no datasheet. Gerado pelo Giba Alarmes.</div>`;
+}
+function renderCip(v,b){
+  const P=cipEstado(), C=cipContas(P);
+  leds(1,0,0,0,"Câmeras IP");
+  if(S.tela==="lista"){
+    const L=cipLista();
+    v.innerHTML=`<h1>Projetos de câmeras salvos</h1>
+      ${L.length?L.map(p=>`<div class="block"><div class="block-t">${esc(p.cliente||"Sem nome")}</div>
+        <p class="porque">${esc(p.endereco||"")} ${esc(String(p.cams.length))} câmera(s) · ${esc(p.salvoEm||"")}</p>
+        <button class="chip cbtn" data-cio="${esc(p.id)}">Abrir</button>
+        <button class="chip cbtn" data-cid="${esc(p.id)}">${S.cipApagar===p.id?"Toque de novo para apagar":"Apagar"}</button></div>`).join("")
+        :`<p class="empty">Nenhum projeto salvo ainda.</p>`}`;
+    b.innerHTML=`<button class="btn" data-go="cip:home">Voltar</button>`;
+    return;
+  }
+  const campo=(id,rot,val,ph,tipo)=>`<label class="porque" for="ci_${id}" style="display:block;margin:6px 0 2px">${esc(rot)}</label>
+    <input class="search" id="ci_${id}" data-cii="${id}" value="${esc(val==null?"":val)}" placeholder="${esc(ph||"")}"${tipo?` inputmode="${tipo}"`:""} autocomplete="off">`;
+  const av=cipAvisos(P);
+  v.innerHTML=`<h1>Projeto de câmeras IP Hikvision</h1>
+    <p class="porque">Escolha o gravador, liste as câmeras e o app confere canais, portas e potência PoE, banda de entrada e quantos dias o HD grava, pelos datasheets oficiais. Sai em PDF.</p>
+    <h2>Cliente</h2>
+    ${campo("cliente","Nome do cliente",P.cliente,"Ex.: Ítala")}
+    ${campo("endereco","Endereço",P.endereco,"Rua, número, bairro")}
+    <h2>Gravador</h2>
+    ${CIP_NVRS.map(n=>`<button class="chip cbtn${P.nvr===n.id?" sel":""}" data-cin="${n.id}">${P.nvr===n.id?"✓ ":""}${esc(n.nome)}</button>`).join(" ")}
+    <p class="porque">${esc(C.N.canais+" canais · "+C.N.poe+" portas PoE · até "+C.N.poeW+" W · entrada de "+C.N.mbps+" Mbps · "+C.N.hds+" HD de até "+CIP_LIM.tbPorHd+" TB")}</p>
+    ${campo("hd","Quantos HD",P.hd,"1","numeric")}
+    ${campo("hdTb","Tamanho de cada HD (TB)",P.hdTb,"4","decimal")}
+    <h2>Câmeras: ${P.cams.length} de ${C.N.canais}</h2>
+    ${P.cams.map((c,i)=>`<div class="block"><div class="block-t">Câmera ${i+1}</div>
+      <input class="search" data-cic="${i}:nome" value="${esc(c.nome||"")}" placeholder="Onde fica" aria-label="Nome da câmera ${i+1}" autocomplete="off">
+      <input class="search" data-cic="${i}:w" value="${esc(c.w||"")}" placeholder="Consumo máximo em W (datasheet)" inputmode="decimal" aria-label="Consumo da câmera ${i+1}" autocomplete="off">
+      <input class="search" data-cic="${i}:mbps" value="${esc(c.mbps||"")}" placeholder="Taxa de vídeo em Mbps" inputmode="decimal" aria-label="Taxa da câmera ${i+1}" autocomplete="off">
+      <input class="search" data-cic="${i}:m" value="${esc(c.m||"")}" placeholder="Metros de cabo" inputmode="decimal" aria-label="Cabo da câmera ${i+1}" autocomplete="off">
+      <button class="chip cbtn" data-cicx="${i}">Tirar</button></div>`).join("")}
+    <button class="chip cbtn" data-cicn="1"${P.cams.length>=C.N.canais?" disabled":""}>+ câmera</button>
+    ${campo("obs","Observações",P.obs,"Ex.: poste de 6 m na frente")}
+    ${av.length?`<h2>Atenção</h2>${av.map(a=>`<div class="block"><p class="porque">${a.grave?"⚠ ":""}${esc(a.p)} <span style="opacity:.7">(${esc(cipFonteTxt(a))})</span></p></div>`).join("")}`:""}
+    <h2>Material</h2>
+    <div class="block"><p class="porque">${cipMateriais(P).map(esc).join("<br>")}</p></div>
+    <h2>Roteiro</h2>
+    ${cipPassos(P).filter(s=>s.t!=="Atenção").map(s=>`<div class="block"><div class="block-t">${esc(s.t)}</div>
+      ${s.itens.map(it=>`<p class="porque">• ${esc(it.p)}${cipFonteTxt(it)?` <span style="color:var(--muted,#8992A0);font-size:13px">(${esc(cipFonteTxt(it))})</span>`:""}</p>`).join("")}
+      ${s.link?`<button class="chip cbtn" data-lgr="${esc(s.link)}">⇄ Ver a ligação borne a borne</button>`:""}</div>`).join("")}
+    <div class="block warn"><div class="block-t">De onde vem</div>
+      <p class="porque">N = ${esc(C.N.f)}</p>
+      <p class="porque">Os dias de gravação são uma conta aproximada (sugestão da Giba): dependem da taxa real de cada câmera, da cena e da noite.</p></div>`;
+  b.innerHTML=`<button class="btn" data-go="home:home">Início</button>
+    <button class="btn" data-cis="1">Salvar</button>
+    <button class="btn" data-cip="1">PDF</button>
+    <button class="btn" data-go="cip:lista">Salvos</button>
+    <button class="btn" data-cix="1">Novo</button>`;
+}
+function cipClique(e){
+  const el=e.target.closest("[data-cin],[data-cicn],[data-cicx],[data-cis],[data-cip],[data-cix],[data-cio],[data-cid]");
+  if(!el) return;
+  const d=el.dataset, P=cipEstado();
+  S.mod="cip";
+  if(d.cin){P.nvr=d.cin; const N=cipNvr(P); if((parseInt(P.hd,10)||0)>N.hds) P.hd=N.hds;}
+  else if(d.cicn){if(P.cams.length<cipNvr(P).canais) P.cams.push({nome:"",w:"",mbps:"",m:""});}
+  else if(d.cicx){P.cams.splice(+d.cicx,1);}
+  else if(d.cis){const L=cipLista().filter(x=>x.id!==P.id);
+    P.salvoEm=new Date().toLocaleDateString("pt-BR"); L.unshift(JSON.parse(JSON.stringify(P))); lsSet("cip_lista",L.slice(0,200));
+    el.textContent="Salvo ✓"; cipSalvarAtual(); return;}
+  else if(d.cip){const area=document.getElementById("lig-print");
+    if(area){area.innerHTML=cipFolha(P); const t0=document.title;
+      document.title="Projeto câmeras IP"+(P.cliente?" - "+P.cliente:""); window.print(); document.title=t0;}
+    return;}
+  else if(d.cix){S.cip=cipNovo(); S.tela="home";}
+  else if(d.cio){const p=cipLista().find(x=>x.id===d.cio); if(p){S.cip=JSON.parse(JSON.stringify(p)); S.tela="home";}}
+  else if(d.cid){
+    if(S.cipApagar===d.cid){lsSet("cip_lista",cipLista().filter(x=>x.id!==d.cid)); S.cipApagar=null;}
+    else S.cipApagar=d.cid;
+    S.tela="lista";}
+  cipSalvarAtual();
+  render();
+}
+document.addEventListener("click",cipClique);
+document.addEventListener("change",e=>{
+  const t=e.target; if(!t||!t.dataset) return;
+  const d=t.dataset; if(d.cii===undefined&&d.cic===undefined) return;
+  const P=cipEstado();
+  if(d.cii!==undefined) P[d.cii]=t.value.trim();
+  else {const [i,k]=d.cic.split(":"); const c=P.cams[+i]; if(c&&["nome","w","mbps","m"].includes(k)) c[k]=t.value.trim();}
+  cipSalvarAtual(); S.mod="cip"; render();
 });
 
 // ══════ MANUAIS OFICIAIS POR MARCA ══════

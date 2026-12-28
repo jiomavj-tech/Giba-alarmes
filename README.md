@@ -70,6 +70,10 @@ As duas telas funcionam sem internet depois do primeiro acesso.
 
 Na tela inicial da Bancada, "Projeto de alarme AX PRO". Monta na visita a lista de zonas (aparelho, tipo e área), os periféricos, os tempos e a comunicação da central DS-PWA96-M-WB, e confere tudo contra os limites do datasheet oficial (96 zonas ou saídas, 32 áreas, 8 teclados, 6 sirenes, 4 repetidores, 48 controles e tags) e o teto de 45 s do manual para entrada e saída. Avisa porta de entrada como instantânea, falta de zona temporizada e central sem comunicação. Sai em PDF com material, zonas, roteiro e linhas para as senhas escritas à mão. O que não está no manual aparece como sugestão da Giba.
 
+### Projeto de câmeras IP (Hikvision)
+
+Na tela inicial da Bancada, "Projeto de câmeras IP". Escolhe o gravador da linha K com PoE (DS-7604NXI-K1/4P, DS-7608NXI-K2/8P ou DS-7616NXI-K2/16P), lista as câmeras com consumo, taxa de vídeo e metros de cabo, e confere canais, portas e potência PoE, banda de entrada e HD pelos datasheets oficiais. Estima os dias de gravação contínua (conta aproximada, marcada como sugestão da Giba). Câmera sem consumo ou taxa entra na conta com 12,95 W e 4 Mbps e o app avisa. PDF com material, câmeras, roteiro e linhas para senhas à mão.
+
 ## Como mudar o app
 
 Os arquivos publicados (`index.html` e `consulta.html`) são montados a partir da pasta `src/`:
