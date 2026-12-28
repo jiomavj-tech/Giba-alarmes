@@ -15,7 +15,7 @@ const HVP_FONTES={
 };
 const HVP_EXTERNOS=[
  {id:"kv6113", nome:"DS-KV6113-WPE1(C)", rele:{v:30,i:2},
-  d:"Villa, 1 botão, PoE ou 12 Vdc, leitor de cartão Mifare, 1 relé (NO, NC, COM) de até 30 Vcc e 2 A.", f:"D"},
+  d:"Villa, 1 botão, PoE ou 12 Vdc, leitor de cartão (até 10.000 cartões e 2.000 pessoas), 1 relé (NO, NC, COM) de até 30 Vcc e 2 A. O manual novo fala em cartão M1 (Mifare).", f:"D · N 6.7.14"},
  {id:"kb8113", nome:"Campainha DS-KB8113-IME1", rele:null,
   cartao:false,
   d:"É o modelo do procedimento da Hikvision do Brasil (KB8113 chamando KH6350). Pelo manual dela (item 2.1): B1 = COM, B2 = NO para fecho elétrico, B3 = NC para eletroímã, A1/A2 = entrada de alarme; IP de fábrica 192.0.0.65. O manual não dá o limite do relé nem fala de leitor de cartão.", f:"manual DS-KB8113 (Hikvision EUA)"},
@@ -32,8 +32,8 @@ const HVP_FECH={
 const HVP_LIM={
  extensoes:5,           // G 1.2.4: até 5 extensões por monitor
  tempoMin:1, tempoMax:225, // M 5.3.7: "ranges from 1s to 225s" (escrito assim no manual)
- cartoes:2000,          // N 7.4: até 2.000 pessoas e 5 cartões por pessoa (o manual antigo M 6.4 dizia 10.000; fica o menor)
- cartoesAntigo:10000,
+ cartoes:10000,         // D: capacidade de 10.000 cartões
+ pessoas:2000,          // D e N 7.4: 2.000 pessoas, até 5 cartões por pessoa
  desvioMax:20,          // G 1.5: desvio para o celular de 0 a 20 s
  ipExterno:"192.0.0.65", ipMonitor:"192.0.0.64", // M 4.1 e G 1.2.1
  senhaAdminMonitor:"888999" // G 1.3: senha de configuração de fábrica do monitor

@@ -96,9 +96,10 @@ function hvpPassos(P){
   fechItens.push({p:"Botoeira de saída no AIN3; sensor de porta no AIN1.",f:"D"});
   sec("Fechadura",fechItens);
   if(E.cartao===false) sec("TAGs (cartões)",[
-    {p:"O manual do "+E.nome+" não fala de leitor de cartão. Para TAG, use um leitor ou terminal à parte (como o terminal facial abaixo), ou escolha o DS-KV6113, que tem leitor Mifare.",f:"manual DS-KB8113 (Hikvision EUA)"}
+    {p:"O manual do "+E.nome+" não fala de leitor de cartão. Para TAG, use um leitor ou terminal à parte (como o terminal facial abaixo), ou escolha o DS-KV6113, que lê cartão M1 (Mifare).",f:"manual DS-KB8113 (Hikvision EUA)"}
   ]); else sec("TAGs (cartões)",[
-    {p:"Conte com até "+HVP_LIM.cartoes.toLocaleString("pt-BR")+" pessoas, com até 5 cartões cada. O manual novo diz isso; o antigo dizia "+HVP_LIM.cartoesAntigo.toLocaleString("pt-BR")+". Vale o menor.",f:"N 7.4 · M 6.4"},
+    {p:"O módulo guarda até "+HVP_LIM.pessoas.toLocaleString("pt-BR")+" pessoas e "+HVP_LIM.cartoes.toLocaleString("pt-BR")+" cartões, até 5 cartões por pessoa.",f:"D · N 7.4"},
+    {p:"Tipo de TAG: cartão M1 (Mifare). No navegador do módulo, em Controle de acesso → Configurações de cartão, deixe o M1 habilitado. O manual diz que ativar a criptografia do M1 aumenta a segurança.",f:"N 6.7.14"},
     {p:"Cadastro pelo iVMS-4200: Pessoa → + → Adicionar cartão → tipo Cartão normal → Ler (passe a TAG no leitor). Vincule cada pessoa ao monitor e ao número do quarto.",f:"M 6.4.1"},
     {p:"Muitas TAGs de uma vez: emissão em lote no iVMS-4200.",f:"M 6.4.6"},
     {p:"Pelo navegador do módulo também dá: Pessoa → + Adicionar, preencha os dados e use + Adicionar cartão.",f:"N 6.4"},
@@ -149,7 +150,7 @@ function hvpPassos(P){
     {p:"Celular não toca: o desvio e o Hik-Connect ficam no monitor principal, não na extensão. O app atende um celular por vez.",f:"G 1.5 · G 1.8 · M 6.5.1"},
     {p:"Hik-Connect aparece desconectado: confira gateway e DNS no monitor e no módulo (ao pôr IP fixo, o campo DNS costuma ficar em branco).",sug:true},
     ...(E.cartao===false?[]:[{p:"TAG não abre: confira se foi cadastrada como Cartão normal e vinculada à pessoa no iVMS-4200.",f:"M 6.4.1"},
-    {p:"TAG de 125 kHz (cartão de proximidade comum) não serve: o leitor do KV6113 é Mifare.",f:"D",sug2:"125 kHz"}]),
+    {p:"TAG de 125 kHz (chaveiro de proximidade comum) não serve: o manual só fala de cartão M1, que é Mifare de 13,56 MHz.",f:"N 6.7.14",sug2:"125 kHz e 13,56 MHz"}]),
     {p:"Fechadura invertida (abre sozinha e trava no comando): trocou NC por NO. Eletroímã vai no NC/COM; fecho elétrico no NO/COM.",f:"M 2.2.1"},
     {p:"Hora errada nas chamadas: fuso GMT-03:00 e NTP no módulo e no monitor.",f:"M 5.3.2 · G 1.4"},
     {p:"Último recurso no monitor: Configuração → Restaurar padrão (só configurações) ou Restaurar tudo.",f:"G 1.6"}
@@ -170,7 +171,7 @@ function hvpMateriais(P){
   l.push((HVP_FECH[P.fech]||HVP_FECH.ima).t+(P.fech==="ima"?" + fonte com bateria":""));
   const nc=hvpCams(P); if(nc) l.push(nc+" câmera"+(nc>1?"s":"")+" IP para ver no monitor");
     if(P.sensor) l.push("Sensor magnético da porta (AIN1)");
-  if(P.tags.length) l.push(P.tags.length+" TAG"+(P.tags.length>1?"s":"")+" Mifare");
+  if(P.tags.length) l.push(P.tags.length+" TAG"+(P.tags.length>1?"s":"")+" M1 (Mifare 13,56 MHz)");
   return l;
 }
 

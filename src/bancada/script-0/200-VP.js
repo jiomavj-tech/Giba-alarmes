@@ -181,7 +181,7 @@ equipamentos:[
 {id:"e_kv6113", marca:"Hikvision", nome:"DS-KV6113-WPE1(C)", tipo:"IP · módulo externo villa",
  specs:{"Alimentação":"12 Vdc ou PoE padrão — um único cabo UTP leva energia e rede",
   "Wi-Fi":"2,4 GHz","Câmera":"2 MP HD","Infravermelho":"Cerca de 3 metros de visibilidade",
-  "Cartões":"Leitor Mifare M1, até 10.000 cartões","Terminais de fechadura":"NC, NO e COM (saída a relé)",
+  "Cartões":"Leitor de cartão M1 (Mifare), até 10.000 cartões e 2.000 pessoas (datasheet de 21/03/2025 e manual V2.2.65)","Terminais de fechadura":"NC, NO e COM (saída a relé)",
   "AIN1":"Contato de porta (door contact)","AIN3":"Botoeira de saída (exit button)",
   "AIN2 e AIN4":"Reservados","RS-485":"485+ e 485− (reservado, não suportado em alguns modelos)",
   "Outros terminais":"12 VDC IN e GND","Placa de montagem":"102,58 × 39,24 × 6,2 mm",
