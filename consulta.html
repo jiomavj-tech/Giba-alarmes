@@ -1775,7 +1775,19 @@ equipamentos:[
   "Alimentação IP":"12 Vdc ou PoE padrão","Ferramenta de rede":"SADP para localizar e ativar na LAN",
   "Ativação":"Sem senha padrão — obrigatório criar senha na primeira conexão",
   "Documentação disponível aqui":"Datasheets e manuais de usuário em português no centro de documentos do fabricante"},
- fonte:"Datasheets Hikvision Brasil e centro de documentos do fabricante"}
+ fonte:"Datasheets Hikvision Brasil e centro de documentos do fabricante"},
+{id:"c_hikelev", marca:"Hikvision", nome:"Ponte sem fio para elevador DS-3WF0BC-2NT(B)", tipo:"Rede sem fio · 2,4 GHz · 200 m",
+ specs:{"Kit":"2 pontes já em par, 2 fontes 12 Vdc 1 A, 2 injetores PoE 10/100, 4 abraçadeiras",
+  "Frequência":"2400 a 2483,5 MHz · IEEE 802.11 b/g/n",
+  "Distância":"até 200 m",
+  "Banda útil":"30 Mbps a 200 m (HT20). Na versão sem (B), até 2 câmeras 4K a 200 m",
+  "Alimentação":"PoE passivo de 12 a 24 Vdc, pelo injetor do kit (não é o PoE padrão 802.3af do switch)",
+  "Consumo":"1 W típico, 2 W no máximo",
+  "Porta":"1 RJ45 10/100 (a versão sem (B) tem 2 portas)",
+  "Proteção":"IP41 · -30 °C a 70 °C",
+  "Configuração":"Plug and play; ajuste pela web ou pelo iVMS-4200 · reset segurando 4 s",
+  "Linha":"Também há DS-3WF0EC-5ACT (5 GHz, até 500 m) e DS-3WF01C-2N (2,4 GHz, 500 m, PoE 48 V 0,25 A ou 12 Vdc, -30 °C a 65 °C)"},
+ fonte:"Datasheet DS-3WF0BC-2NT(B) (Hikvision, 05/03/2026), datasheet DS-3WF0BC-2NT (14/09/2023), ficha DS-3WF01C-2N (Hikvision EUA, rev. 121517NA) e páginas da linha Elevator Wireless Bridge"}
 ],
 
 hik:[
@@ -1789,11 +1801,16 @@ hik:[
  p:"As câmeras da linha AcuSense classificam o alvo entre pessoa e veículo, o que reduz drasticamente o alarme falso por animal, folha e sombra. Onde há muito falso positivo, essa escolha resolve mais que qualquer ajuste de sensibilidade."},
 {t:"Documentação em português",
  p:"O fabricante mantém datasheets e manuais em português brasileiro no centro de documentos do site. Vale buscar sempre a ficha do modelo exato, porque ângulo, alcance de IR e alimentação mudam bastante entre modelos parecidos."},
+{t:"Câmera no elevador sem passar cabo pelo poço",
+ p:"A ponte sem fio para elevador da Hikvision vem em par. O uso comum é uma em cima da cabine e a outra no alto ou no fundo do poço, apontadas uma para a outra (o datasheet só fala em fixação em poste). Ela leva a rede como se fosse um cabo, até 200 m na DS-3WF0BC-2NT(B). Pelo datasheet, a alimentação é PoE passivo de 12 a 24 Vdc pelo injetor do kit: não ligue direto num switch PoE padrão. Na cabine, alimente a câmera por fonte própria, a menos que a ficha do seu modelo diga que a ponte entrega PoE para a câmera."},
+{t:"Ponte de elevador com câmera e gravador de qualquer marca",
+ p:"A ponte só leva a rede, não troca o protocolo. Qualquer câmera IP funciona do outro lado e entra em qualquer gravador. Câmera Hikvision em gravador Intelbras (ou o contrário) entra pelo ONVIF: ative o ONVIF na câmera, crie o usuário ONVIF e adicione no gravador como ONVIF. Confira a banda: a 200 m a ponte entrega cerca de 30 Mbps, então some o fluxo das câmeras antes."},
 {t:"Divergência de números entre fontes",
  p:"Nas fichas da Hikvision é comum encontrar valores diferentes entre revendas e o site global — ângulo de visão e contagem de zonas de detecção são os que mais divergem. Na dúvida, use o número menor no projeto e confirme na ficha oficial do modelo."}
 ],
 
 cheat:[
+["Ponte de elevador DS-3WF0BC-2NT(B)","200 m · 30 Mbps","PoE passivo 12 a 24 Vdc"],
 ["HDCVI — UTP","200 m","CAT5-e homologado Anatel"],
 ["HDCVI — coaxial","300 m","4 mm, 85% malha de cobre"],
 ["AHD — UTP / coaxial","250 m / 250 m",""],
