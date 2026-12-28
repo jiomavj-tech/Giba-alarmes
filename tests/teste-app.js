@@ -8,6 +8,7 @@ const { JSDOM, VirtualConsole } = require("jsdom");
 
 const RAIZ = path.resolve(__dirname, "..");
 let falhas = 0;
+const pend = [];
 const ok = (cond, msg) => { if (!cond) { falhas++; console.log("FALHOU: " + msg); } };
 
 function abrir(arquivo) {
@@ -349,6 +350,37 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
   ok(w.eval("S.mod") == "alarme", "AX PRO: abre o diagnóstico do AX PRO");
   w.location.hash = "#mod=home:home"; w.eval("abrirAtalho();render();");
   ok(d.querySelector('[data-go="cip:home"]'), "Câmeras IP: atalho na tela inicial da Bancada");
+  // Backup leva os projetos Hikvision
+  w.eval('baixar=(n,c)=>{window.__bk=c;}');
+  w.location.hash = "#mod=eu:backup"; w.eval("abrirAtalho();render();");
+  ok(d.getElementById("view").textContent.includes("de alarme AX PRO"), "Backup: mostra quantos projetos Hikvision tem");
+  clicar(w, d.querySelector('[data-bkexport]'));
+  const bk = JSON.parse(w.__bk || "{}");
+  ok(Array.isArray(bk.porteiros) && bk.alarmesAxpro.length >= 1 && bk.cameras.length >= 1, "Backup: exportar leva porteiro, alarme e câmeras");
+  w.eval('lsSet("axp_lista",[]);lsSet("cip_lista",[]);');
+  bk.cameras.push({id:"x",cams:[null,{nome:"ok"}]}); bk.alarmesAxpro.push("lixo");
+  w.confirm = () => true; w.alert = () => {};
+  const inp = d.getElementById("bk_file");
+  Object.defineProperty(inp, "files", { value: [new w.File([JSON.stringify(bk)], "bk.json", { type: "application/json" })] });
+  clicar(w, d.querySelector('[data-bkimport]'));
+  pend.push(new Promise(r => setTimeout(() => {
+    ok(w.eval("axpLista().length") == bk.alarmesAxpro.length - 1 && w.eval("cipLista().length") == bk.cameras.length && w.eval('cipLista().find(x=>x.id==="x").cams.length') == 1, "Backup: importar devolve os projetos Hikvision e descarta item estragado");
+    r(); }, 400)));
+  w.location.hash = "#mod=eu:home"; w.eval("abrirAtalho();render();");
+  ok(d.querySelector('#view [data-go="hikp:home"]'), "Minha bancada: atalho para os projetos Hikvision");
+  // Botões que estavam fora da lista do clique (Minha bancada, Reforma, Automação etc.)
+  [["eu:home",'[data-eu="backup"]',"eu","backup"],["eu:home",'[data-eu="orcamento"]',"eu","orcamento"],["eu:home",'[data-eu="relLista"]',"eu","relLista"]].forEach(([h,sel,m,t]) => {
+    w.location.hash = "#mod=" + h; w.eval("abrirAtalho();render();");
+    clicar(w, d.querySelector(sel));
+    ok(w.eval("S.mod") == m && w.eval("S.tela") == t, "Clique responde: " + sel);
+  });
+  { const src = d.documentElement.innerHTML; const m = src.match(/closest\("\[data-nor\][\s\S]*?\);/);
+    const sel = new Set((m ? m[0] : "").match(/data-[a-z0-9-]+/g) || []);
+    const i0 = src.indexOf(m ? m[0] : "@@"), corpo = src.slice(i0, src.indexOf("\n});", i0));
+    const usados = new Set([...corpo.matchAll(/(?:else )?if\(d\.([a-z0-9]+)\b/g)].map(x => "data-" + x[1]));
+    const fora = [...usados].filter(a => !sel.has(a) && src.includes(a + "="));
+    ok(fora.length == 0, "Todo botão tratado no clique principal está na lista: faltam " + fora.join(", ")); }
+  w.location.hash = "#mod=home:home"; w.eval("abrirAtalho();render();");
   // ── Hikvision: o que dá para fazer ──
   w.location.hash = "#mod=hikp:home"; w.eval("abrirAtalho();render();");
   ok(d.getElementById("view").textContent.includes("Hikvision: o que dá para fazer") && d.querySelectorAll("#view [data-lgr]").length >= 6, "Hikvision: índice lista as ligações com Hikvision");
@@ -370,5 +402,7 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
   ok(erros.length == 0, "Manuais sem erro de script:\n  " + erros.slice(0, 3).join("\n  "));
 }
 
-if (falhas) { console.log(falhas + " falha(s)"); process.exit(1); }
-console.log("tudo certo");
+Promise.all(pend).then(() => {
+  if (falhas) { console.log(falhas + " falha(s)"); process.exit(1); }
+  console.log("tudo certo");
+});
