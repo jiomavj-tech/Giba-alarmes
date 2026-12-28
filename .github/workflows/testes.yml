@@ -1,0 +1,32 @@
+# Roda os testes do app a cada envio e tira fotos das telas num celular simulado.
+name: Testes
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Conferir se as páginas montadas batem com src/
+        run: python3 build.py --check
+      - name: Instalar jsdom e Playwright
+        run: npm install --no-save jsdom@24.1.3 playwright@1
+      - name: Teste completo (jsdom)
+        run: node tests/teste-app.js
+      - name: Fotos das telas no celular
+        run: |
+          npx playwright install --with-deps chromium
+          node tests/fotos-celular.js
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fotos-celular
+          path: fotos-celular/
+          retention-days: 14
