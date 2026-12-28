@@ -117,6 +117,11 @@ function hvpPassos(P){
     cel.push({p:"O aplicativo atende um celular por vez.",f:"M 6.5.1"});
     sec("Celular do cliente",cel);
   }
+  if(E.id!=="kb8113") sec("Integrar com outros sistemas",[
+    {p:"O módulo externo fala RTSP e ONVIF, com vídeo em H.264, H.265 ou MJPEG.",f:"D"},
+    {p:"Imagem do porteiro no gravador do cliente, mesmo de outra marca: adicione o módulo no gravador como câmera ONVIF (ou pelo endereço RTSP). Confira no gravador se ele aceita o perfil ONVIF do módulo antes de prometer.",sug:true},
+    {p:"O monitor DS-KH6320-WTE1 fala SIP e RTSP pelo datasheet. Ligar o porteiro numa central telefônica IP (PABX) depende do modelo da central: confira o guia de integração do fabricante dela.",f:"datasheet DS-KH6320-WTE1 (Hikvision EUA)",sug2:"PABX"}
+  ]);
   sec("O que mais o monitor faz (para oferecer ao cliente)",[
     {p:"O monitor DS-KH6320-WTE1 tem 8 entradas de alarme (AIN1 a AIN8): dá para ligar sensor de porta, janela ou botão de pânico direto nele e receber o aviso no monitor.",f:"guia rápido 6320, item 2",sug2:"exemplos de uso"},
     {p:"Tem 2 saídas de relé (NO1/COM1 e NO2/COM2), sem NF e sem corrente informada: use só como comando (botão da fonte do portão ou de uma segunda fechadura, ou relé de força). O DS-KH6320-TE1 não tem essas saídas.",f:"guia rápido 6320, item 2",sug2:"exemplos de uso"},
