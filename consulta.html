@@ -5563,11 +5563,11 @@ const APARELHOS=[
 
 {id:"amt8000", tipo:"central", marca:"Intelbras", nome:"AMT 8000 (sem fio)",
  aux:null,
- fonte:"Manual AMT 8000 (rev. 09/20), item 3.9 (TX 8000) e item do atuador PGM 8000",
+ fonte:"Manual AMT 8000 (rev. 09/20), item 3.9 (TX 8000), e manual do atuador PGM 8000 (Intelbras, 02-25), itens 2, 4, 6 e 7",
  saidas:[
   {id:"pgm8000",nome:"Atuador sem fio PGM 8000",tipo:"rele",v:null,i:null,doc:["carga"],
    quando:"o atuador PGM 8000 aciona (evento, teclado ou app)",
-   obs:"O manual diz que serve para portão, holofote e fechadura, mas não informa a corrente do contato. Alimentação 12 a 24 Vdc ou 110/220 Vac. Sem energia, o contato volta ao estado em que estava."}],
+   obs:"Pelo manual do PGM 8000 (02-25): relé de 10 A em 125 ou 250 Vac, alimentação de 100 a 240 Vac ou 12 a 24 Vdc (fonte não acompanha), até 1.000 m da central em campo aberto, até 16 atuadores. O manual não dá a corrente do contato em corrente contínua: para fechadura ou carga de 12 V, aqui ele entra só como comando. Na falta de energia a saída desliga; a bateria CR2032 só mantém a comunicação. Eventos: senha, arme, desarme, pânico, incêndio, abertura da zona 1, controle remoto, horário e outros."}],
  entradas:[
   {id:"tx8000",nome:"Transmissor universal TX 8000",tipo:"zona",doc:["rele"],
    efeito:"a central recebe o evento como se fosse um sensor sem fio",
@@ -5961,7 +5961,6 @@ const APARELHOS=[
 const LIG_FALTAM=[
  {n:"Eletroímã CS EL180P-5 e outros modelos da CS fora do EL-180-2 e EL-280-2", d:"O EL-180-2 e o EL-280-2 já estão aqui pelo guia oficial (380 e 400 mA). Dos outros, falta o manual ou a etiqueta."},
  {n:"PPA, ECP e Paradox", d:"Não achei manual oficial em PDF. Sem ele, essas marcas ficam fora."},
- {n:"Atuador PGM 8000 (Intelbras)", d:"O manual da AMT 8000 não diz a corrente do contato. O manual próprio do PGM 8000 resolve."},
  {n:"JFL ECR-18 Plus", d:"O manual não traz a corrente das saídas DISP e ARME. Para zona de alarme isso não importa."},
  {n:"Hikvision DS-KV6113 (manual completo)", d:"Tenho o datasheet e o guia. O manual completo confirma o uso do AIN1 e AIN3 e a programação do relé."},
  {n:"Intelbras FA 1220S (guia de instalação)", d:"Entrou pelo datasheet. O guia de instalação dá o nome dos bornes de acionamento, que aqui estão descritos pela função."},
@@ -6245,6 +6244,7 @@ const MANUAIS_OFICIAIS=[
   {n:"AMT 4010 Smart Net, guia unificado 01-26", d:"Guia rápido de instalação", u:"https://backend.intelbras.com/sites/default/files/2026-02/Guia_unificado_AMT_4010_SmartNet_01-26_site.pdf"},
   {n:"AMT 8000, manual 01-26", d:"Central sem fio", u:"https://backend.intelbras.com/sites/default/files/2026-01/Manual_AMT_8000_01-26_site.pdf"},
   {n:"AMT 8000 Lite / PRO, manual 01-25", d:"Versões Lite e PRO", u:"https://backend.intelbras.com/sites/default/files/2025-03/Manual_AMT_8000_Lite_PRO_01-25.pdf"},
+  {n:"PGM 8000 (atuador sem fio), manual 02-25", d:"Relé de 10 A em Vac, alimentação, cadastro na AMT 8000, eventos", u:"https://backend.intelbras.com/sites/default/files/2025-12/Manual_PMG_8000_02-25_site.pdf"},
   {n:"TX 8000, manual completo 01-22", d:"Transmissor que leva contato seco para a AMT 8000", u:"https://backend.intelbras.com/sites/default/files/2022-10/Manual_completo_TX_8000_01-22_site.pdf"},
   {n:"ANM 24 Net, manual 04-26", d:"Central de 4 zonas com fio", u:"https://backend.intelbras.com/sites/default/files/2026-11/Manual_ANM_24_Net_04-26_site_0.pdf"},
   {n:"ELC 6012 NET, manual 04-26", d:"Eletrificador: status, ENT. LIGA, zona", u:"https://backend.intelbras.com/sites/default/files/2026-10/Manual_ELC_6012_NET_04-26_site_0.pdf"},

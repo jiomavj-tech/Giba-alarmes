@@ -29,6 +29,7 @@ const MANUAIS_OFICIAIS=[
   {n:"AMT 4010 Smart Net, guia unificado 01-26", d:"Guia rápido de instalação", u:"https://backend.intelbras.com/sites/default/files/2026-02/Guia_unificado_AMT_4010_SmartNet_01-26_site.pdf"},
   {n:"AMT 8000, manual 01-26", d:"Central sem fio", u:"https://backend.intelbras.com/sites/default/files/2026-01/Manual_AMT_8000_01-26_site.pdf"},
   {n:"AMT 8000 Lite / PRO, manual 01-25", d:"Versões Lite e PRO", u:"https://backend.intelbras.com/sites/default/files/2025-03/Manual_AMT_8000_Lite_PRO_01-25.pdf"},
+  {n:"PGM 8000 (atuador sem fio), manual 02-25", d:"Relé de 10 A em Vac, alimentação, cadastro na AMT 8000, eventos", u:"https://backend.intelbras.com/sites/default/files/2025-12/Manual_PMG_8000_02-25_site.pdf"},
   {n:"TX 8000, manual completo 01-22", d:"Transmissor que leva contato seco para a AMT 8000", u:"https://backend.intelbras.com/sites/default/files/2022-10/Manual_completo_TX_8000_01-22_site.pdf"},
   {n:"ANM 24 Net, manual 04-26", d:"Central de 4 zonas com fio", u:"https://backend.intelbras.com/sites/default/files/2026-11/Manual_ANM_24_Net_04-26_site_0.pdf"},
   {n:"ELC 6012 NET, manual 04-26", d:"Eletrificador: status, ENT. LIGA, zona", u:"https://backend.intelbras.com/sites/default/files/2026-10/Manual_ELC_6012_NET_04-26_site_0.pdf"},
