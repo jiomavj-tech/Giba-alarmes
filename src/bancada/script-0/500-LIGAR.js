@@ -23,7 +23,8 @@ const LIG_TIPOS={
  portao:{t:"Centrais de portão",n:"Central de portão"},
  fonte:{t:"Fontes de fechadura",n:"Fonte"},
  fechadura:{t:"Fechaduras",n:"Fechadura"},
- camera:{t:"Câmeras com alarme",n:"Câmera"}
+ camera:{t:"Câmeras com alarme",n:"Câmera"},
+ modulo:{t:"Módulos de relé",n:"Módulo"}
 };
 
 const APARELHOS=[
@@ -431,6 +432,15 @@ const APARELHOS=[
    efeito:"a câmera gera um evento (por exemplo, laço ou sensor de presença do veículo)",
    obs:"2 entradas. A ficha não dá o tipo nem os limites: use contato seco."}]},
 
+{id:"pm1o1lwb", tipo:"modulo", marca:"Hikvision", nome:"DS-PM1-O1L-WB (relé sem fio do AX PRO, 433 MHz)",
+ aux:null,
+ fonte:"Datasheet DS-PM1-O1L-WB (Hikvision, 12/11/2025)",
+ saidas:[
+  {id:"rele",nome:"Relé (NO e NC)",tipo:"rele",v:36,i:5,doc:[],secoNaoConfirmado:true,
+   quando:"a central AX PRO aciona o relé: pelo app, teclado, controle, alarme, falha ou horário",
+   obs:"1 relé NO/NC de 0 a 36 Vcc e até 5 A (a ficha não dá valor em corrente alternada). Alimentação de 7 a 24 Vcc. Rádio de 433 MHz com alcance de 800 m. A central e o módulo têm que ser da mesma frequência."}],
+ entradas:[]},
+
 {id:"fe20150", tipo:"fechadura", marca:"Intelbras", nome:"FE 20150 (eletroímã 150 kgf)",
  aux:null,
  fonte:"Guia de instalação FE 20150 (Intelbras, rev. 01.25)",
@@ -467,5 +477,5 @@ const LIG_FALTAM=[
  {n:"Hikvision DS-KV6113 (manual completo)", d:"Tenho o datasheet e o guia. O manual completo confirma o uso do AIN1 e AIN3 e a programação do relé."},
  {n:"Intelbras FA 1220S (guia de instalação)", d:"Entrou pelo datasheet. O guia de instalação dá o nome dos bornes de acionamento, que aqui estão descritos pela função."},
  {n:"Intelbras IPR 1010", d:"O manual não informa a corrente da saída NA. Para portão (botoeira) não importa."},
- {n:"Hikvision AX PRO (módulo de saída)", d:"A central é sem fio e as saídas dependem do módulo de relé sem fio. Falta o manual desse módulo."}
+ {n:"Hikvision AX PRO: módulos de relé de 868 MHz (final WE)", d:"O de 433 MHz (DS-PM1-O1L-WB) já está aqui pelo datasheet. Dos de 868 MHz, falta a ficha com a corrente do contato."}
 ];
