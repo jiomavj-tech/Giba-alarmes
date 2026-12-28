@@ -200,6 +200,7 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
   // ── Projeto de vídeo porteiro IP (Hikvision) ──
   w.location.hash = "#mod=hvp:home"; w.eval("abrirAtalho();render();");
   ok(d.body.textContent.includes("Vídeo porteiro IP Hikvision") && d.body.textContent.includes("192.168.1.200"), "Porteiro IP: abre pelo atalho com o plano de IP");
+  ok(d.getElementById("voltadiag").style.display === "none", "Botão flutuante do diagnóstico some fora do início da Bancada");
   const mudar = (sel, val) => { const e = d.querySelector(sel); e.value = val; e.dispatchEvent(new w.Event("change", { bubbles: true })); };
   mudar('[data-hvi="cliente"]', "Cliente Teste");
   for (let i = 0; i < 3; i++) clicar(w, d.querySelector('[data-hvn="1"]'));
