@@ -246,6 +246,13 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
   clicar(w, d.querySelector('[data-lgr]'));
   ok(w.eval("S.mod") == "lig" && d.body.textContent.includes("Ligar dois aparelhos"), "Porteiro IP: atalho para conferir a fechadura");
   ok(erros.length == 0, "Porteiro IP sem erro de script:\n  " + erros.slice(0, 3).join("\n  "));
+  // ── Manuais oficiais ──
+  w.location.hash = "#mod=man:home"; w.eval("S.busca='';abrirAtalho();render();");
+  const links = [...d.querySelectorAll('a.card[href]')].map(a => a.getAttribute("href"));
+  ok(links.length >= 30 && links.every(u => /^https:\/\/(www\.hikvision\.com|assets\.hikvision\.com|us-legacy\.hikvision\.com|backend\.intelbras\.com|cs\.ind\.br)\//.test(u)), "Manuais: todos os links são de site oficial (" + links.length + ")");
+  const sc = d.getElementById("sc"); sc.value = "elevador"; sc.dispatchEvent(new w.Event("input", { bubbles: true }));
+  ok(d.querySelectorAll('a.card[href]').length == 2 && d.body.textContent.includes("DS-3WF0BC-2NT"), "Manuais: busca filtra");
+  ok(erros.length == 0, "Manuais sem erro de script:\n  " + erros.slice(0, 3).join("\n  "));
 }
 
 if (falhas) { console.log(falhas + " falha(s)"); process.exit(1); }

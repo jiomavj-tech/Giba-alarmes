@@ -185,6 +185,7 @@ function render(){
   const T=S.mod+":"+S.tela;
   if(S.mod==="lig"){renderLig(v,b);scrollSeMudou();return;}
   if(S.mod==="hvp"){renderHvp(v,b);scrollSeMudou();return;}
+  if(S.mod==="man"){renderMan(v,b);scrollSeMudou();return;}
 
   // ─── HOME GERAL ───
   if(S.mod==="home"){
@@ -214,6 +215,9 @@ function render(){
       <button class="card" data-go="dig:home"><span class="tag t-hik">📱</span><span class="card-b">
         <span class="card-t">Configuração digital</span>
         <span class="card-s">Os apps de cada fabricante — instalador e cliente</span></span><span class="chev">›</span></button>
+      <button class="card" data-go="man:home"><span class="tag t-hik">PDF</span><span class="card-b">
+        <span class="card-t">Manuais oficiais</span>
+        <span class="card-s">Links dos PDFs da Hikvision, Intelbras e CS</span></span><span class="chev">›</span></button>
       <h2>Equipamentos</h2>
       <button class="card" data-go="alarme:home"><span class="tag t-jfl">A</span><span class="card-b"><span class="card-t">Alarme</span></span><span class="chev">›</span></button>
       <button class="card" data-go="cam:home"><span class="tag t-int">C</span><span class="card-b"><span class="card-t">Câmeras</span></span><span class="chev">›</span></button>
