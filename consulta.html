@@ -8795,6 +8795,7 @@ function hvpPassos(P){
   ]);
   sec("Endereços na rede (IP)",[
     {p:"Roteador (gateway): "+I.gw+". Máscara 255.255.255.0. Confira antes que esses IPs estão livres no roteador do cliente.",sug:true},
+    {p:"Com IP fixo, preencha também o DNS em cada aparelho (o IP do roteador, "+I.gw+", ou um DNS público). Sem DNS o aparelho não acha o servidor do Hik-Connect e o celular não recebe a chamada.",sug:true},
     {p:"Módulo externo "+E.nome+": "+I.externo+"."},
     ...I.monitores.map(m=>({p:m.papel+" ("+m.nome+"): "+m.ip+"."})),
     ...I.cams.map(c=>({p:c.nome+" (para ver no monitor): "+c.ip+".",sug:true})),
@@ -8859,7 +8860,7 @@ function hvpPassos(P){
     sec("Celular do cliente",cel);
   }
   sec("O que mais o monitor faz (para oferecer ao cliente)",[
-    {p:"O monitor DS-KH6320-WTE1 tem 8 entradas de alarme (AIN1 a AIN8): dá para ligar sensor de porta, janela ou botão de pânico direto nele e receber o aviso na tela e no celular.",f:"guia rápido 6320, item 2",sug2:"exemplos de uso"},
+    {p:"O monitor DS-KH6320-WTE1 tem 8 entradas de alarme (AIN1 a AIN8): dá para ligar sensor de porta, janela ou botão de pânico direto nele e receber o aviso no monitor.",f:"guia rápido 6320, item 2",sug2:"exemplos de uso"},
     {p:"Tem 2 saídas de relé (NO1/COM1 e NO2/COM2), sem NF e sem corrente informada: use só como comando (botão da fonte do portão ou de uma segunda fechadura, ou relé de força). O DS-KH6320-TE1 não tem essas saídas.",f:"guia rápido 6320, item 2",sug2:"exemplos de uso"},
     {p:"Ligação da central Intelbras com o monitor: veja \"Ligar dois aparelhos\" (AMT 2018 E com o monitor).",sug:true}
   ]);
@@ -8890,6 +8891,7 @@ function hvpPassos(P){
     {p:"Chamada não completa: mude o botão para Call Management Center.",f:"BR · M 5.3.7"},
     ...(n>1?[{p:"Extensão não toca: ela só precisa do IP do monitor principal, e são no máximo "+HVP_LIM.extensoes+" por principal.",f:"G 2.4.3 · G 1.2.4"}]:[]),
     {p:"Celular não toca: o desvio e o Hik-Connect ficam no monitor principal, não na extensão. O app atende um celular por vez.",f:"G 1.5 · G 1.8 · M 6.5.1"},
+    {p:"Hik-Connect aparece desconectado: confira gateway e DNS no monitor e no módulo (ao pôr IP fixo, o campo DNS costuma ficar em branco).",sug:true},
     ...(E.cartao===false?[]:[{p:"TAG não abre: confira se foi cadastrada como Cartão normal e vinculada à pessoa no iVMS-4200.",f:"M 6.4.1"},
     {p:"TAG de 125 kHz (cartão de proximidade comum) não serve: o leitor do KV6113 é Mifare.",f:"D",sug2:"125 kHz"}]),
     {p:"Fechadura invertida (abre sozinha e trava no comando): trocou NC por NO. Eletroímã vai no NC/COM; fecho elétrico no NO/COM.",f:"M 2.2.1"},
