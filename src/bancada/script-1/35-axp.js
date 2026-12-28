@@ -47,6 +47,13 @@ function axpMateriais(P){
 function axpPassos(P){
   const G=[], sec=(t,itens)=>G.push({t,itens});
   const lim=(k,t)=>{const v=axpNum(P[k],999), m=AXP_LIM[k]; return {p:t+": "+v+" (limite "+m+")"+(v>m?" — passou do limite.":"."),f:"D"};};
+  sec("Na visita, antes de fechar o orçamento",[
+    {p:"Por qual porta o cliente entra e onde fica o teclado: essa porta e o caminho até o teclado definem as zonas temporizada e seguidora.",f:"U"},
+    {p:"Tem cachorro ou gato solto dentro de casa? Isso muda o infravermelho escolhido e onde ele fica.",sug:true},
+    {p:"Onde a central vai ficar: tomada, roteador por perto e, se usar chip, sinal de celular no ponto.",sug:true},
+    {p:"Quem vai usar o app e quem recebe o aviso; se vai ter central de monitoramento.",sug:true},
+    {p:"Quer acender luz ou abrir portão pelo alarme? Isso pede relé sem fio.",sug:true}
+  ]);
   sec("Conferência dos limites da central",[
     {p:"Zonas: "+P.zonas.length+(axpNum(P.reles,999)?" + "+axpNum(P.reles,999)+" relé(s)":"")+" de "+AXP_LIM.zonas+" zonas ou saídas sem fio.",f:"D"},
     {p:"Áreas: "+P.areas.length+" de "+AXP_LIM.areas+".",f:"D"},

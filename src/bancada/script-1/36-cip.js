@@ -56,6 +56,12 @@ function cipMateriais(P){
 }
 function cipPassos(P){
   const C=cipContas(P), N=C.N, G=[], sec=(t,itens)=>G.push({t,itens});
+  sec("Na visita, antes de fechar o orçamento",[
+    {p:"O que cada câmera precisa mostrar: ver movimento, reconhecer rosto ou ler placa. Isso decide lente e altura.",sug:true},
+    {p:"Meça o caminho do cabo do gravador até cada câmera: cada lance vai até 100 m.",sug:true},
+    {p:"Onde o gravador vai ficar: tomada, roteador por perto, ventilação e longe de quem pode levar.",sug:true},
+    {p:"Quantos dias o cliente quer guardar de gravação: isso decide o tamanho do HD.",sug:true}
+  ]);
   sec("Conta do gravador",[
     {p:"Canais: "+P.cams.length+" de "+N.canais+". Portas PoE: "+Math.min(P.cams.length,N.poe)+" de "+N.poe+".",f:"N"},
     {p:"Potência PoE: "+cipFmt(C.w,1)+" W de "+N.poeW+" W"+(C.wSug?" (com "+C.wSug+" câmera(s) na conta de "+cipFmt(CIP_SUG.wCamera,2)+" W)":"")+".",f:"N"},
