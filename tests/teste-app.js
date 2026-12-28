@@ -30,6 +30,7 @@ function abrir(arquivo) {
       w.alert = m => { w.__alertas = (w.__alertas || []).concat(String(m)); };
       w.confirm = () => true;
       w.open = () => null;
+      w.HTMLCanvasElement.prototype.getContext = () => null; // jsdom não desenha; o app trata contexto nulo
     }
   });
   return { dom, w: dom.window, d: dom.window.document, erros };
@@ -374,6 +375,12 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
     clicar(w, d.querySelector(sel));
     ok(w.eval("S.mod") == m && w.eval("S.tela") == t, "Clique responde: " + sel);
   });
+  w.location.hash = "#mod=eu:relLista"; w.eval("abrirAtalho();render();");
+  clicar(w, d.querySelector('[data-relnovo]'));
+  w.eval('RELF.assinaturaData="data:image/png;base64,xx"');
+  w.eval("ligaAssinatura()");
+  if (d.querySelector('[data-sigclear]')) clicar(w, d.querySelector('[data-sigclear]'));
+  ok(w.eval("S.tela") == "relForm" && w.eval("RELF.assinaturaData") === "", "Relatório: Limpar assinatura apaga a assinatura");
   { const src = d.documentElement.innerHTML; const m = src.match(/closest\("\[data-nor\][\s\S]*?\);/);
     const sel = new Set((m ? m[0] : "").match(/data-[a-z0-9-]+/g) || []);
     const i0 = src.indexOf(m ? m[0] : "@@"), corpo = src.slice(i0, src.indexOf("\n});", i0));
