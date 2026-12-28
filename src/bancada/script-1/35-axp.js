@@ -20,6 +20,9 @@ function axpAvisos(P){
   const A=[], z=P.zonas.length, pc=P.zonas.filter(x=>/PIRCAM/.test(x.disp||"")).length, r=axpNum(P.reles,999);
   if(z+r>AXP_LIM.zonas) A.push({p:"Zonas e relés somam "+(z+r)+": a central aceita "+AXP_LIM.zonas+" zonas ou saídas sem fio no total.",f:"D",grave:true});
   if(pc>AXP_LIM.pircam) A.push({p:pc+" infravermelhos com câmera: o limite é "+AXP_LIM.pircam+".",f:"D",grave:true});
+  [["teclados","teclados"],["tags","tags"],["controles","controles"],["sirenes","sirenes"],["repetidores","repetidores"],["usuarios","usuários do app"]].forEach(([k,t])=>{
+    const v=axpNum(P[k],9999); if(v>AXP_LIM[k]) A.push({p:v+" "+t+": a central aceita até "+AXP_LIM[k]+".",f:"D",grave:true}); });
+  if(P.areas.length>AXP_LIM.areas) A.push({p:P.areas.length+" áreas: o limite é "+AXP_LIM.areas+".",f:"D",grave:true});
   ["entrada","saida"].forEach(k=>{ const t=axpNum(P[k],999); if(t>AXP_LIM.tempoMax) A.push({p:"Tempo de "+(k==="entrada"?"entrada":"saída")+" de "+t+" s: o manual manda não passar de "+AXP_LIM.tempoMax+" s (EN 50131-1).",f:"U",grave:true}); });
   if(!P.zonas.some(x=>x.tipo==="delay")) A.push({p:"Nenhuma zona temporizada: o cliente vai disparar o alarme ao entrar. A porta onde fica o teclado costuma ser temporizada.",f:"U"});
   if(P.zonas.some(x=>x.tipo==="instant"&&/porta|entrada|frente|social/i.test(x.nome||""))) A.push({p:"Tem porta de entrada como instantânea: confira se não é a porta por onde o cliente entra para desarmar.",sug:true});

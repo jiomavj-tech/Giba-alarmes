@@ -283,6 +283,9 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
   ok(w.eval("S.axp.zonas.length") == 3 && d.getElementById("view").textContent.includes("Zonas: 3 de 96"), "AX PRO: + zona");
   mudar('[data-axi="reles"]', "95");
   ok(d.getElementById("view").textContent.includes("Zonas e relés somam 98"), "AX PRO: avisa limite de 96 zonas ou saídas (datasheet)");
+  mudar('[data-axi="sirenes"]', "7");
+  ok(d.getElementById("view").textContent.includes("7 sirenes: a central aceita até 6"), "AX PRO: avisa sirenes acima do limite (datasheet)");
+  mudar('[data-axi="sirenes"]', "1");
   mudar('[data-axi="reles"]', "1");
   ok(d.getElementById("view").textContent.includes("contactora") && d.querySelector('[data-lgr="pm1o1lwb:cp1001"]'), "AX PRO: relé traz contactora e ligação com o portão");
   clicar(w, d.querySelector('[data-axan="1"]'));
