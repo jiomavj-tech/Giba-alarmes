@@ -24,6 +24,8 @@ const TELAS = [
     await pag.waitForTimeout(1200);
     const larg = await pag.evaluate(() => document.documentElement.scrollWidth);
     if (larg > 392) { largas++; console.log("TELA MAIS LARGA QUE O CELULAR: " + nome + " (" + larg + " px)"); }
+    const cortados = await pag.evaluate(() => [...document.querySelectorAll(".bar-in .btn")].filter(b => b.getBoundingClientRect().right > innerWidth + 1 || b.scrollWidth > b.clientWidth + 1).map(b => b.textContent.trim()));
+    if (cortados.length) { largas++; console.log("BOTÃO CORTADO NA BARRA DE BAIXO: " + nome + ": " + cortados.join(", ")); }
     await pag.screenshot({ path: path.join(SAIDA, nome + ".png"), fullPage: true });
     console.log("foto: " + nome);
   }
