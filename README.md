@@ -50,6 +50,17 @@ porteiros Hikvision DS-KV6113 e DS-KB2411, Intelbras IV 7010 HS, IV 4010 HS, XPE
 controles de acesso Control iD iDTouch e AGL CA 2000s Wi-Fi; centrais de portão Intelbras CP 1001, Compatec RQC08ST, MKN Mixx G6 e o módulo AGL Izzy Open; fontes
 CS FC 1210T e Intelbras FA 1220S; fechadura Intelbras FE 20150.
 
+### Projeto de vídeo porteiro IP (Hikvision)
+
+Na Bancada, **Projeto de vídeo porteiro IP** monta na hora do orçamento a instalação do DS-KV6113:
+número de monitores (1 principal + até 5 extensões), plano de IP, número do monitor, tipo de fechadura
+e bornes, tempo de porta aberta (1 a 225 s), TAGs, horário, atendimento pelo celular e o aviso de
+reconhecimento facial. Sai um roteiro passo a passo, feito para a tela do próprio monitor quando o
+programa do computador não abre, e uma folha em PDF com o cabeçalho da Giba. Cada passo diz de que
+manual veio (Hikvision UD16095B, UD12920B, datasheet do KV6113 e procedimento da Hikvision do Brasil)
+ou se é sugestão da Giba. Dados em `src/bancada/script-0/510-HIKVP.js`, tela em `script-1/30-hikvp.js`.
+Atalho: `consulta.html#mod=hvp:home`.
+
 As duas telas funcionam sem internet depois do primeiro acesso.
 
 ## Como mudar o app

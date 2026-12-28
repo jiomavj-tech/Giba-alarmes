@@ -184,6 +184,7 @@ function render(){
   const v=$("view"),b=$("bar");
   const T=S.mod+":"+S.tela;
   if(S.mod==="lig"){renderLig(v,b);scrollSeMudou();return;}
+  if(S.mod==="hvp"){renderHvp(v,b);scrollSeMudou();return;}
 
   // ─── HOME GERAL ───
   if(S.mod==="home"){
@@ -195,6 +196,9 @@ function render(){
       <button class="card destaque" data-go="lig:home"><span class="tag t-int">⇄</span><span class="card-b">
         <span class="card-t">Ligar dois aparelhos</span>
         <span class="card-s">Central, cerca, porteiro, fonte e fechadura: o que liga em quê</span></span><span class="chev">›</span></button>
+      <button class="card destaque" data-go="hvp:home"><span class="tag t-hik">▣</span><span class="card-b">
+        <span class="card-t">Projeto de vídeo porteiro IP</span>
+        <span class="card-s">Hikvision: monitores, IPs, TAGs, tempo da fechadura e roteiro pela tela</span></span><span class="chev">›</span></button>
       <button class="card destaque" data-go="ref:home"><span class="tag t-hik">⟳</span><span class="card-b">
         <span class="card-t">Reforma</span>
         <span class="card-s">O cliente já tem algo — o que falta para o que ele quer</span></span><span class="chev">›</span></button>
@@ -1128,6 +1132,7 @@ function render(){
       v.innerHTML=`<div class="hd"><div class="eyebrow">Hikvision</div><h3>${esc(C.hikT)}</h3></div>
         ${D.hik.map(x=>`<div class="block"><div class="block-t">${esc(x.t)}</div>
           <p class="porque">${esc(x.p)}</p></div>`).join("")}
+        ${S.mod==="vp"?`<button class="card destaque" data-go="hvp:home"><span class="tag t-hik">▣</span><span class="card-b"><span class="card-t">Montar o projeto do porteiro IP</span><span class="card-s">Monitores, IPs, TAGs, tempo da fechadura e roteiro pela tela</span></span><span class="chev">›</span></button>`:""}
         <p class="src">Fonte: manuais e datasheets Hikvision.</p>`;
       b.innerHTML=`<button class="btn" data-ct="home">Início</button>`;
     }
