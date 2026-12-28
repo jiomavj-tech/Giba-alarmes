@@ -76,6 +76,15 @@ function hvpPassos(P){
     {p:"Controle de acesso: tempo de porta aberta "+hvpTempo(P)+" s (o manual aceita de "+HVP_LIM.tempoMin+" a "+HVP_LIM.tempoMax+" s)."+(P.sensor?" Ative o alarme de porta aberta, já que tem sensor no AIN1.":""),f:"M 5.3.7"},
     {p:"Sistema → Hora: fuso GMT-03:00 e NTP a.ntp.br (o Brasil não tem horário de verão).",f:"M 5.3.2",sug2:"servidor"}
   ]);
+  sec("Se o navegador do módulo mostrar menus diferentes (firmware novo)",[
+    {p:"Vínculo com o monitor: Intercom → Rede de vídeo porteiro → Configurações de rede vinculada. Main Station IP = "+I.monitores[0].ip+". Deixe o Protocolo 1.0 desligado, a menos que o monitor seja antigo.",f:"N 6.7.15",sug2:"quando ligar o Protocolo 1.0"},
+    {p:"Número do módulo: Video Intercom → Device No. Tipo villa, módulo principal = 0 (secundários de 1 a 99).",f:"N 6.7.15 · N 5.5"},
+    {p:"Botão de chamada: Video Intercom → Call Parameters → Press Button to Call. No campo do botão, o número do quarto do monitor ("+(P.quarto||"1")+").",f:"N 6.7.15"},
+    {p:"Tempo de porta aberta: Access Control → Door Parameters → Open Duration ("+hvpTempo(P)+" s). O manual novo não dá a faixa de valores.",f:"N 6.7.14"},
+    {p:"Hora: System and Maintenance → System Configuration → System → Time Settings. Fuso GMT-03:00, NTP a.ntp.br, horário de verão desligado.",f:"N 6.7.2 · N 6.7.3",sug2:"servidor"},
+    {p:"Hik-Connect no módulo: Network → Device Access → Hik-Connect → Habilitar. Código de verificação de 6 a 12 letras ou números (diferencia maiúscula).",f:"N 6.7.10"},
+    {p:"Firmware: System and Maintenance → Maintenance → Upgrade. Não desligue durante a atualização.",f:"N 6.8.1"}
+  ]);
   const fechItens=[
     {p:F.t+": ligue nos bornes "+F.borne+" do relé.",f:"M 2.2.1"},
     {p:F.d}
