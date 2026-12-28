@@ -5936,12 +5936,30 @@ const APARELHOS=[
  entradas:[
   {id:"alim",nome:"Alimentação do eletroímã (VM)",tipo:"carga",v:12,i:0.4,failsafe:true,doc:["rele","tensao"],
    efeito:"a fechadura destrava",
-   obs:"12 Vdc, 400 mA, 4,8 W. Energizada trava, sem energia destrava. O comando de abrir é um contato NF que corta a energia. O guia pede fonte com bateria e saída dedicada, e o circuito de proteção que acompanha a fechadura é obrigatório."}]}
+   obs:"12 Vdc, 400 mA, 4,8 W. Energizada trava, sem energia destrava. O comando de abrir é um contato NF que corta a energia. O guia pede fonte com bateria e saída dedicada, e o circuito de proteção que acompanha a fechadura é obrigatório."}]},
+
+{id:"el1802", tipo:"fechadura", marca:"CS", nome:"EL-180-2 (eletroímã 150 kg)",
+ aux:null,
+ fonte:"Guia rápido de instalação EL-180-2 / EL-280-2 (CS, 02.009.008.028) e página do EL-180 (cs.ind.br)",
+ saidas:[],
+ entradas:[
+  {id:"alim",nome:"Alimentação do eletroímã",tipo:"carga",v:12,i:0.38,failsafe:true,doc:["rele","tensao"],
+   efeito:"a fechadura destrava",
+   obs:"12 Vcc, 380 mA, 150 kg. Energizada trava, sem energia destrava (o guia chama de à prova de falhas). O guia não fala de sensor de porta, LED nem diodo de proteção. Suporte LZ ou U vendido à parte, conforme a abertura da porta."}]},
+
+{id:"el2802", tipo:"fechadura", marca:"CS", nome:"EL-280-2 (eletroímã 250 kg)",
+ aux:null,
+ fonte:"Guia rápido de instalação EL-180-2 / EL-280-2 (CS, 02.009.008.028)",
+ saidas:[],
+ entradas:[
+  {id:"alim",nome:"Alimentação do eletroímã",tipo:"carga",v:12,i:0.4,failsafe:true,doc:["rele","tensao"],
+   efeito:"a fechadura destrava",
+   obs:"12 Vcc, 400 mA, 250 kg. Energizada trava, sem energia destrava. O guia não fala de sensor de porta, LED nem diodo de proteção. Suporte LZ ou U vendido à parte."}]}
 ];
 
 // Aparelhos que o técnico usa e que ainda não têm manual oficial aqui.
 const LIG_FALTAM=[
- {n:"Eletroímã da CS Comunicação e Segurança (EL180-2, EL180P-5 ou EL280)", d:"O catálogo 2026 da CS dá a força (150 e 250 kg) mas não o consumo em mA nem se tem sensor. Falta o manual ou a etiqueta do modelo que você usa."},
+ {n:"Eletroímã CS EL180P-5 e outros modelos da CS fora do EL-180-2 e EL-280-2", d:"O EL-180-2 e o EL-280-2 já estão aqui pelo guia oficial (380 e 400 mA). Dos outros, falta o manual ou a etiqueta."},
  {n:"PPA, ECP e Paradox", d:"Não achei manual oficial em PDF. Sem ele, essas marcas ficam fora."},
  {n:"Atuador PGM 8000 (Intelbras)", d:"O manual da AMT 8000 não diz a corrente do contato. O manual próprio do PGM 8000 resolve."},
  {n:"JFL ECR-18 Plus", d:"O manual não traz a corrente das saídas DISP e ARME. Para zona de alarme isso não importa."},
@@ -6103,7 +6121,7 @@ function ligRegra(A,s,B,e){
         r.passos.push("Passe o + da fonte pelo contato: COM no + da fonte e NA no + da fechadura.");
       }
       r.passos.push("Ligue o − da fonte direto no − da fechadura.");
-      r.passos.push("Contato de "+ligA(s.i)+" para uma fechadura de "+ligA(e.i)+": folga de "+ligNum(s.i/e.i)+" vezes.");
+      r.passos.push("Contato de "+ligA(s.i)+" para uma fechadura de "+ligA(e.i)+": folga de "+ligNum(Math.floor(s.i/e.i*10)/10)+" vezes.");
       r.mat.push("Fonte "+ligV(e.v)+" com bateria");
     } else if(s.tipo==="neg"){
       if(e.i!=null&&e.i<=s.i&&s.v!=null&&e.v!=null&&e.v<=s.v){
@@ -6256,6 +6274,9 @@ const MANUAIS_OFICIAIS=[
   {n:"MHDX 3104 / 3108 / 3116 (DVR), manual 01-26", d:"Gravador da série 3000", u:"https://backend.intelbras.com/sites/default/files/2026-11/Manual_MHDX_3104_3108_3116_01-26_site_0.pdf"}
  ]},
  {marca:"CS Comunicação e Segurança", itens:[
+  {n:"EL-180-2 e EL-280-2 (eletroímãs), guia rápido", d:"12 Vcc, 380 e 400 mA, 150 e 250 kg, medidas", u:"https://cs.ind.br/wp-content/uploads/2020/09/02.009.008.028-Guia-R%C3%A1pido-de-Instala%C3%A7%C3%A3o-EL-180-2_EL-280-2.pdf"},
+  {n:"FC 1210T (fonte com temporizador), guia rápido", d:"Tempo, botão, saída da fechadura", u:"https://cs.ind.br/wp-content/uploads/2017/02/02.009.016.030.04-Guia-R%C3%A1pido-de-Instala%C3%A7%C3%A3o-Fonte-Chaveada-com-Temporizador-FC-1210T_Livreto.pdf"},
+  {n:"Botoeira K1-1, manual", d:"Botão de saída", u:"https://cs.ind.br/wp-content/uploads/2017/02/02.009.030.059.01-Manual-de-Refer%C3%AAncia-e-Instala%C3%A7%C3%A3o-K1-1.internet.pdf"},
   {n:"Catálogo de produtos 2026", d:"Eletroímãs EL180 e EL280, travas, fontes FC 1210T e CS 1230T/1250T", u:"https://cs.ind.br/wp-content/uploads/2026/08/CATALOGO-DE-PRODUTOS_FINAL_DIGITAL.pdf"},
   {n:"Fechadura AL 180, manual de referência e instalação", d:"Fechadura da linha AL", u:"https://cs.ind.br/wp-content/uploads/2017/04/02.009.030.018.02Manual-de-Refer%C3%AAncia-e-Instala%C3%A7%C3%A3o-AL-180-1.pdf"}
  ]}
@@ -8494,7 +8515,8 @@ function ligReceitas(){
    {t:"Câmera Hikvision com IA vira zona da central Intelbras", a:"cam2346g3", b:"amt2018eg"},
    {t:"Facial Intelbras abre o eletroímã pela fonte", a:"ss3530", b:"fc1210t"},
    {t:"Central Intelbras avisa o monitor Hikvision", a:"amt2018eg", b:"kh6320"},
-   {t:"Câmera Hikvision que lê placa abre o portão", a:"anpr7a26", b:"cp1001"}
+   {t:"Câmera Hikvision que lê placa abre o portão", a:"anpr7a26", b:"cp1001"},
+   {t:"Porteiro Hikvision abre o eletroímã CS", a:"kv6113", b:"el1802"}
   ];
 }
 function ligSelect(sel,id,rotulo){

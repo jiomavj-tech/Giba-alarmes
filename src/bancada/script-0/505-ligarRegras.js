@@ -151,7 +151,7 @@ function ligRegra(A,s,B,e){
         r.passos.push("Passe o + da fonte pelo contato: COM no + da fonte e NA no + da fechadura.");
       }
       r.passos.push("Ligue o − da fonte direto no − da fechadura.");
-      r.passos.push("Contato de "+ligA(s.i)+" para uma fechadura de "+ligA(e.i)+": folga de "+ligNum(s.i/e.i)+" vezes.");
+      r.passos.push("Contato de "+ligA(s.i)+" para uma fechadura de "+ligA(e.i)+": folga de "+ligNum(Math.floor(s.i/e.i*10)/10)+" vezes.");
       r.mat.push("Fonte "+ligV(e.v)+" com bateria");
     } else if(s.tipo==="neg"){
       if(e.i!=null&&e.i<=s.i&&s.v!=null&&e.v!=null&&e.v<=s.v){

@@ -58,6 +58,9 @@ const MANUAIS_OFICIAIS=[
   {n:"MHDX 3104 / 3108 / 3116 (DVR), manual 01-26", d:"Gravador da série 3000", u:"https://backend.intelbras.com/sites/default/files/2026-11/Manual_MHDX_3104_3108_3116_01-26_site_0.pdf"}
  ]},
  {marca:"CS Comunicação e Segurança", itens:[
+  {n:"EL-180-2 e EL-280-2 (eletroímãs), guia rápido", d:"12 Vcc, 380 e 400 mA, 150 e 250 kg, medidas", u:"https://cs.ind.br/wp-content/uploads/2020/09/02.009.008.028-Guia-R%C3%A1pido-de-Instala%C3%A7%C3%A3o-EL-180-2_EL-280-2.pdf"},
+  {n:"FC 1210T (fonte com temporizador), guia rápido", d:"Tempo, botão, saída da fechadura", u:"https://cs.ind.br/wp-content/uploads/2017/02/02.009.016.030.04-Guia-R%C3%A1pido-de-Instala%C3%A7%C3%A3o-Fonte-Chaveada-com-Temporizador-FC-1210T_Livreto.pdf"},
+  {n:"Botoeira K1-1, manual", d:"Botão de saída", u:"https://cs.ind.br/wp-content/uploads/2017/02/02.009.030.059.01-Manual-de-Refer%C3%AAncia-e-Instala%C3%A7%C3%A3o-K1-1.internet.pdf"},
   {n:"Catálogo de produtos 2026", d:"Eletroímãs EL180 e EL280, travas, fontes FC 1210T e CS 1230T/1250T", u:"https://cs.ind.br/wp-content/uploads/2026/08/CATALOGO-DE-PRODUTOS_FINAL_DIGITAL.pdf"},
   {n:"Fechadura AL 180, manual de referência e instalação", d:"Fechadura da linha AL", u:"https://cs.ind.br/wp-content/uploads/2017/04/02.009.030.018.02Manual-de-Refer%C3%AAncia-e-Instala%C3%A7%C3%A3o-AL-180-1.pdf"}
  ]}
