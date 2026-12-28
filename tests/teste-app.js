@@ -93,6 +93,7 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
   console.log("diagnóstico: " + modelos.length + " modelos percorridos: " + modelos.map(x => x.m).join(", "));
   module.exports.modelos = modelos;
   module.exports.janela = { w, d };
+  ok(["hvp","axp","cip","man","lig"].every(m => d.querySelector('a[href="consulta.html#mod=' + m + ':home"]')), "Início: atalhos para os projetos Hikvision, Ligar e Manuais");
   ok(erros.length == 0, "diagnóstico sem erro de script:\n  " + erros.slice(0, 5).join("\n  "));
   if (process.env.MOSTRAR) modelos.forEach(x => { if (x.m == process.env.MOSTRAR) console.log(x.rep); });
 }
