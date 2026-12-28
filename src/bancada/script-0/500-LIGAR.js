@@ -291,6 +291,20 @@ const APARELHOS=[
   {id:"sens",nome:"Sensor de porta (1)",tipo:"contato",doc:[],info:true,
    efeito:"o terminal lê porta aberta ou fechada", obs:"Sensor magnético da porta."}]},
 
+{id:"ss3530", tipo:"acesso", marca:"Intelbras", nome:"SS 3530 MF FACE (controle de acesso facial)",
+ aux:null,
+ fonte:"Datasheet SS 3530 MF FACE (Intelbras, V3, 07/2024)",
+ saidas:[
+  {id:"rele",nome:"Saída de fechadura (1)",tipo:"rele",v:30,i:2,doc:[],secoNaoConfirmado:true,
+   quando:"alguém é reconhecido pelo rosto, cartão, QR code ou senha",
+   obs:"Chaveia até 30 Vdc e 2 A pelo datasheet, que não mostra os bornes NA, NF e COM. Alimentação 12 Vdc, até 12 W. 1.500 usuários, cartões de 13,56 MHz. IPx4: em área externa, proteja da chuva."}],
+ entradas:[
+  {id:"bot",nome:"Botão de saída (1)",tipo:"contato",doc:[],
+   efeito:"o facial libera a porta como se apertassem o botão de saída",
+   obs:"Tem também 1 entrada de sensor de porta, 1 de alarme, RS-485 e OSDP."},
+  {id:"sens",nome:"Sensor de porta (1)",tipo:"contato",doc:[],info:true,
+   efeito:"o facial lê porta aberta ou fechada", obs:"Sensor magnético da porta."}]},
+
 {id:"ca2000s", tipo:"acesso", marca:"AGL", nome:"CA 2000s Wi-Fi (controle de acesso)",
  aux:null,
  fonte:"Manual de instruções CA 2000s Wi-Fi (AGL, rev. 2), especificações e diagramas 5.1 a 5.3",
