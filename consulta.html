@@ -6026,6 +6026,40 @@ function ligarPar(A,B){
   const ord={direto:0,rele:1,nao:2};
   return out.sort((x,y)=>ord[x.nivel]-ord[y.nivel]);
 }
+// ═══ PROJETO DE VÍDEO PORTEIRO IP HIKVISION ═══
+// Tudo o que vira passo na folha do projeto sai de documento oficial da Hikvision:
+//  M  = Video Intercom Villa Door Station User Manual (UD16095B, Hikvision, 2019), exemplo DS-KV6113-WPE1
+//  G  = Network Indoor Station Configuration Guide (UD12920B, Hikvision, 2019), linha DS-KH6320
+//  BR = "Como fazer KB8113 chamar em KH6350", Hikvision do Brasil (PDF no Drive da Giba)
+//  D  = Datasheet DS-KV6113-WPE1(C), Hikvision (2025-03-21)
+// O que é sugestão da Giba (não está no manual) vem marcado com sug:true.
+const HVP_FONTES={
+ M:"Manual do módulo externo villa (Hikvision UD16095B)",
+ G:"Guia de configuração do monitor interno (Hikvision UD12920B)",
+ BR:"Procedimento da Hikvision do Brasil: KB8113 chamando KH6350",
+ D:"Datasheet DS-KV6113-WPE1(C) (Hikvision, 21/03/2025)"
+};
+const HVP_EXTERNOS=[
+ {id:"kv6113", nome:"DS-KV6113-WPE1(C)", rele:{v:30,i:2},
+  d:"Villa, 1 botão, PoE ou 12 Vdc, leitor de cartão Mifare, 1 relé (NO, NC, COM) de até 30 Vcc e 2 A.", f:"D"},
+ {id:"kv61x3", nome:"Outro módulo villa da série 6 (DS-KV61x3)", rele:null,
+  d:"Mesmo manual da série. Confira na ficha do modelo o limite do relé e se tem leitor de cartão.", f:"M"}
+];
+const HVP_FECH={
+ ima:{t:"Eletroímã ou trava magnética", borne:"NC e COM",
+  d:"O manual põe NC/COM como padrão para trava magnética e fecho magnético (item 2.2.1). Sem energia ela solta: use fonte com bateria."},
+ fecho:{t:"Fecho elétrico (fechadura elétrica comum)", borne:"NO e COM",
+  d:"O manual põe NO/COM como padrão para fecho elétrico (item 2.2.1)."}
+};
+// Limites tirados dos manuais
+const HVP_LIM={
+ extensoes:5,           // G 1.2.4: até 5 extensões por monitor
+ tempoMin:1, tempoMax:225, // M 5.3.7: "ranges from 1s to 225s" (escrito assim no manual)
+ cartoes:10000,         // M 6.4: até 10.000 pessoas ou cartões
+ desvioMax:20,          // G 1.5: desvio para o celular de 0 a 20 s
+ ipExterno:"192.0.0.65", ipMonitor:"192.0.0.64", // M 4.1 e G 1.2.1
+ senhaAdminMonitor:"888999" // G 1.3: senha de configuração de fábrica do monitor
+};
 </script>
 <script>
 function cidResultado(txt,fab){
@@ -6213,6 +6247,7 @@ function render(){
   const v=$("view"),b=$("bar");
   const T=S.mod+":"+S.tela;
   if(S.mod==="lig"){renderLig(v,b);scrollSeMudou();return;}
+  if(S.mod==="hvp"){renderHvp(v,b);scrollSeMudou();return;}
 
   // ─── HOME GERAL ───
   if(S.mod==="home"){
@@ -6224,6 +6259,9 @@ function render(){
       <button class="card destaque" data-go="lig:home"><span class="tag t-int">⇄</span><span class="card-b">
         <span class="card-t">Ligar dois aparelhos</span>
         <span class="card-s">Central, cerca, porteiro, fonte e fechadura: o que liga em quê</span></span><span class="chev">›</span></button>
+      <button class="card destaque" data-go="hvp:home"><span class="tag t-hik">▣</span><span class="card-b">
+        <span class="card-t">Projeto de vídeo porteiro IP</span>
+        <span class="card-s">Hikvision: monitores, IPs, TAGs, tempo da fechadura e roteiro pela tela</span></span><span class="chev">›</span></button>
       <button class="card destaque" data-go="ref:home"><span class="tag t-hik">⟳</span><span class="card-b">
         <span class="card-t">Reforma</span>
         <span class="card-s">O cliente já tem algo — o que falta para o que ele quer</span></span><span class="chev">›</span></button>
@@ -7157,6 +7195,7 @@ function render(){
       v.innerHTML=`<div class="hd"><div class="eyebrow">Hikvision</div><h3>${esc(C.hikT)}</h3></div>
         ${D.hik.map(x=>`<div class="block"><div class="block-t">${esc(x.t)}</div>
           <p class="porque">${esc(x.p)}</p></div>`).join("")}
+        ${S.mod==="vp"?`<button class="card destaque" data-go="hvp:home"><span class="tag t-hik">▣</span><span class="card-b"><span class="card-t">Montar o projeto do porteiro IP</span><span class="card-s">Monitores, IPs, TAGs, tempo da fechadura e roteiro pela tela</span></span><span class="chev">›</span></button>`:""}
         <p class="src">Fonte: manuais e datasheets Hikvision.</p>`;
       b.innerHTML=`<button class="btn" data-ct="home">Início</button>`;
     }
@@ -8471,6 +8510,263 @@ function ligEsquema(r){
   return `<div class="esq-lig" style="margin:10px 0"><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Esquema da ligação">${box}${fios}</svg>
     <p class="src" style="padding-top:4px">Vermelho: positivo · cinza: negativo ou comum · amarelo: sinal.${d.nota?" "+esc(d.nota):""} Desenho do caminho dos fios, sem escala.</p></div>`;
 }
+
+// ══════ PROJETO DE VÍDEO PORTEIRO IP (HIKVISION) ══════
+// Monta, na hora do orçamento, tudo o que vai ser configurado: monitores, IPs,
+// tempo da fechadura, TAGs, horário e celular. A folha sai em PDF e serve de
+// roteiro quando o programa do computador não abre: dá para fazer tudo pela tela.
+// Só declarações de função aqui (o render() do 10-app.js pode chamar antes).
+function hvpNovo(){
+  return {id:uid(), cliente:"", endereco:"", externo:"kv6113",
+    monitores:[{nome:"Sala"}], rede:"192.168.1", ip0:200, gw:"",
+    quarto:"1", andar:"1", fech:"ima", tempo:5, sensor:false,
+    tags:[], facial:false, app:true, desvio:15, obs:""};
+}
+function hvpEstado(){
+  if(!S.hvp){ const a=lsGet("hvp_atual",null); S.hvp=(a&&typeof a==="object"&&Array.isArray(a.monitores))?a:hvpNovo(); }
+  return S.hvp;
+}
+function hvpSalvarAtual(){ lsSet("hvp_atual",S.hvp); }
+function hvpLista(){ const l=lsGet("hvp_lista",[]); return Array.isArray(l)?l:[]; }
+function hvpRedeOk(r){ return /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.test(r)&&r.split(".").every(n=>+n<=255); }
+// Plano de IP: porteiro, monitor principal e extensões em sequência (sugestão da Giba).
+function hvpIPs(P){
+  const ok=hvpRedeOk(P.rede), b=Math.max(2,Math.min(250-P.monitores.length,parseInt(P.ip0,10)||200));
+  const ip=n=>ok?P.rede+"."+(b+n):"—";
+  return {ok, gw:P.gw||(ok?P.rede+".1":"—"), externo:ip(0),
+    monitores:P.monitores.map((m,i)=>({nome:m.nome||("Monitor "+(i+1)), ip:ip(i+1), papel:i===0?"Principal":"Extensão "+i}))};
+}
+function hvpExt(P){ return HVP_EXTERNOS.find(x=>x.id===P.externo)||HVP_EXTERNOS[0]; }
+function hvpTempo(P){ const t=parseInt(P.tempo,10); return isNaN(t)?5:Math.max(HVP_LIM.tempoMin,Math.min(HVP_LIM.tempoMax,t)); }
+function hvpDesvio(P){ const t=parseInt(P.desvio,10); return isNaN(t)?15:Math.max(0,Math.min(HVP_LIM.desvioMax,t)); }
+
+// Passos da configuração, já com os números do projeto. f = fonte (HVP_FONTES), sug = sugestão da Giba.
+function hvpPassos(P){
+  const I=hvpIPs(P), E=hvpExt(P), F=HVP_FECH[P.fech]||HVP_FECH.ima, n=P.monitores.length;
+  const G=[];
+  const sec=(t,itens)=>G.push({t,itens});
+  sec("Antes de começar",[
+    {p:"Monte e configure tudo na bancada, antes de prender na parede.",sug:true},
+    {p:"Ligue um aparelho de cada vez na rede. O módulo externo sai de fábrica com o IP "+HVP_LIM.ipExterno+" e o monitor com "+HVP_LIM.ipMonitor+": dois monitores novos juntos brigam pelo mesmo IP.",f:"M 4.1 · G 1.2.1"},
+    {p:"Ative cada aparelho criando a senha (mínimo de 8 caracteres, com 3 destes 4: maiúscula, minúscula, número e símbolo). No monitor, a tela de ativação abre sozinha na primeira vez.",f:"M 4.2 · G 1.1"},
+    {p:"Anote as senhas na etiqueta do quadro do cliente, não neste app nem no celular.",sug:true}
+  ]);
+  sec("Endereços na rede (IP)",[
+    {p:"Roteador (gateway): "+I.gw+". Máscara 255.255.255.0. Confira antes que esses IPs estão livres no roteador do cliente.",sug:true},
+    {p:"Módulo externo "+E.nome+": "+I.externo+"."},
+    ...I.monitores.map(m=>({p:m.papel+" ("+m.nome+"): "+m.ip+"."})),
+    {p:"Todos precisam estar na mesma faixa de rede.",f:"G 1.2.1"}
+  ]);
+  sec("Monitor principal ("+I.monitores[0].nome+"), pela própria tela",[
+    {p:"Configurações → Configuração. Pede a senha de configuração: a de fábrica é "+HVP_LIM.senhaAdminMonitor+". Troque em Configurações → Senha → Admin.",f:"G 1.3"},
+    {p:"Rede: tire o DHCP e ponha o IP "+I.monitores[0].ip+", máscara e gateway "+I.gw+".",f:"G 1.2.1"},
+    {p:"Número do monitor: andar "+(P.andar||"1")+", quarto "+(P.quarto||"1")+".",f:"G 1.2.4"},
+    {p:"Gerenciamento de dispositivos → Módulo externo principal: escolha o porteiro e confira o IP "+I.externo+".",f:"G 1.2.3"},
+    {p:"Horário: Informações locais → Sincronizar hora. Ative o NTP, servidor a.ntp.br, fuso GMT-03:00 (Brasília).",f:"G 1.4",sug2:"servidor e fuso"}
+  ]);
+  if(n>1) sec("Extensões ("+(n-1)+"), pela tela de cada uma",[
+    ...I.monitores.slice(1).map((m,i)=>({p:m.nome+": IP "+m.ip+", tipo Extensão, número "+(i+1)+", nome do cômodo \""+m.nome+"\"."})),
+    {p:"Na extensão só se configura o monitor principal ("+I.monitores[0].ip+"). O guia não mostra a tela exata: procure o campo do monitor principal na configuração de rede da extensão.",f:"G 1.2.4 · G 2.4.3"},
+    {p:"Extensão não tem tempo de toque, desvio para o celular nem atendimento automático: isso fica só no principal.",f:"G 1.5"}
+  ]);
+  sec("Módulo externo, pelo navegador (http://"+I.externo+")",[
+    {p:"Rede → Rede vinculada: Master Station IP = "+I.monitores[0].ip+" (o monitor principal).",f:"M 5.3.3"},
+    {p:"Intercomunicação → Configuração do ID: módulo externo principal com número 0.",f:"M 5.3.7"},
+    {p:"Intercomunicação → Botão de chamada: ponha no botão o número do monitor principal (quarto "+(P.quarto||"1")+").",f:"M 5.3.7",sug2:"número do botão"},
+    {p:"Controle de acesso: tempo de porta aberta "+hvpTempo(P)+" s (o manual aceita de "+HVP_LIM.tempoMin+" a "+HVP_LIM.tempoMax+" s)."+(P.sensor?" Ative o alarme de porta aberta, já que tem sensor no AIN1.":""),f:"M 5.3.7"},
+    {p:"Sistema → Hora: fuso GMT-03:00 e NTP a.ntp.br (o Brasil não tem horário de verão).",f:"M 5.3.2",sug2:"servidor"}
+  ]);
+  const fechItens=[
+    {p:F.t+": ligue nos bornes "+F.borne+" do relé.",f:"M 2.2.1"},
+    {p:F.d}
+  ];
+  if(E.rele) fechItens.push({p:"O relé do "+E.nome+" aguenta "+E.rele.v+" Vcc e "+String(E.rele.i).replace(".",",")+" A. Confira o consumo da fechadura antes; em \"Ligar dois aparelhos\" tem a conta pronta.",f:"D"});
+  else fechItens.push({p:"Confira na ficha do seu modelo quanto o relé aguenta antes de ligar a fechadura direto nele.",sug:true});
+  fechItens.push({p:"Botoeira de saída no AIN3; sensor de porta no AIN1.",f:"D"});
+  sec("Fechadura",fechItens);
+  sec("TAGs (cartões)",[
+    {p:"O módulo aceita até "+HVP_LIM.cartoes.toLocaleString("pt-BR")+" pessoas ou cartões.",f:"M 6.4"},
+    {p:"Cadastro pelo iVMS-4200: Pessoa → + → Adicionar cartão → tipo Cartão normal → Ler (passe a TAG no leitor). Vincule cada pessoa ao monitor e ao número do quarto.",f:"M 6.4.1"},
+    {p:"Muitas TAGs de uma vez: emissão em lote no iVMS-4200.",f:"M 6.4.6"},
+    {p:P.tags.length?("Lista deste projeto: "+P.tags.length+" TAG"+(P.tags.length>1?"s":"")+" (tabela no fim da folha)."):"Nenhuma TAG listada ainda neste projeto."}
+  ]);
+  const cel=[];
+  if(P.app){
+    cel.push({p:"No monitor principal: Configurações → Serviço Hik-Connect. Ative e anote o código de verificação.",f:"G 1.8"});
+    cel.push({p:"Desvio para o celular depois de "+hvpDesvio(P)+" s tocando sem atender (o guia aceita de 0 a "+HVP_LIM.desvioMax+" s).",f:"G 1.5"});
+    cel.push({p:"O aplicativo atende um celular por vez.",f:"M 6.5.1"});
+    sec("Celular do cliente",cel);
+  }
+  if(P.facial) sec("Reconhecimento facial",[
+    {p:"O "+E.nome+" não faz reconhecimento facial: o manual só fala em detectar rosto na imagem.",f:"M 5.3.1"},
+    {p:"Para abrir pelo rosto, use um porteiro facial da Hikvision (linha DS-KD9633, por exemplo) ou um terminal facial de controle de acesso ligado na mesma fechadura. Confira a ficha do modelo escolhido antes de orçar.",sug:true},
+    {p:"Terminal facial e porteiro na mesma porta: ligue os dois contatos no botão de uma fonte com temporizador (ex.: CS FC 1210T), que alimenta o eletroímã.",sug:true}
+  ]);
+  sec("Se o programa do computador não abrir",[
+    {p:"Monitor e extensões se configuram inteiros pela própria tela (passos acima). Só as TAGs precisam do iVMS-4200.",f:"G"},
+    {p:"Caminho da Hikvision do Brasil: no Batch Config, adicione o monitor com a senha dele e abra Group Network Settings. Main Door Station = "+I.externo+", tipo Villa Door Station.",f:"BR"},
+    {p:"No navegador do módulo externo: Intercom → Session Settings. Main Station IP = "+I.monitores[0].ip+" e Private Server IP = 0.0.0.0.",f:"BR"},
+    {p:"Se a chamada falhar, mude o botão para Call Management Center.",f:"BR · M 5.3.7"}
+  ]);
+  sec("Teste de entrega",[
+    {p:"Chame do módulo externo e confira que "+(n>1?"os "+n+" monitores tocam":"o monitor toca")+"."},
+    {p:"Abra a porta pelo monitor, pelo celular e por uma TAG de cada pessoa."},
+    {p:"Conte o tempo de porta aberta: tem que dar "+hvpTempo(P)+" s."},
+    ...(P.fech==="ima"?[{p:"Tire a energia da tomada e veja se a bateria segura o eletroímã travado."}]:[]),
+    {p:"Confira a hora no monitor e no módulo externo."}
+  ].map(x=>({...x,sug:true})));
+  return G;
+}
+
+function hvpFonteTxt(it){
+  if(it.sug) return "sugestão da Giba";
+  if(!it.f) return "";
+  return "fonte "+it.f+(it.sug2?" · "+it.sug2+": sugestão da Giba":"");
+}
+function hvpMateriais(P){
+  const n=P.monitores.length, l=[];
+  l.push("1 módulo externo "+hvpExt(P).nome);
+  l.push(n+" monitor"+(n>1?"es":"")+" (1 principal"+(n>1?" + "+(n-1)+" extens"+(n>2?"ões":"ão"):"")+")");
+  l.push("Switch PoE com pelo menos "+(n+2)+" portas (1 externo, "+n+" monitor"+(n>1?"es":"")+" e 1 para o roteador), ou fonte 12 Vdc em cada um");
+  l.push((HVP_FECH[P.fech]||HVP_FECH.ima).t+(P.fech==="ima"?" + fonte com bateria":""));
+  if(P.sensor) l.push("Sensor magnético da porta (AIN1)");
+  if(P.tags.length) l.push(P.tags.length+" TAG"+(P.tags.length>1?"s":"")+" Mifare");
+  return l;
+}
+
+function renderHvp(v,b){
+  const P=hvpEstado();
+  leds(1,0,0,0,"Vídeo porteiro IP");
+  if(S.tela==="lista"){
+    const L=hvpLista();
+    v.innerHTML=`<h1>Projetos salvos</h1>
+      ${L.length?L.map(p=>`<div class="block"><div class="block-t">${esc(p.cliente||"Sem nome")}</div>
+        <p class="porque">${esc(p.endereco||"")} ${esc(String(p.monitores.length))} monitor(es) · ${esc(p.salvoEm||"")}</p>
+        <button class="chip cbtn" data-hvo="${esc(p.id)}">Abrir</button>
+        <button class="chip cbtn" data-hvd="${esc(p.id)}">${S.hvpApagar===p.id?"Toque de novo para apagar":"Apagar"}</button></div>`).join("")
+        :`<p class="empty">Nenhum projeto salvo ainda.</p>`}`;
+    b.innerHTML=`<button class="btn" data-go="hvp:home">Voltar</button>`;
+    return;
+  }
+  const I=hvpIPs(P), E=hvpExt(P), n=P.monitores.length;
+  const campo=(id,rot,val,ph,tipo)=>`<label class="porque" for="hv_${id}" style="display:block;margin:6px 0 2px">${esc(rot)}</label>
+    <input class="search" id="hv_${id}" data-hvi="${id}" value="${esc(val==null?"":val)}" placeholder="${esc(ph||"")}"${tipo?` inputmode="${tipo}"`:""} autocomplete="off">`;
+  const tog=(k,t)=>`<button class="chip cbtn${P[k]?" sel":""}" data-hvt="${k}">${P[k]?"✓ ":""}${esc(t)}</button>`;
+  const passos=hvpPassos(P);
+  v.innerHTML=`<h1>Vídeo porteiro IP Hikvision</h1>
+    <p class="porque">Monte o projeto na hora do orçamento. O app já entrega os IPs, o número de cada monitor, o tempo da fechadura, as TAGs e o roteiro de configuração. Tudo dá para fazer pela tela do monitor quando o programa do computador não abre.</p>
+    <h2>Cliente</h2>
+    ${campo("cliente","Nome do cliente",P.cliente,"Ex.: Hamilton")}
+    ${campo("endereco","Endereço",P.endereco,"Rua, número, bairro")}
+    <h2>Módulo externo</h2>
+    ${HVP_EXTERNOS.map(x=>`<button class="chip cbtn${P.externo===x.id?" sel":""}" data-hve="${x.id}">${esc(x.nome)}</button>`).join(" ")}
+    <p class="porque">${esc(E.d)}</p>
+    <h2>Monitores: ${n}</h2>
+    <p class="porque">1 principal e até ${HVP_LIM.extensoes} extensões (guia do monitor, item 1.2.4).</p>
+    ${P.monitores.map((m,i)=>`<label class="porque" for="hv_m${i}" style="display:block;margin:6px 0 2px">${i===0?"Principal":"Extensão "+i} · IP ${esc(I.monitores[i].ip)}</label>
+      <input class="search" id="hv_m${i}" data-hvm="${i}" value="${esc(m.nome||"")}" placeholder="Cômodo (ex.: Cozinha)" autocomplete="off">`).join("")}
+    <button class="chip cbtn" data-hvn="-1"${n<=1?" disabled":""}>− monitor</button>
+    <button class="chip cbtn" data-hvn="1"${n>HVP_LIM.extensoes?" disabled":""}>+ monitor</button>
+    <h2>Rede do cliente</h2>
+    ${campo("rede","Faixa da rede (3 primeiros números)",P.rede,"192.168.1","decimal")}
+    ${hvpRedeOk(P.rede)?"":`<p class="porque" style="color:var(--red)">Escreva três números separados por ponto, como 192.168.1.</p>`}
+    ${campo("ip0","Primeiro IP livre (último número)",P.ip0,"200","numeric")}
+    ${campo("gw","Gateway (roteador), se não for .1",P.gw,I.ok?P.rede+".1":"","decimal")}
+    ${campo("quarto","Número do quarto do monitor principal",P.quarto,"1","numeric")}
+    ${campo("andar","Andar",P.andar,"1","numeric")}
+    <h2>Fechadura</h2>
+    ${Object.keys(HVP_FECH).map(k=>`<button class="chip cbtn${P.fech===k?" sel":""}" data-hvf="${k}">${esc(HVP_FECH[k].t)}</button>`).join(" ")}
+    ${campo("tempo","Tempo de porta aberta (segundos, de "+HVP_LIM.tempoMin+" a "+HVP_LIM.tempoMax+")",P.tempo,"5","numeric")}
+    ${tog("sensor","Tem sensor de porta (AIN1)")}
+    <button class="card" data-lgr="kv6113:${P.fech==="ima"?"fc1210t":"fe20150"}"><span class="tag t-out">⇄</span><span class="card-b">
+      <span class="card-t">Conferir a ligação da fechadura</span><span class="card-s">Relé do porteiro, fonte e fechadura, borne a borne</span></span><span class="chev">›</span></button>
+    <h2>TAGs: ${P.tags.length}</h2>
+    ${P.tags.map((t,i)=>`<div class="block"><div class="block-t">TAG ${i+1}</div>
+      <input class="search" data-hvtag="${i}:nome" value="${esc(t.nome||"")}" placeholder="Nome da pessoa" autocomplete="off" aria-label="Nome da pessoa da TAG ${i+1}">
+      <input class="search" data-hvtag="${i}:num" value="${esc(t.num||"")}" placeholder="Número da TAG (se souber)" autocomplete="off" aria-label="Número da TAG ${i+1}">
+      <button class="chip cbtn" data-hvtx="${i}">Tirar</button></div>`).join("")}
+    <button class="chip cbtn" data-hvta="1">+ TAG</button>
+    <h2>Extras</h2>
+    ${tog("app","Atender pelo celular (Hik-Connect)")}
+    ${P.app?campo("desvio","Segundos tocando antes de passar para o celular (0 a "+HVP_LIM.desvioMax+")",P.desvio,"15","numeric"):""}
+    ${tog("facial","Cliente quer abrir pelo rosto")}
+    ${campo("obs","Observações",P.obs,"Ex.: cabo passa pela garagem")}
+    <h2>Material</h2>
+    <div class="block"><p class="porque">${hvpMateriais(P).map(esc).join("<br>")}</p></div>
+    <h2>Roteiro de configuração</h2>
+    ${passos.map(s=>`<div class="block"><div class="block-t">${esc(s.t)}</div>
+      ${s.itens.map(it=>`<p class="porque">• ${esc(it.p)}${hvpFonteTxt(it)?` <span style="color:var(--muted,#8992A0);font-size:13px">(${esc(hvpFonteTxt(it))})</span>`:""}</p>`).join("")}</div>`).join("")}
+    <div class="block warn"><div class="block-t">De onde vem</div>
+      <p class="porque">${Object.keys(HVP_FONTES).map(k=>esc(k+" = "+HVP_FONTES[k])).join("<br>")}</p>
+      <p class="porque">Os menus podem mudar de nome com a versão do firmware. O que está marcado como sugestão da Giba não está no manual: teste na bancada.</p></div>`;
+  b.innerHTML=`<button class="btn" data-go="home:home">Início</button>
+    <button class="btn" data-hvs="1">Salvar</button>
+    <button class="btn" data-hvp="1">PDF</button>
+    <button class="btn" data-go="hvp:lista">Salvos</button>
+    <button class="btn" data-hvx="1">Novo</button>`;
+}
+
+function hvpFolha(P){
+  const I=hvpIPs(P), passos=hvpPassos(P);
+  return `<h1>Projeto de vídeo porteiro IP${P.cliente?" · "+esc(P.cliente):""}</h1>
+    <div class="lp-sub">Giba Soluções · (48) 98476-2698 · ${esc(new Date().toLocaleDateString("pt-BR"))}${P.endereco?" · "+esc(P.endereco):""}</div>
+    <h2>Material</h2><ol>${hvpMateriais(P).map(m=>`<li>${esc(m)}</li>`).join("")}</ol>
+    <h2>Endereços</h2>
+    <table style="border-collapse:collapse;width:100%;font-size:11pt">
+      <tr><th style="text-align:left;border-bottom:1px solid #999">Aparelho</th><th style="text-align:left;border-bottom:1px solid #999">Cômodo</th><th style="text-align:left;border-bottom:1px solid #999">IP</th></tr>
+      <tr><td>Módulo externo</td><td>Entrada</td><td>${esc(I.externo)}</td></tr>
+      ${I.monitores.map(m=>`<tr><td>${esc(m.papel)}</td><td>${esc(m.nome)}</td><td>${esc(m.ip)}</td></tr>`).join("")}
+      <tr><td>Roteador</td><td></td><td>${esc(I.gw)}</td></tr>
+    </table>
+    ${passos.map(s=>`<h2>${esc(s.t)}</h2><ol>${s.itens.map(it=>`<li>${esc(it.p)}${hvpFonteTxt(it)?` <span style="color:#555;font-size:9pt">(${esc(hvpFonteTxt(it))})</span>`:""}</li>`).join("")}</ol>`).join("")}
+    ${P.tags.length?`<h2>TAGs</h2><table style="border-collapse:collapse;width:100%;font-size:11pt">
+      <tr><th style="text-align:left;border-bottom:1px solid #999">#</th><th style="text-align:left;border-bottom:1px solid #999">Pessoa</th><th style="text-align:left;border-bottom:1px solid #999">Número da TAG</th></tr>
+      ${P.tags.map((t,i)=>`<tr><td>${i+1}</td><td>${esc(t.nome||"")}</td><td>${esc(t.num||"")}</td></tr>`).join("")}</table>`:""}
+    ${P.obs?`<h2>Observações</h2><p>${esc(P.obs)}</p>`:""}
+    <h2>Senhas (escreva à mão)</h2>
+    <p>Módulo externo: ______________ &nbsp; Monitores: ______________ &nbsp; Configuração do monitor: ______________</p>
+    <div class="lp-foot">${Object.keys(HVP_FONTES).map(k=>esc(k+" = "+HVP_FONTES[k])).join(" · ")}. Os menus podem mudar de nome com o firmware. Gerado pelo Giba Alarmes.</div>`;
+}
+
+function hvpClique(e){
+  const el=e.target.closest("[data-hve],[data-hvn],[data-hvf],[data-hvt],[data-hvta],[data-hvtx],[data-hvs],[data-hvp],[data-hvx],[data-hvo],[data-hvd]");
+  if(!el) return;
+  const d=el.dataset, P=hvpEstado();
+  S.mod="hvp";
+  if(d.hve){P.externo=d.hve;}
+  else if(d.hvn){const k=+d.hvn;
+    if(k>0&&P.monitores.length<=HVP_LIM.extensoes) P.monitores.push({nome:""});
+    if(k<0&&P.monitores.length>1) P.monitores.pop();}
+  else if(d.hvf){P.fech=d.hvf;}
+  else if(d.hvt){P[d.hvt]=!P[d.hvt];}
+  else if(d.hvta){if(P.tags.length<HVP_LIM.cartoes) P.tags.push({nome:"",num:""});}
+  else if(d.hvtx){P.tags.splice(+d.hvtx,1);}
+  else if(d.hvs){const L=hvpLista().filter(x=>x.id!==P.id);
+    P.salvoEm=new Date().toLocaleDateString("pt-BR"); L.unshift(JSON.parse(JSON.stringify(P))); lsSet("hvp_lista",L.slice(0,200));
+    el.textContent="Salvo ✓"; hvpSalvarAtual(); return;}
+  else if(d.hvp){const area=document.getElementById("lig-print");
+    if(area){area.innerHTML=hvpFolha(P); const t0=document.title;
+      document.title="Projeto video porteiro"+(P.cliente?" - "+P.cliente:""); window.print(); document.title=t0;}
+    return;}
+  else if(d.hvx){S.hvp=hvpNovo(); S.tela="home";}
+  else if(d.hvo){const p=hvpLista().find(x=>x.id===d.hvo); if(p){S.hvp=JSON.parse(JSON.stringify(p)); S.tela="home";}}
+  else if(d.hvd){
+    if(S.hvpApagar===d.hvd){lsSet("hvp_lista",hvpLista().filter(x=>x.id!==d.hvd)); S.hvpApagar=null;}
+    else S.hvpApagar=d.hvd;
+    S.tela="lista";}
+  hvpSalvarAtual();
+  render();
+}
+document.addEventListener("click",hvpClique);
+document.addEventListener("change",e=>{
+  const t=e.target; if(!t||!t.dataset) return;
+  const d=t.dataset; if(d.hvi===undefined&&d.hvm===undefined&&d.hvtag===undefined) return;
+  const P=hvpEstado();
+  if(d.hvi!==undefined) P[d.hvi]=t.value.trim();
+  else if(d.hvm!==undefined){const m=P.monitores[+d.hvm]; if(m) m.nome=t.value.trim();}
+  else {const [i,k]=d.hvtag.split(":"); const tg=P.tags[+i]; if(tg&&(k==="nome"||k==="num")) tg[k]=t.value.trim();}
+  hvpSalvarAtual(); S.mod="hvp"; render();
+});
 </script>
 <a id="voltadiag" href="index.html">← Diagnóstico de centrais</a>
 </body>

@@ -194,6 +194,54 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
   clicar(w, d.querySelector('[data-go="lig:manuais"]'));
   ok(d.body.textContent.includes("Faltam") && d.body.textContent.includes("PPA"), "Ligar: tela de manuais lista o que falta");
   ok(erros.length == 0, "Ligar sem erro de script:\n  " + erros.slice(0, 3).join("\n  "));
+
+  // ── Projeto de vídeo porteiro IP (Hikvision) ──
+  w.location.hash = "#mod=hvp:home"; w.eval("abrirAtalho();render();");
+  ok(d.body.textContent.includes("Vídeo porteiro IP Hikvision") && d.body.textContent.includes("192.168.1.200"), "Porteiro IP: abre pelo atalho com o plano de IP");
+  const mudar = (sel, val) => { const e = d.querySelector(sel); e.value = val; e.dispatchEvent(new w.Event("change", { bubbles: true })); };
+  mudar('[data-hvi="cliente"]', "Cliente Teste");
+  for (let i = 0; i < 3; i++) clicar(w, d.querySelector('[data-hvn="1"]'));
+  ok(w.eval("S.hvp.monitores.length") == 4 && d.body.textContent.includes("Extensão 3"), "Porteiro IP: 4 monitores (1 principal + 3 extensões)");
+  for (let i = 0; i < 5; i++) clicar(w, d.querySelector('[data-hvn="1"]'));
+  ok(w.eval("S.hvp.monitores.length") == 6, "Porteiro IP: para em 6 monitores (até 5 extensões, guia 1.2.4)");
+  clicar(w, d.querySelector('[data-hvn="-1"]')); clicar(w, d.querySelector('[data-hvn="-1"]'));
+  mudar('[data-hvm="1"]', "Cozinha");
+  ok(d.body.textContent.includes("Cozinha: IP 192.168.1.202"), "Porteiro IP: extensão ganha nome e IP");
+  mudar('[data-hvi="tempo"]', "500");
+  ok(d.body.textContent.includes("tempo de porta aberta 225 s"), "Porteiro IP: tempo limitado a 225 s como no manual");
+  mudar('[data-hvi="tempo"]', "7");
+  clicar(w, d.querySelector('[data-hvta]')); clicar(w, d.querySelector('[data-hvta]'));
+  mudar('[data-hvtag="0:nome"]', "Maria"); mudar('[data-hvtag="1:num"]', "123456");
+  ok(w.eval("S.hvp.tags.length") == 2 && w.eval("S.hvp.tags[0].nome") == "Maria", "Porteiro IP: TAGs cadastradas");
+  clicar(w, d.querySelector('[data-hvf="fecho"]'));
+  ok(d.body.textContent.includes("NO e COM"), "Porteiro IP: fecho elétrico usa NO e COM (manual 2.2.1)");
+  clicar(w, d.querySelector('[data-hvt="facial"]'));
+  ok(d.body.textContent.includes("não faz reconhecimento facial"), "Porteiro IP: avisa que o KV6113 não tem facial");
+  mudar('[data-hvi="rede"]', "10.0.0");
+  ok(d.body.textContent.includes("10.0.0.201"), "Porteiro IP: muda a faixa da rede");
+  mudar('[data-hvi="rede"]', "abc");
+  ok(d.body.textContent.includes("três números separados"), "Porteiro IP: avisa faixa de rede errada");
+  mudar('[data-hvi="rede"]', "192.168.0");
+  w.__imprimiu = 0; clicar(w, d.querySelector('[data-hvp]'));
+  const fp = d.getElementById("lig-print").textContent;
+  ok(w.__imprimiu == 1 && fp.includes("98476-2698") && fp.includes("Cliente Teste") && fp.includes("Maria") && fp.includes("192.168.0.200"), "Porteiro IP: PDF com telefone, cliente, IPs e TAGs");
+  ok(fp.includes("888999") && fp.includes("Group Network Settings"), "Porteiro IP: PDF traz o roteiro pela tela e o da Hikvision do Brasil");
+  clicar(w, d.querySelector('[data-hvs]'));
+  ok(w.lsGet("hvp_lista", []).length == 1, "Porteiro IP: salva o projeto");
+  clicar(w, d.querySelector('[data-hvx]'));
+  ok(w.eval("S.hvp.cliente") == "" && w.eval("S.hvp.monitores.length") == 1, "Porteiro IP: novo projeto limpo");
+  clicar(w, d.querySelector('[data-go="hvp:lista"]'));
+  ok(d.body.textContent.includes("Cliente Teste"), "Porteiro IP: lista de salvos");
+  clicar(w, d.querySelector('[data-hvo]'));
+  ok(w.eval("S.hvp.cliente") == "Cliente Teste" && w.eval("S.hvp.tags.length") == 2, "Porteiro IP: abre o salvo");
+  clicar(w, d.querySelector('[data-go="hvp:lista"]')); clicar(w, d.querySelector('[data-hvd]'));
+  ok(w.lsGet("hvp_lista", []).length == 1, "Porteiro IP: apagar pede segundo toque");
+  clicar(w, d.querySelector('[data-hvd]'));
+  ok(w.lsGet("hvp_lista", []).length == 0, "Porteiro IP: apaga no segundo toque");
+  clicar(w, d.querySelector('[data-go="hvp:home"]'));
+  clicar(w, d.querySelector('[data-lgr]'));
+  ok(w.eval("S.mod") == "lig" && d.body.textContent.includes("Ligar dois aparelhos"), "Porteiro IP: atalho para conferir a fechadura");
+  ok(erros.length == 0, "Porteiro IP sem erro de script:\n  " + erros.slice(0, 3).join("\n  "));
 }
 
 if (falhas) { console.log(falhas + " falha(s)"); process.exit(1); }
