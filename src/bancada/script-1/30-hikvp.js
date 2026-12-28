@@ -226,7 +226,7 @@ function renderHvp(v,b){
   v.innerHTML=`<h1>Vídeo porteiro IP Hikvision</h1>
     <p class="porque">Monte o projeto na hora do orçamento. O app já entrega os IPs, o número de cada monitor, o tempo da fechadura, as TAGs e o roteiro de configuração. Tudo dá para fazer pela tela do monitor quando o programa do computador não abre.</p>
     <h2>Cliente</h2>
-    ${campo("cliente","Nome do cliente",P.cliente,"Ex.: Hamilton")}
+    ${campo("cliente","Nome do cliente",P.cliente,"Ex.: Condomínio Jardim")}
     ${campo("endereco","Endereço",P.endereco,"Rua, número, bairro")}
     <h2>Módulo externo</h2>
     ${HVP_EXTERNOS.map(x=>`<button class="chip cbtn${P.externo===x.id?" sel":""}" data-hve="${x.id}">${esc(x.nome)}</button>`).join(" ")}
