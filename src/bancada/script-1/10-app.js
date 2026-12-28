@@ -22,6 +22,8 @@ let _ultima="";
 function ligaAssinatura(){
   const cv=$("sigpad");
   if(!cv||!cv.getContext) return;
+  const lb=document.querySelector("[data-sigclear]");
+  if(lb) lb.onclick=()=>{ try{const c=cv.getContext("2d"); if(c) c.clearRect(0,0,cv.width,cv.height);}catch(e){} RELF.assinaturaData=""; };
   try{
     const ctx=cv.getContext("2d");
     ctx.lineWidth=2.4; ctx.lineCap="round"; ctx.strokeStyle="#111";
