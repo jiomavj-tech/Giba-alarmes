@@ -1,0 +1,16 @@
+# Confere toda segunda-feira se os links dos manuais oficiais ainda abrem. Só informa, não falha.
+name: Links dos manuais
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 11 * * 1"
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tests/links-manuais.js
