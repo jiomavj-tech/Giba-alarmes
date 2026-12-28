@@ -1,0 +1,48 @@
+// ═══ MANUAIS OFICIAIS POR MARCA ═══
+// Só endereços dos próprios fabricantes (hikvision.com, assets.hikvision.com,
+// backend.intelbras.com, cs.ind.br), achados na busca de 28/12/2026.
+// Os fabricantes trocam os arquivos de lugar: se um link quebrar, busque pelo nome no site da marca.
+const MANUAIS_OFICIAIS=[
+ {marca:"Hikvision", itens:[
+  {n:"Módulo externo villa série 6 (DS-KV6113 e família), manual 2.2.3", d:"Ativação, cartões, tempo de porta aberta, botão de chamada, rede vinculada", u:"https://www.hikvision.com/content/dam/hikvision/products/S000000001/S000000083/S000000088/S000000091/OFR002937/M000044156/User_Manual/UD20205B-A_6-Series-Video-Intercom-Villa-Door-Station_User-Manual_2.2.3_20230321.pdf"},
+  {n:"DS-KV6113-WPE1(C), datasheet 21/03/2025", d:"Relé de fechadura, alimentação, leitor de cartão", u:"https://assets.hikvision.com/prd/normal/all/doc/m000058902/fr-ca/DS-KV6113-WPE1C_Datasheet_20250321.pdf"},
+  {n:"DS-KB8113 (campainha com vídeo), manual", d:"O módulo do procedimento da Hikvision do Brasil com o monitor KH6350", u:"https://us-legacy.hikvision.com/en/system/files_force/manual/um_kb8113_doorbell_021821na.pdf?download=1"},
+  {n:"DS-KV6124-E1, datasheet em português 07/08/2025", d:"Outro módulo villa da série 6", u:"https://assets.hikvision.com/prd/normal/all/doc/m000168989/pt-pt/DS-KV6124-E1_Datasheet_20250807.pdf"},
+  {n:"Monitor interno (plataforma R0), guia de configuração 2.1.14", d:"Configuração pela tela, extensões, Hik-Connect, zonas", u:"https://assets.hikvision.com/prd/public/all/doc/m000066094/UD22939B-A_Baseline_Video-Intercom-Indoor-Station-R0-Platform_Configuration-Guide_V2.1.14_20221117.pdf"},
+  {n:"DS-KH6320-WTDE1, guia de configuração 1.1", d:"Monitor de 7 polegadas da linha atual", u:"https://www.hikvision.com/content/dam/hikvision/products/S000000001/S000000083/S000000129/S000000131/OFR000164/M000059543/Configuration_Manual/UD28082B-A_DS-KH6320-WTDE1-Series-Network-Indoor-Station_Configuration-Guide_V1.1_20230214.pdf"},
+  {n:"DS-K1T342MFX (terminal facial), datasheet 06/05/2026", d:"Capacidade, saída de fechadura, entradas, alimentação", u:"https://assets.hikvision.com/prd/normal/all/doc/m000054134/DS-K1T342MFX_Datasheet_20260506.pdf"},
+  {n:"DS-3WF0BC-2NT(B) (ponte para elevador), datasheet 05/03/2026", d:"200 m, PoE passivo, kit em par", u:"https://assets.hikvision.com/prd/normal/all/doc/m000146027/DS-3WF0BC-2NTB_Datasheet_20260305.pdf"},
+  {n:"Linha de pontes sem fio para elevador (folheto)", d:"Todos os modelos da linha", u:"https://www.hikvision.com/content/dam/hikvision/en/brochures-download/product-flyer/Flyer---Elevator-Series-Wireless-Bridges.pdf"},
+  {n:"Catálogo de Produtos Hikvision 2023 (português)", d:"Linha completa no Brasil", u:"https://www.hikvision.com/content/dam/hikvision/pt-br/brochures/Cat%C3%A1logo-de-Produtos-Hikvision-2023.pdf"},
+  {n:"Vídeo porteiro Hikvision, folheto em português 2021", d:"Kits e combinações de módulo externo e monitor", u:"https://www.hikvision.com/content/dam/hikvision/es/cat%C3%A1logos-y-folletos/portugu%C3%A9s/Brochure_Intercom_PT_2021.pdf"}
+ ]},
+ {marca:"Intelbras", itens:[
+  {n:"AMT 2018 E Smart, manual de instalação 03-26", d:"Central mais usada; PGM, zonas, AUX", u:"https://backend.intelbras.com/sites/default/files/2026-11/Manual_insta_2018E_Smart_03-26_site_0.pdf"},
+  {n:"AMT 2018 E Smart, manual técnico", d:"Programação completa", u:"https://backend.intelbras.com/sites/default/files/2026-07/Manual_Tecnico_AMT_2018_E_SMART_2.pdf"},
+  {n:"AMT 1000 / 2018 E Smart com CFTV, guia 02-26", d:"Integração da central com o CFTV Intelbras", u:"https://backend.intelbras.com/sites/default/files/2026-08/Guia_AMT1000_2018E_SMART_CFTV_02-26_site_0.pdf"},
+  {n:"AMT 2018 E / EG / 2118 EG 3G, manual 04-25", d:"Geração anterior com 3G", u:"https://backend.intelbras.com/sites/default/files/2025-12/Manual_AMT_2018E_2018EG_2118EG_3G_04-25_site.pdf"},
+  {n:"AMT 4010 Smart / Smart Net, manual 01-26", d:"Central de até 64 zonas", u:"https://backend.intelbras.com/sites/default/files/2026-02/Manual_AMT_4010_Smart_SmartNet_01-26_site.pdf"},
+  {n:"AMT 4010 Smart Net, guia unificado 01-26", d:"Guia rápido de instalação", u:"https://backend.intelbras.com/sites/default/files/2026-02/Guia_unificado_AMT_4010_SmartNet_01-26_site.pdf"},
+  {n:"AMT 8000, manual 01-26", d:"Central sem fio", u:"https://backend.intelbras.com/sites/default/files/2026-01/Manual_AMT_8000_01-26_site.pdf"},
+  {n:"AMT 8000 Lite / PRO, manual 01-25", d:"Versões Lite e PRO", u:"https://backend.intelbras.com/sites/default/files/2025-03/Manual_AMT_8000_Lite_PRO_01-25.pdf"},
+  {n:"TX 8000, manual completo 01-22", d:"Transmissor que leva contato seco para a AMT 8000", u:"https://backend.intelbras.com/sites/default/files/2022-10/Manual_completo_TX_8000_01-22_site.pdf"},
+  {n:"ANM 24 Net, manual 04-26", d:"Central de 4 zonas com fio", u:"https://backend.intelbras.com/sites/default/files/2026-11/Manual_ANM_24_Net_04-26_site_0.pdf"},
+  {n:"ELC 6012 NET, manual 04-26", d:"Eletrificador: status, ENT. LIGA, zona", u:"https://backend.intelbras.com/sites/default/files/2026-10/Manual_ELC_6012_NET_04-26_site_0.pdf"},
+  {n:"ELC 6012 NET IND, manual unificado 05-26", d:"Versão industrial", u:"https://backend.intelbras.com/sites/default/files/2026-11/Manual_ELC_6012_NET_IND_unifi_05-26_site.pdf"},
+  {n:"IV 7010 HS, manual 01-26", d:"Vídeo porteiro analógico", u:"https://backend.intelbras.com/sites/default/files/2026-02/Manual_IV_7010_HS_01-26_site.pdf"},
+  {n:"IV 4010 HS, manual 01-26", d:"Vídeo porteiro analógico", u:"https://backend.intelbras.com/sites/default/files/2026-02/Manual_IV_4010_HS_01-26_site.pdf"},
+  {n:"Linha IV com o Allo Box, configurações", d:"Integração do porteiro analógico com o Allo", u:"https://backend.intelbras.com/sites/default/files/2022-06/configuracoes-da-linha-iv-para-integracao-com-o-allo-box-.pdf"},
+  {n:"FA 1220S Mini, guia 02-25", d:"Fonte de fechadura com bateria", u:"https://backend.intelbras.com/sites/default/files/2025-12/Guia_FA_1220S_Mini_02-25_site.pdf"},
+  {n:"FA 1220S, datasheet", d:"Saídas e tempos", u:"https://backend.intelbras.com/sites/default/files/2024-12/FA1220S%20-%20Datasheet.pdf"},
+  {n:"FA 1250S, guia 01-25", d:"Fonte de fechadura de 5 A", u:"https://backend.intelbras.com/sites/default/files/2025-10/Guia_FA1250S_01-25_site_.pdf"},
+  {n:"FE 20150, guia 02-26", d:"Eletroímã 150 kgf, 12 Vdc 400 mA", u:"https://backend.intelbras.com/sites/default/files/2026-06/Guia_FE%2020150_02-26_site_0.pdf"},
+  {n:"FE 22150, guia 02-24", d:"Eletroímã 150 kgf com sensor em alguns modelos", u:"https://backend.intelbras.com/sites/default/files/2024-09/Guia_FE_22150_02-24_site.pdf"},
+  {n:"FE 20280, guia 05-26", d:"Eletroímã 280 kgf", u:"https://backend.intelbras.com/sites/default/files/2026-09/Guia_FE20280_05-26_site%20%283%29.pdf"},
+  {n:"FE 10300, guia 02-24", d:"Eletroímã 300 kgf", u:"https://backend.intelbras.com/sites/default/files/2024-08/Guia_FE_10300_02-24_site.pdf"},
+  {n:"FE 10600, guia 01-24", d:"Eletroímã 600 kgf", u:"https://backend.intelbras.com/sites/default/files/2024-08/Guia_FE_10600_portugues_01-24_site.pdf"}
+ ]},
+ {marca:"CS Comunicação e Segurança", itens:[
+  {n:"Catálogo de produtos 2026", d:"Eletroímãs EL180 e EL280, travas, fontes FC 1210T e CS 1230T/1250T", u:"https://cs.ind.br/wp-content/uploads/2026/08/CATALOGO-DE-PRODUTOS_FINAL_DIGITAL.pdf"},
+  {n:"Fechadura AL 180, manual de referência e instalação", d:"Fechadura da linha AL", u:"https://cs.ind.br/wp-content/uploads/2017/04/02.009.030.018.02Manual-de-Refer%C3%AAncia-e-Instala%C3%A7%C3%A3o-AL-180-1.pdf"}
+ ]}
+];
