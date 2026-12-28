@@ -178,6 +178,8 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
   ok(el && el.nivel == "direto" && el.conf == "doc", "Ligar: PGM Intelbras no ENT. LIGA é direto e documentado");
   ok(par(by("elc6012"), by("amt2018eg")).every(r => r.nivel == "direto"), "Ligar: status do ELC na zona é direto");
   w.ligReceitas().forEach(r => ok(par(by(r.a), by(r.b)).length > 0, "Ligar: receita tem resultado: " + r.t));
+  const kf2 = par(by("k1t342mfx"), by("fe20150"))[0];
+  ok(kf2 && kf2.nivel == "rele" && kf2.avisos.join(" ").includes("multímetro"), "Ligar: terminal facial sem corrente no datasheet vai pela fonte e pede medir o contato");
   w.location.hash = "#lig=amt2018eg:elc6012"; w.eval("abrirAtalho();render();");
   ok(d.body.textContent.includes("ENT. LIGA") && d.body.textContent.includes("Liga direto"), "Ligar: atalho #lig abre o par");
   const bt = d.querySelector("[data-lgt]"); clicar(w, bt);
