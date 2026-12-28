@@ -233,6 +233,7 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
   ok(fp.includes("Se der problema") && fp.includes("Call Management Center"), "Porteiro IP: PDF traz o que fazer se der problema");
   w.eval('S.hvp.externo="kb8113"');
   ok(w.eval('hvpPassos(S.hvp).some(g=>g.itens.some(x=>/limite do relé deste módulo externo \\(Campainha DS-KB8113/.test(x.p)))'), "Porteiro IP: campainha KB8113 avisa que o limite do relé não está confirmado");
+  ok(w.eval('hvpPassos(S.hvp).some(g=>g.itens.some(x=>/não fala de leitor de cartão/.test(x.p)))'), "Porteiro IP: KB8113 não promete leitor de TAG");
   w.eval('S.hvp.externo="kv6113"');
   clicar(w, d.querySelector('[data-hvs]'));
   ok(w.lsGet("hvp_lista", []).length == 1, "Porteiro IP: salva o projeto");

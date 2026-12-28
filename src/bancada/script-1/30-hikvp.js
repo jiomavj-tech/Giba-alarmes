@@ -80,7 +80,9 @@ function hvpPassos(P){
   else fechItens.push({p:"Confira na ficha do seu modelo quanto o relé aguenta antes de ligar a fechadura direto nele.",sug:true});
   fechItens.push({p:"Botoeira de saída no AIN3; sensor de porta no AIN1.",f:"D"});
   sec("Fechadura",fechItens);
-  sec("TAGs (cartões)",[
+  if(E.cartao===false) sec("TAGs (cartões)",[
+    {p:"O manual do "+E.nome+" não fala de leitor de cartão. Para TAG, use um leitor ou terminal à parte (como o terminal facial abaixo), ou escolha o DS-KV6113, que tem leitor Mifare.",f:"manual DS-KB8113 (Hikvision EUA)"}
+  ]); else sec("TAGs (cartões)",[
     {p:"O módulo aceita até "+HVP_LIM.cartoes.toLocaleString("pt-BR")+" pessoas ou cartões.",f:"M 6.4"},
     {p:"Cadastro pelo iVMS-4200: Pessoa → + → Adicionar cartão → tipo Cartão normal → Ler (passe a TAG no leitor). Vincule cada pessoa ao monitor e ao número do quarto.",f:"M 6.4.1"},
     {p:"Muitas TAGs de uma vez: emissão em lote no iVMS-4200.",f:"M 6.4.6"},
@@ -119,8 +121,8 @@ function hvpPassos(P){
     {p:"Chamada não completa: mude o botão para Call Management Center.",f:"BR · M 5.3.7"},
     ...(n>1?[{p:"Extensão não toca: ela só precisa do IP do monitor principal, e são no máximo "+HVP_LIM.extensoes+" por principal.",f:"G 2.4.3 · G 1.2.4"}]:[]),
     {p:"Celular não toca: o desvio e o Hik-Connect ficam no monitor principal, não na extensão. O app atende um celular por vez.",f:"G 1.5 · G 1.8 · M 6.5.1"},
-    {p:"TAG não abre: confira se foi cadastrada como Cartão normal e vinculada à pessoa no iVMS-4200.",f:"M 6.4.1"},
-    {p:"TAG de 125 kHz (cartão de proximidade comum) não serve: o leitor do KV6113 é Mifare.",f:"D",sug2:"125 kHz"},
+    ...(E.cartao===false?[]:[{p:"TAG não abre: confira se foi cadastrada como Cartão normal e vinculada à pessoa no iVMS-4200.",f:"M 6.4.1"},
+    {p:"TAG de 125 kHz (cartão de proximidade comum) não serve: o leitor do KV6113 é Mifare.",f:"D",sug2:"125 kHz"}]),
     {p:"Fechadura invertida (abre sozinha e trava no comando): trocou NC por NO. Eletroímã vai no NC/COM; fecho elétrico no NO/COM.",f:"M 2.2.1"},
     {p:"Hora errada nas chamadas: fuso GMT-03:00 e NTP no módulo e no monitor.",f:"M 5.3.2 · G 1.4"},
     {p:"Último recurso no monitor: Configuração → Restaurar padrão (só configurações) ou Restaurar tudo.",f:"G 1.6"}
