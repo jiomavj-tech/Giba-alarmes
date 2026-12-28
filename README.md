@@ -50,6 +50,10 @@ porteiros Hikvision DS-KV6113 e DS-KB2411, Intelbras IV 7010 HS, IV 4010 HS, XPE
 controles de acesso Control iD iDTouch, AGL CA 2000s Wi-Fi e o terminal facial Hikvision DS-K1T342MFX; centrais de portão Intelbras CP 1001, Compatec RQC08ST, MKN Mixx G6 e o módulo AGL Izzy Open; fontes
 CS FC 1210T e Intelbras FA 1220S; fechadura Intelbras FE 20150; câmera Hikvision DS-2CD2346G3-IZS2UY/SL (saída e entrada de alarme); facial Intelbras SS 3530 MF FACE; monitor Hikvision DS-KH6320-WTE1 (8 zonas e 2 relés); câmera Hikvision que lê placa iDS-2CD7A26G0/P-IZHSY(C); eletroímãs CS EL-180-2 e EL-280-2; relé sem fio Hikvision DS-PM1-O1L-WB (AX PRO, 433 MHz).
 
+### Hikvision: o que dá para fazer
+
+Cartão na Bancada que junta tudo o que o app tem da Hikvision: os três projetos (porteiro IP, alarme AX PRO, câmeras IP), as ligações com outras marcas em que entra um aparelho Hikvision, a instalação do AX PRO, a câmera no elevador, a câmera como alarme e os manuais. Não tem dado próprio: cada item abre a tela que tem a fonte.
+
 ### Projeto de vídeo porteiro IP (Hikvision)
 
 Na Bancada, **Projeto de vídeo porteiro IP** monta na hora do orçamento a instalação do DS-KV6113
@@ -68,11 +72,11 @@ As duas telas funcionam sem internet depois do primeiro acesso.
 
 ### Projeto de alarme AX PRO (Hikvision)
 
-Na tela inicial da Bancada, "Projeto de alarme AX PRO". Monta na visita a lista de zonas (aparelho, tipo e área), os periféricos, os tempos e a comunicação da central DS-PWA96-M-WB, e confere tudo contra os limites do datasheet oficial (96 zonas ou saídas, 32 áreas, 8 teclados, 6 sirenes, 4 repetidores, 48 controles e tags) e o teto de 45 s do manual para entrada e saída. Avisa porta de entrada como instantânea, falta de zona temporizada e central sem comunicação. Sai em PDF com material, zonas, roteiro e linhas para as senhas escritas à mão. O que não está no manual aparece como sugestão da Giba.
+Na tela inicial da Bancada, "Projeto de alarme AX PRO". Começa pelas perguntas da visita e monta a lista de zonas (aparelho, tipo e área), os periféricos, os tempos e a comunicação da central DS-PWA96-M-WB, e confere tudo contra os limites do datasheet oficial (96 zonas ou saídas, 32 áreas, 8 teclados, 6 sirenes, 4 repetidores, 48 controles e tags) e o teto de 45 s do manual para entrada e saída. Avisa porta de entrada como instantânea, falta de zona temporizada e central sem comunicação. Sai em PDF com material, zonas, roteiro e linhas para as senhas escritas à mão. O que não está no manual aparece como sugestão da Giba.
 
 ### Projeto de câmeras IP (Hikvision)
 
-Na tela inicial da Bancada, "Projeto de câmeras IP". Escolhe o gravador da linha K com PoE (DS-7604NXI-K1/4P, DS-7608NXI-K2/8P ou DS-7616NXI-K2/16P), lista as câmeras com consumo, taxa de vídeo e metros de cabo, e confere canais, portas e potência PoE, banda de entrada e HD pelos datasheets oficiais. Estima os dias de gravação contínua (conta aproximada, marcada como sugestão da Giba). Câmera sem consumo ou taxa entra na conta com 12,95 W e 4 Mbps e o app avisa. PDF com material, câmeras, roteiro e linhas para senhas à mão.
+Na tela inicial da Bancada, "Projeto de câmeras IP". Começa pelas perguntas da visita, escolhe o gravador da linha K com PoE (DS-7604NXI-K1/4P, DS-7608NXI-K2/8P ou DS-7616NXI-K2/16P), lista as câmeras com consumo, taxa de vídeo e metros de cabo, e confere canais, portas e potência PoE, banda de entrada e HD pelos datasheets oficiais. Estima os dias de gravação contínua (conta aproximada, marcada como sugestão da Giba). Câmera sem consumo ou taxa entra na conta com 12,95 W e 4 Mbps e o app avisa. PDF com material, câmeras, roteiro e linhas para senhas à mão.
 
 ## Como mudar o app
 
