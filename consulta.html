@@ -8771,7 +8771,7 @@ function hvpNovo(){
   return {id:uid(), cliente:"", endereco:"", externo:"kv6113",
     monitores:[{nome:"Sala"}], rede:"192.168.1", ip0:200, gw:"",
     quarto:"1", andar:"1", fech:"ima", tempo:5, sensor:false,
-    tags:[], cams:0, facial:false, app:true, desvio:15, obs:""};
+    tags:[], cams:0, facial:false, app:true, desvio:15, obs:"", ext2:false, ext2nome:"Portão"};
 }
 function hvpEstado(){
   if(!S.hvp){ const a=lsGet("hvp_atual",null); S.hvp=(a&&typeof a==="object"&&Array.isArray(a.monitores))?a:hvpNovo(); }
@@ -8782,11 +8782,12 @@ function hvpLista(){ const l=lsGet("hvp_lista",[]); return Array.isArray(l)?l:[]
 function hvpRedeOk(r){ return /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.test(r)&&r.split(".").every(n=>+n<=255); }
 // Plano de IP: porteiro, monitor principal e extensões em sequência (sugestão da Giba).
 function hvpIPs(P){
-  const nc=hvpCams(P), ok=hvpRedeOk(P.rede), b=Math.max(2,Math.min(250-P.monitores.length-nc,parseInt(P.ip0,10)||200));
+  const nc=hvpCams(P), ok=hvpRedeOk(P.rede), b=Math.max(2,Math.min(250-P.monitores.length-nc-(P.ext2?1:0),parseInt(P.ip0,10)||200));
   const ip=n=>ok?P.rede+"."+(b+n):"—";
   return {ok, gw:P.gw||(ok?P.rede+".1":"—"), externo:ip(0),
     monitores:P.monitores.map((m,i)=>({nome:m.nome||("Monitor "+(i+1)), ip:ip(i+1), papel:i===0?"Principal":"Extensão "+i})),
-    cams:Array.from({length:nc},(_,i)=>({nome:"Câmera "+(i+1), ip:ip(P.monitores.length+1+i)}))};
+    cams:Array.from({length:nc},(_,i)=>({nome:"Câmera "+(i+1), ip:ip(P.monitores.length+1+i)})),
+    externo2:P.ext2?ip(P.monitores.length+1+nc):null};
 }
 function hvpCams(P){ const c=parseInt(P.cams,10); return isNaN(c)?0:Math.max(0,Math.min(8,c)); 
 }
@@ -8818,10 +8819,12 @@ function hvpPassos(P){
     {p:"Módulo externo "+E.nome+": "+I.externo+"."},
     ...I.monitores.map(m=>({p:m.papel+" ("+m.nome+"): "+m.ip+"."})),
     ...I.cams.map(c=>({p:c.nome+" (para ver no monitor): "+c.ip+".",sug:true})),
+    ...(I.externo2?[{p:"Segundo módulo externo ("+(P.ext2nome||"Portão")+"): "+I.externo2+". Fica depois dos outros para não mudar os IPs já anotados.",sug:true}]:[]),
     {p:"Todos precisam estar na mesma faixa de rede.",f:"G 1.2.1"}
   ]);
   sec("Monitor principal ("+I.monitores[0].nome+"), pela própria tela",[
     {p:"Configurações → Configuração. Pede a senha de configuração: a de fábrica é "+HVP_LIM.senhaAdminMonitor+". Troque em Configurações → Senha → Admin.",f:"G 1.3"},
+    {p:"Se "+HVP_LIM.senhaAdminMonitor+" não entrar: no firmware mais novo, a senha de configuração é a mesma criada na ativação.",f:"guia do monitor UD30788B 3.3.4"},
     {p:"Rede: tire o DHCP e ponha o IP "+I.monitores[0].ip+", máscara e gateway "+I.gw+".",f:"G 1.2.1"},
     {p:"Número do monitor: andar "+(P.andar||"1")+", quarto "+(P.quarto||"1")+".",f:"G 1.2.4"},
     {p:"Gerenciamento de dispositivos → Módulo externo principal: escolha o porteiro e confira o IP "+I.externo+".",f:"G 1.2.3"},
@@ -8885,8 +8888,17 @@ function hvpPassos(P){
     {p:"Imagem do porteiro no gravador do cliente, mesmo de outra marca: adicione o módulo no gravador como câmera ONVIF (ou pelo endereço RTSP). Confira no gravador se ele aceita o perfil ONVIF do módulo antes de prometer.",sug:true},
     {p:"O monitor DS-KH6320-WTE1 fala SIP e RTSP pelo datasheet. Ligar o porteiro numa central telefônica IP (PABX) depende do modelo da central: confira o guia de integração do fabricante dela.",f:"datasheet DS-KH6320-WTE1 (Hikvision EUA)",sug2:"PABX"}
   ]);
+  if(I.externo2) sec("Segundo módulo externo ("+(P.ext2nome||"Portão")+")",[
+    {p:"Ative e ponha o IP "+I.externo2+", como no primeiro.",f:"M 4.1 · N 4.2"},
+    {p:"Número do módulo: secundário 1 (os secundários vão de 1 a 99; o principal é o 0). Main Station IP = "+I.monitores[0].ip+", o mesmo do primeiro.",f:"N 5.5 · N 6.7.15"},
+    {p:"No monitor principal, na lista de aparelhos ligados, marque o módulo da entrada principal como Main; o outro fica como secundário.",f:"guia do monitor UD30788B 3.1"},
+    {p:"Cada módulo tem o seu relé: a fechadura ou o portão de cada entrada liga no módulo dela.",sug:true},
+    {p:"Para portão de garagem, o relé do módulo vai na botoeira da central do portão. Veja em \"Ligar dois aparelhos\" (porteiro com a central CP 1001).",sug:true}
+  ]);
+  if(I.externo2) G[G.length-1].link="kv6113:cp1001";
   sec("O que mais o monitor faz (para oferecer ao cliente)",[
     {p:"O monitor DS-KH6320-WTE1 tem 8 entradas de alarme (AIN1 a AIN8): dá para ligar sensor de porta, janela ou botão de pânico direto nele e receber o aviso no monitor.",f:"guia rápido 6320, item 2",sug2:"exemplos de uso"},
+    {p:"Pelo guia do monitor, as zonas podem ser botão de pânico, sensor magnético, fumaça, infravermelho ativo ou passivo, gás e campainha, com arme em casa, fora, dormindo ou personalizado.",f:"guia do monitor UD30788B 3.3.7"},
     {p:"Tem 2 saídas de relé (NO1/COM1 e NO2/COM2), sem NF e sem corrente informada: use só como comando (botão da fonte do portão ou de uma segunda fechadura, ou relé de força). O DS-KH6320-TE1 não tem essas saídas.",f:"guia rápido 6320, item 2",sug2:"exemplos de uso"},
     {p:"Ligação da central Intelbras com o monitor: veja \"Ligar dois aparelhos\" (AMT 2018 E com o monitor).",sug:true}
   ]);
@@ -8906,6 +8918,7 @@ function hvpPassos(P){
   ]);
   sec("Teste de entrega",[
     {p:"Chame do módulo externo e confira que "+(n>1?"os "+n+" monitores tocam":"o monitor toca")+"."},
+    ...(I.externo2?[{p:"Chame também do segundo módulo ("+(P.ext2nome||"Portão")+") e abra a fechadura ou o portão dele pelo monitor."}]:[]),
     {p:"Abra a porta pelo monitor, pelo celular e por uma TAG de cada pessoa."},
     {p:"Conte o tempo de porta aberta: tem que dar "+hvpTempo(P)+" s."},
     ...(P.fech==="ima"?[{p:"Tire a energia da tomada e veja se a bateria segura o eletroímã travado."}]:[]),
@@ -8934,11 +8947,11 @@ function hvpFonteTxt(it){
 }
 function hvpMateriais(P){
   const n=P.monitores.length, l=[];
-  l.push("1 módulo externo "+hvpExt(P).nome);
+  l.push((P.ext2?"2 módulos externos ":"1 módulo externo ")+hvpExt(P).nome+(P.ext2?" (entrada e "+(P.ext2nome||"portão").toLowerCase()+")":""));
   l.push(n+" monitor"+(n>1?"es":"")+" (1 principal"+(n>1?" + "+(n-1)+" extens"+(n>2?"ões":"ão"):"")+")");
-  l.push("Switch PoE com pelo menos "+(n+2+hvpCams(P))+" portas (1 externo, "+n+" monitor"+(n>1?"es":"")+(hvpCams(P)?", "+hvpCams(P)+" câmera"+(hvpCams(P)>1?"s":""):"")+" e 1 para o roteador), ou fonte 12 Vdc em cada um");
-  const w=HVP_LIM.wExterno+n*HVP_LIM.wMonitor;
-  l.push("Potência PoE: pelo menos "+w+" W para o porteiro e "+(n>1?"os monitores":"o monitor")+" (módulo até "+HVP_LIM.wExterno+" W, monitor DS-KH6320-WTE1 até "+HVP_LIM.wMonitor+" W cada)"+(hvpCams(P)?", mais o consumo de cada câmera pela ficha dela":"")+". Switch PoE 802.3af ou melhor");
+  l.push("Switch PoE com pelo menos "+(n+2+hvpCams(P)+(P.ext2?1:0))+" portas ("+(P.ext2?"2 externos":"1 externo")+", "+n+" monitor"+(n>1?"es":"")+(hvpCams(P)?", "+hvpCams(P)+" câmera"+(hvpCams(P)>1?"s":""):"")+" e 1 para o roteador), ou fonte 12 Vdc em cada um");
+  const w=HVP_LIM.wExterno*(P.ext2?2:1)+n*HVP_LIM.wMonitor;
+  l.push("Potência PoE: pelo menos "+w+" W para "+(P.ext2?"os 2 módulos":"o porteiro")+" e "+(n>1?"os monitores":"o monitor")+" (módulo até "+HVP_LIM.wExterno+" W, monitor DS-KH6320-WTE1 até "+HVP_LIM.wMonitor+" W cada)"+(hvpCams(P)?", mais o consumo de cada câmera pela ficha dela":"")+". Switch PoE 802.3af ou melhor");
   l.push("Caixa de embutir de 75 × 75 × 50 mm para cada monitor (guia rápido 6320, item 3)");
   l.push("Cabo de rede Cat5e ou melhor, no máximo 100 m por ponto até o switch (limite da rede Ethernet)");
   l.push((HVP_FECH[P.fech]||HVP_FECH.ima).t+(P.fech==="ima"?" + fonte com bateria":""));
@@ -8975,6 +8988,8 @@ function renderHvp(v,b){
     <h2>Módulo externo</h2>
     ${HVP_EXTERNOS.map(x=>`<button class="chip cbtn${P.externo===x.id?" sel":""}" data-hve="${x.id}">${esc(x.nome)}</button>`).join(" ")}
     <p class="porque">${esc(E.d)}</p>
+    ${tog("ext2","Tem um segundo módulo externo (ex.: portão)")}
+    ${P.ext2?campo("ext2nome","Onde fica o segundo módulo",P.ext2nome,"Ex.: Portão"):""}
     <h2>Monitores: ${n}</h2>
     <p class="porque">1 principal e até ${HVP_LIM.extensoes} extensões (guia do monitor, item 1.2.4).</p>
     ${P.monitores.map((m,i)=>`<label class="porque" for="hv_m${i}" style="display:block;margin:6px 0 2px">${i===0?"Principal":"Extensão "+i} · IP ${esc(I.monitores[i].ip)}</label>
@@ -9036,6 +9051,7 @@ function hvpFolha(P){
       <tr><td>Módulo externo</td><td>Entrada</td><td>${esc(I.externo)}</td></tr>
       ${I.monitores.map(m=>`<tr><td>${esc(m.papel)}</td><td>${esc(m.nome)}</td><td>${esc(m.ip)}</td></tr>`).join("")}
       ${I.cams.map(c=>`<tr><td>${esc(c.nome)}</td><td></td><td>${esc(c.ip)}</td></tr>`).join("")}
+      ${I.externo2?`<tr><td>Módulo externo 2</td><td>${esc(P.ext2nome||"Portão")}</td><td>${esc(I.externo2)}</td></tr>`:""}
       <tr><td>Roteador</td><td></td><td>${esc(I.gw)}</td></tr>
     </table>
     ${passos.map(s=>`<h2>${esc(s.t)}</h2><ol>${s.itens.map(it=>`<li>${esc(it.p)}${hvpFonteTxt(it)?` <span style="color:#555;font-size:9pt">(${esc(hvpFonteTxt(it))})</span>`:""}</li>`).join("")}</ol>`).join("")}
