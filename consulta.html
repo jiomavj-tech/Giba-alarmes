@@ -8767,6 +8767,18 @@ function hvpPassos(P){
     ...(P.fech==="ima"?[{p:"Tire a energia da tomada e veja se a bateria segura o eletroímã travado."}]:[]),
     {p:"Confira a hora no monitor e no módulo externo."}
   ].map(x=>({...x,sug:true})));
+  sec("Se der problema",[
+    {p:"Monitor não toca: no módulo externo, confira o Master Station IP ("+I.monitores[0].ip+") em Rede vinculada e o número do botão (quarto "+(P.quarto||"1")+").",f:"M 5.3.3 · M 5.3.7"},
+    {p:"Mudou o protocolo SIP (privado ou padrão) no monitor? Reinicie e refaça os IPs de todos os aparelhos ligados. Com SIP privado, todos precisam estar na mesma faixa.",f:"G 1.2.2 · G 1.2.3"},
+    {p:"Chamada não completa: mude o botão para Call Management Center.",f:"BR · M 5.3.7"},
+    ...(n>1?[{p:"Extensão não toca: ela só precisa do IP do monitor principal, e são no máximo "+HVP_LIM.extensoes+" por principal.",f:"G 2.4.3 · G 1.2.4"}]:[]),
+    {p:"Celular não toca: o desvio e o Hik-Connect ficam no monitor principal, não na extensão. O app atende um celular por vez.",f:"G 1.5 · G 1.8 · M 6.5.1"},
+    {p:"TAG não abre: confira se foi cadastrada como Cartão normal e vinculada à pessoa no iVMS-4200.",f:"M 6.4.1"},
+    {p:"TAG de 125 kHz (cartão de proximidade comum) não serve: o leitor do KV6113 é Mifare.",f:"D",sug2:"125 kHz"},
+    {p:"Fechadura invertida (abre sozinha e trava no comando): trocou NC por NO. Eletroímã vai no NC/COM; fecho elétrico no NO/COM.",f:"M 2.2.1"},
+    {p:"Hora errada nas chamadas: fuso GMT-03:00 e NTP no módulo e no monitor.",f:"M 5.3.2 · G 1.4"},
+    {p:"Último recurso no monitor: Configuração → Restaurar padrão (só configurações) ou Restaurar tudo.",f:"G 1.6"}
+  ]);
   return G;
 }
 

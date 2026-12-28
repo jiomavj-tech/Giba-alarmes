@@ -230,6 +230,7 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
   const fp = d.getElementById("lig-print").textContent;
   ok(w.__imprimiu == 1 && fp.includes("98476-2698") && fp.includes("Cliente Teste") && fp.includes("Maria") && fp.includes("192.168.0.200"), "Porteiro IP: PDF com telefone, cliente, IPs e TAGs");
   ok(fp.includes("888999") && fp.includes("Group Network Settings"), "Porteiro IP: PDF traz o roteiro pela tela e o da Hikvision do Brasil");
+  ok(fp.includes("Se der problema") && fp.includes("Call Management Center"), "Porteiro IP: PDF traz o que fazer se der problema");
   clicar(w, d.querySelector('[data-hvs]'));
   ok(w.lsGet("hvp_lista", []).length == 1, "Porteiro IP: salva o projeto");
   clicar(w, d.querySelector('[data-hvx]'));
