@@ -5727,6 +5727,20 @@ const APARELHOS=[
    efeito:"o controle aciona o relé como se fosse um acesso liberado",
    obs:"Entrada para botão (fio azul no conector X2)."}]},
 
+{id:"k1t342mfx", tipo:"acesso", marca:"Hikvision", nome:"DS-K1T342MFX (terminal facial)",
+ aux:null,
+ fonte:"Datasheet DS-K1T342MFX (Hikvision, 06/05/2026)",
+ saidas:[
+  {id:"rele",nome:"Saída de fechadura (1)",tipo:"rele",v:null,i:null,doc:[],secoNaoConfirmado:true,
+   quando:"alguém é reconhecido pelo rosto, digital ou cartão",
+   obs:"O datasheet só diz que tem 1 saída de fechadura: não informa se é contato seco NA/NF nem a corrente. Alimentação 12 Vdc 1 A (fonte inclusa). 1.500 rostos, 3.000 digitais e 3.000 cartões M1 de 13,56 MHz. Reconhece de 0,3 a 1,5 m. IP65."}],
+ entradas:[
+  {id:"bot",nome:"Botão de saída (1)",tipo:"contato",doc:[],
+   efeito:"o terminal libera a porta como se apertassem o botão de saída",
+   obs:"Tem também 1 entrada de sensor de porta, RS-485 e Wiegand (Hik 26 e 34 bits)."},
+  {id:"sens",nome:"Sensor de porta (1)",tipo:"contato",doc:[],info:true,
+   efeito:"o terminal lê porta aberta ou fechada", obs:"Sensor magnético da porta."}]},
+
 {id:"ca2000s", tipo:"acesso", marca:"AGL", nome:"CA 2000s Wi-Fi (controle de acesso)",
  aux:null,
  fonte:"Manual de instruções CA 2000s Wi-Fi (AGL, rev. 2), especificações e diagramas 5.1 a 5.3",
@@ -6010,6 +6024,7 @@ function ligRegra(A,s,B,e){
     if(B.id==="fe20150") r.avisos.push("Instale o circuito de proteção que acompanha a FE 20150: o guia diz que é obrigatório.");
   }
   else return null;
+  if(s.secoNaoConfirmado) r.avisos.push("A ficha do "+ligCurto(A)+" não confirma que essa saída é contato seco (COM, NA e NF). Antes de ligar, meça com o multímetro: com o terminal desligado do resto, não pode haver tensão entre os bornes, e a continuidade tem que mudar quando ele libera a porta.");
   // Aparelho alimentado pela saída auxiliar da central (ex.: módulo de choque XEL 5001)
   [[A,B],[B,A]].forEach(([C,X])=>{
     if(C.tipo==="central"&&X.consomeAux){
@@ -8299,6 +8314,7 @@ function ligReceitas(){
    {t:"Central CS arma a cerca Intelbras", a:"superia", b:"elc6012"},
    {t:"Porteiro analógico comanda a fonte FA 1220S (modo interfone)", a:"iv7010hs", b:"fa1220s"},
    {t:"Controle de acesso abre o eletroímã", a:"idtouch", b:"fe20150"},
+   {t:"Terminal facial Hikvision abre o eletroímã pela fonte", a:"k1t342mfx", b:"fc1210t"},
    {t:"Controle de acesso abre o portão", a:"ca2000s", b:"cp1001"},
    {t:"Porteiro IV 4010 HS abre o portão", a:"iv4010hs", b:"cp1001"},
    {t:"Módulo Wi-Fi Izzy abre o eletroímã pela fonte", a:"izzy", b:"fc1210t"}
@@ -8621,9 +8637,11 @@ function hvpPassos(P){
   }
   if(P.facial) sec("Reconhecimento facial",[
     {p:"O "+E.nome+" não faz reconhecimento facial: o manual só fala em detectar rosto na imagem.",f:"M 5.3.1"},
-    {p:"Para abrir pelo rosto, use um porteiro facial da Hikvision (linha DS-KD9633, por exemplo) ou um terminal facial de controle de acesso ligado na mesma fechadura. Confira a ficha do modelo escolhido antes de orçar.",sug:true},
+    {p:"Para abrir pelo rosto, use um terminal facial ligado na mesma fechadura, ou troque por um porteiro facial da Hikvision (linha DS-KD9633). Confira a ficha do modelo antes de orçar.",sug:true},
+    {p:"Exemplo de terminal: DS-K1T342MFX. Guarda 1.500 rostos, 3.000 digitais e 3.000 cartões M1 de 13,56 MHz, reconhece de 0,3 a 1,5 m, é IP65 e usa 12 Vdc 1 A. O datasheet não diz quanto a saída de fechadura aguenta.",f:"datasheet DS-K1T342MFX (Hikvision, 06/05/2026)"},
     {p:"Terminal facial e porteiro na mesma porta: ligue os dois contatos no botão de uma fonte com temporizador (ex.: CS FC 1210T), que alimenta o eletroímã.",sug:true}
   ]);
+  if(P.facial) G[G.length-1].link="k1t342mfx:fc1210t";
   sec("Se o programa do computador não abrir",[
     {p:"Monitor e extensões se configuram inteiros pela própria tela (passos acima). Só as TAGs precisam do iVMS-4200.",f:"G"},
     {p:"Caminho da Hikvision do Brasil: no Batch Config, adicione o monitor com a senha dele e abra Group Network Settings. Main Door Station = "+I.externo+", tipo Villa Door Station.",f:"BR"},
@@ -8719,7 +8737,8 @@ function renderHvp(v,b){
     <div class="block"><p class="porque">${hvpMateriais(P).map(esc).join("<br>")}</p></div>
     <h2>Roteiro de configuração</h2>
     ${passos.map(s=>`<div class="block"><div class="block-t">${esc(s.t)}</div>
-      ${s.itens.map(it=>`<p class="porque">• ${esc(it.p)}${hvpFonteTxt(it)?` <span style="color:var(--muted,#8992A0);font-size:13px">(${esc(hvpFonteTxt(it))})</span>`:""}</p>`).join("")}</div>`).join("")}
+      ${s.itens.map(it=>`<p class="porque">• ${esc(it.p)}${hvpFonteTxt(it)?` <span style="color:var(--muted,#8992A0);font-size:13px">(${esc(hvpFonteTxt(it))})</span>`:""}</p>`).join("")}
+      ${s.link?`<button class="chip cbtn" data-lgr="${esc(s.link)}">⇄ Ver a ligação borne a borne</button>`:""}</div>`).join("")}
     <div class="block warn"><div class="block-t">De onde vem</div>
       <p class="porque">${Object.keys(HVP_FONTES).map(k=>esc(k+" = "+HVP_FONTES[k])).join("<br>")}</p>
       <p class="porque">Os menus podem mudar de nome com a versão do firmware. O que está marcado como sugestão da Giba não está no manual: teste na bancada.</p></div>`;

@@ -92,9 +92,11 @@ function hvpPassos(P){
   }
   if(P.facial) sec("Reconhecimento facial",[
     {p:"O "+E.nome+" não faz reconhecimento facial: o manual só fala em detectar rosto na imagem.",f:"M 5.3.1"},
-    {p:"Para abrir pelo rosto, use um porteiro facial da Hikvision (linha DS-KD9633, por exemplo) ou um terminal facial de controle de acesso ligado na mesma fechadura. Confira a ficha do modelo escolhido antes de orçar.",sug:true},
+    {p:"Para abrir pelo rosto, use um terminal facial ligado na mesma fechadura, ou troque por um porteiro facial da Hikvision (linha DS-KD9633). Confira a ficha do modelo antes de orçar.",sug:true},
+    {p:"Exemplo de terminal: DS-K1T342MFX. Guarda 1.500 rostos, 3.000 digitais e 3.000 cartões M1 de 13,56 MHz, reconhece de 0,3 a 1,5 m, é IP65 e usa 12 Vdc 1 A. O datasheet não diz quanto a saída de fechadura aguenta.",f:"datasheet DS-K1T342MFX (Hikvision, 06/05/2026)"},
     {p:"Terminal facial e porteiro na mesma porta: ligue os dois contatos no botão de uma fonte com temporizador (ex.: CS FC 1210T), que alimenta o eletroímã.",sug:true}
   ]);
+  if(P.facial) G[G.length-1].link="k1t342mfx:fc1210t";
   sec("Se o programa do computador não abrir",[
     {p:"Monitor e extensões se configuram inteiros pela própria tela (passos acima). Só as TAGs precisam do iVMS-4200.",f:"G"},
     {p:"Caminho da Hikvision do Brasil: no Batch Config, adicione o monitor com a senha dele e abra Group Network Settings. Main Door Station = "+I.externo+", tipo Villa Door Station.",f:"BR"},
@@ -190,7 +192,8 @@ function renderHvp(v,b){
     <div class="block"><p class="porque">${hvpMateriais(P).map(esc).join("<br>")}</p></div>
     <h2>Roteiro de configuração</h2>
     ${passos.map(s=>`<div class="block"><div class="block-t">${esc(s.t)}</div>
-      ${s.itens.map(it=>`<p class="porque">• ${esc(it.p)}${hvpFonteTxt(it)?` <span style="color:var(--muted,#8992A0);font-size:13px">(${esc(hvpFonteTxt(it))})</span>`:""}</p>`).join("")}</div>`).join("")}
+      ${s.itens.map(it=>`<p class="porque">• ${esc(it.p)}${hvpFonteTxt(it)?` <span style="color:var(--muted,#8992A0);font-size:13px">(${esc(hvpFonteTxt(it))})</span>`:""}</p>`).join("")}
+      ${s.link?`<button class="chip cbtn" data-lgr="${esc(s.link)}">⇄ Ver a ligação borne a borne</button>`:""}</div>`).join("")}
     <div class="block warn"><div class="block-t">De onde vem</div>
       <p class="porque">${Object.keys(HVP_FONTES).map(k=>esc(k+" = "+HVP_FONTES[k])).join("<br>")}</p>
       <p class="porque">Os menus podem mudar de nome com a versão do firmware. O que está marcado como sugestão da Giba não está no manual: teste na bancada.</p></div>`;
