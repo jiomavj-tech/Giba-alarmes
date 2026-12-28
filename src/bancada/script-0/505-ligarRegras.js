@@ -62,11 +62,11 @@ function ligRegra(A,s,B,e){
       if(e.tipo==="liga"&&e.modo) r.passos.push(e.modo);
     } else { // contato seco
       if(e.tipo==="zona"){
-        const nf=s.nf;
+        const nf=s.nf, so=s.soNA;
         r.esq="seco_zona";
-        r.passos.push("Ligue o COM e o contato "+(nf?"NF":"NA ou NF")+" de "+ligQ(s.nome)+" "+destino+".");
+        r.passos.push("Ligue o COM e o contato "+(nf?"NF":so?"NA":"NA ou NF")+" de "+ligQ(s.nome)+" "+destino+".");
         r.passos.push("Coloque o resistor de fim de linha que a central pede junto do "+cA+", e não no borne da central.");
-        r.passos.push("Programe a zona com o mesmo tipo de contato ("+(nf?"NF":"o que você usou")+").");
+        r.passos.push("Programe a zona com o mesmo tipo de contato ("+(nf?"NF":so?"NA: essa saída não tem NF":"o que você usou")+").");
         if(A.tipo==="cerca"&&s.estado==="arme") r.passos.push("Esta saída só informa se a cerca está armada. Escolha o tipo da zona pelo que o cliente quer: a central disparar quando a cerca for desligada, ou só registrar.");
         else if(A.tipo==="cerca") r.passos.push(A.id==="elc6012"
           ?"Programe a zona como disparo de cerca elétrica, se a central tiver, ou como 24 horas (manual do ELC 6012 NET, item 4.1)."

@@ -114,6 +114,12 @@ function hvpPassos(P){
     cel.push({p:"O aplicativo atende um celular por vez.",f:"M 6.5.1"});
     sec("Celular do cliente",cel);
   }
+  sec("O que mais o monitor faz (para oferecer ao cliente)",[
+    {p:"O monitor DS-KH6320-WTE1 tem 8 entradas de alarme (AIN1 a AIN8): dá para ligar sensor de porta, janela ou botão de pânico direto nele e receber o aviso na tela e no celular.",f:"guia rápido 6320, item 2",sug2:"exemplos de uso"},
+    {p:"Tem 2 saídas de relé (NO1/COM1 e NO2/COM2), sem NF e sem corrente informada: use só como comando (botão da fonte do portão ou de uma segunda fechadura, ou relé de força). O DS-KH6320-TE1 não tem essas saídas.",f:"guia rápido 6320, item 2",sug2:"exemplos de uso"},
+    {p:"Ligação da central Intelbras com o monitor: veja \"Ligar dois aparelhos\" (AMT 2018 E com o monitor).",sug:true}
+  ]);
+  G[G.length-1].link="amt2018eg:kh6320";
   if(P.facial) sec("Reconhecimento facial",[
     {p:"O "+E.nome+" não faz reconhecimento facial: o manual só fala em detectar rosto na imagem.",f:"M 5.3.1"},
     {p:"Para abrir pelo rosto, use um terminal facial ligado na mesma fechadura, ou troque por um porteiro facial da Hikvision (linha DS-KD9633). Confira a ficha do modelo antes de orçar.",sug:true},

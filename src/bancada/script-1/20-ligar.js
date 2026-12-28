@@ -26,7 +26,8 @@ function ligReceitas(){
    {t:"Porteiro IV 4010 HS abre o portão", a:"iv4010hs", b:"cp1001"},
    {t:"Módulo Wi-Fi Izzy abre o eletroímã pela fonte", a:"izzy", b:"fc1210t"},
    {t:"Câmera Hikvision com IA vira zona da central Intelbras", a:"cam2346g3", b:"amt2018eg"},
-   {t:"Facial Intelbras abre o eletroímã pela fonte", a:"ss3530", b:"fc1210t"}
+   {t:"Facial Intelbras abre o eletroímã pela fonte", a:"ss3530", b:"fc1210t"},
+   {t:"Central Intelbras avisa o monitor Hikvision", a:"amt2018eg", b:"kh6320"}
   ];
 }
 function ligSelect(sel,id,rotulo){
