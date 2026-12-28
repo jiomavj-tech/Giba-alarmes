@@ -419,6 +419,18 @@ const APARELHOS=[
    efeito:"a câmera gera um evento (grava, avisa no app, aciona luz e som, conforme a configuração)",
    obs:"1 entrada de alarme. O datasheet não dá o tipo nem os limites da entrada: use contato seco."}]},
 
+{id:"anpr7a26", tipo:"camera", marca:"Hikvision", nome:"iDS-2CD7A26G0/P-IZHSY(C) (câmera que lê placa)",
+ aux:null,
+ fonte:"Datasheet iDS-2CD7A26G0/P-IZHSY(C) UK V5.7.80 (Hikvision)",
+ saidas:[
+  {id:"alout",nome:"Saída de alarme (2)",tipo:"rele",v:24,i:1,doc:[],secoNaoConfirmado:true,papel:"comando",
+   quando:"a câmera lê uma placa da lista de liberados (ou de bloqueados), conforme o alarme configurado para cada lista",
+   obs:"2 saídas de alarme de até 24 Vcc e 1 A. Listas de liberados e bloqueados com até 10.000 placas. A ficha não diz se lê placa do Brasil (Mercosul): confirme com a Hikvision antes de vender. Alimentação 12 Vdc (1,19 A) ou PoE 802.3at. Tem Wiegand."}],
+ entradas:[
+  {id:"alin",nome:"Entrada de alarme (2)",tipo:"contato",doc:[],
+   efeito:"a câmera gera um evento (por exemplo, laço ou sensor de presença do veículo)",
+   obs:"2 entradas. A ficha não dá o tipo nem os limites: use contato seco."}]},
+
 {id:"fe20150", tipo:"fechadura", marca:"Intelbras", nome:"FE 20150 (eletroímã 150 kgf)",
  aux:null,
  fonte:"Guia de instalação FE 20150 (Intelbras, rev. 01.25)",
