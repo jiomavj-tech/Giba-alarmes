@@ -52,12 +52,15 @@ CS FC 1210T e Intelbras FA 1220S; fechadura Intelbras FE 20150; câmera Hikvisio
 
 ### Projeto de vídeo porteiro IP (Hikvision)
 
-Na Bancada, **Projeto de vídeo porteiro IP** monta na hora do orçamento a instalação do DS-KV6113:
-número de monitores (1 principal + até 5 extensões), plano de IP, número do monitor, tipo de fechadura
-e bornes, tempo de porta aberta (1 a 225 s), TAGs, horário, atendimento pelo celular e o aviso de
-reconhecimento facial. Sai um roteiro passo a passo, feito para a tela do próprio monitor quando o
-programa do computador não abre, e uma folha em PDF com o cabeçalho da Giba. Cada passo diz de que
-manual veio (Hikvision UD16095B, UD12920B, datasheet do KV6113 e procedimento da Hikvision do Brasil)
+Na Bancada, **Projeto de vídeo porteiro IP** monta na hora do orçamento a instalação do DS-KV6113
+(ou da campainha DS-KB8113): 1 ou 2 módulos externos, monitores (1 principal + até 5 extensões),
+plano de IP, número do monitor, tipo de fechadura e bornes, tempo de porta aberta, TAGs com prazo e
+horário, horário do aparelho, atendimento pelo celular, reconhecimento facial e integração com outros
+sistemas. Sai a lista de material (com potência PoE), um roteiro passo a passo feito para a tela do
+próprio monitor quando o programa do computador não abre (com os menus do firmware antigo e do novo e
+uma parte "Se der problema") e uma folha em PDF com o cabeçalho da Giba e linhas para as senhas à mão.
+Cada passo diz de que documento oficial veio (manuais villa UD16095B e V2.2.65, guias do monitor
+UD12920B e UD30788B, guia rápido do monitor 6320, datasheets e o procedimento da Hikvision do Brasil)
 ou se é sugestão da Giba. Dados em `src/bancada/script-0/510-HIKVP.js`, tela em `script-1/30-hikvp.js`.
 Atalho: `consulta.html#mod=hvp:home`.
 
@@ -95,6 +98,18 @@ node tests/teste-app.js
 O teste abre as duas páginas num navegador simulado, passa por todos os modelos, marca falhas, gera o
 relatório e o PDF, testa o decodificador Contact ID e clica em todos os botões da Bancada. Falha se
 aparecer qualquer erro de script.
+
+No GitHub, `.github/workflows/testes.yml` roda tudo isso sozinho a cada envio, junto com
+`tests/fotos-celular.js`, que tira fotos das telas principais num celular de 390 × 844 e falha se
+alguma tela sair da largura ou se um botão da barra de baixo ficar cortado. As fotos ficam guardadas
+14 dias na própria execução do GitHub.
+
+### Regra das fontes
+
+Todo dado técnico (corrente, borne, menu, limite) sai de documento oficial do fabricante e diz de onde
+veio. O que é dedução fica marcado como sugestão ou leitura da Giba. Quando a ficha não diz algo
+(corrente do contato, se é contato seco), o app avisa e manda medir, em vez de chutar. A tela
+**Manuais oficiais** (`script-0/515-MANUAIS.js`) só aceita links dos sites dos fabricantes; o teste confere.
 
 ## Créditos
 
