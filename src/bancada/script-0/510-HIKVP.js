@@ -4,12 +4,14 @@
 //  G  = Network Indoor Station Configuration Guide (UD12920B, Hikvision, 2019), linha DS-KH6320
 //  BR = "Como fazer KB8113 chamar em KH6350", Hikvision do Brasil (PDF no Drive da Giba)
 //  D  = Datasheet DS-KV6113-WPE1(C), Hikvision (2025-03-21)
+//  N  = Video Intercom Villa Door Station User Manual V2.2.65 (Hikvision, 2025-03-13), exemplo DS-KV6113-WPE1
 // O que é sugestão da Giba (não está no manual) vem marcado com sug:true.
 const HVP_FONTES={
  M:"Manual do módulo externo villa (Hikvision UD16095B)",
  G:"Guia de configuração do monitor interno (Hikvision UD12920B)",
  BR:"Procedimento da Hikvision do Brasil: KB8113 chamando KH6350",
- D:"Datasheet DS-KV6113-WPE1(C) (Hikvision, 21/03/2025)"
+ D:"Datasheet DS-KV6113-WPE1(C) (Hikvision, 21/03/2025)",
+ N:"Manual do módulo externo villa V2.2.65 (Hikvision, 13/03/2025), exemplo DS-KV6113-WPE1"
 };
 const HVP_EXTERNOS=[
  {id:"kv6113", nome:"DS-KV6113-WPE1(C)", rele:{v:30,i:2},
@@ -30,7 +32,8 @@ const HVP_FECH={
 const HVP_LIM={
  extensoes:5,           // G 1.2.4: até 5 extensões por monitor
  tempoMin:1, tempoMax:225, // M 5.3.7: "ranges from 1s to 225s" (escrito assim no manual)
- cartoes:10000,         // M 6.4: até 10.000 pessoas ou cartões
+ cartoes:2000,          // N 7.4: até 2.000 pessoas e 5 cartões por pessoa (o manual antigo M 6.4 dizia 10.000; fica o menor)
+ cartoesAntigo:10000,
  desvioMax:20,          // G 1.5: desvio para o celular de 0 a 20 s
  ipExterno:"192.0.0.65", ipMonitor:"192.0.0.64", // M 4.1 e G 1.2.1
  senhaAdminMonitor:"888999" // G 1.3: senha de configuração de fábrica do monitor

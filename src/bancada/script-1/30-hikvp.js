@@ -27,6 +27,11 @@ function hvpIPs(P){
 }
 function hvpCams(P){ const c=parseInt(P.cams,10); return isNaN(c)?0:Math.max(0,Math.min(8,c)); 
 }
+function hvpData(d){ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||""); return m?m[3]+"/"+m[2]+"/"+m[1]:(d||""); }
+function hvpValTxt(t){
+  const v=t.ini||t.fim?((t.ini?"de "+hvpData(t.ini):"")+(t.fim?(t.ini?" ":"")+"até "+hvpData(t.fim):"")):"sem prazo";
+  return v+(t.hor?" · "+t.hor:"");
+}
 function hvpExt(P){ return HVP_EXTERNOS.find(x=>x.id===P.externo)||HVP_EXTERNOS[0]; }
 function hvpTempo(P){ const t=parseInt(P.tempo,10); return isNaN(t)?5:Math.max(HVP_LIM.tempoMin,Math.min(HVP_LIM.tempoMax,t)); }
 function hvpDesvio(P){ const t=parseInt(P.desvio,10); return isNaN(t)?15:Math.max(0,Math.min(HVP_LIM.desvioMax,t)); }
@@ -83,9 +88,14 @@ function hvpPassos(P){
   if(E.cartao===false) sec("TAGs (cartões)",[
     {p:"O manual do "+E.nome+" não fala de leitor de cartão. Para TAG, use um leitor ou terminal à parte (como o terminal facial abaixo), ou escolha o DS-KV6113, que tem leitor Mifare.",f:"manual DS-KB8113 (Hikvision EUA)"}
   ]); else sec("TAGs (cartões)",[
-    {p:"O módulo aceita até "+HVP_LIM.cartoes.toLocaleString("pt-BR")+" pessoas ou cartões.",f:"M 6.4"},
+    {p:"Conte com até "+HVP_LIM.cartoes.toLocaleString("pt-BR")+" pessoas, com até 5 cartões cada. O manual novo diz isso; o antigo dizia "+HVP_LIM.cartoesAntigo.toLocaleString("pt-BR")+". Vale o menor.",f:"N 7.4 · M 6.4"},
     {p:"Cadastro pelo iVMS-4200: Pessoa → + → Adicionar cartão → tipo Cartão normal → Ler (passe a TAG no leitor). Vincule cada pessoa ao monitor e ao número do quarto.",f:"M 6.4.1"},
     {p:"Muitas TAGs de uma vez: emissão em lote no iVMS-4200.",f:"M 6.4.6"},
+    {p:"Pelo navegador do módulo também dá: Pessoa → + Adicionar, preencha os dados e use + Adicionar cartão.",f:"N 6.4"},
+    {p:"Pessoa com prazo (diarista, obra, inquilino de temporada): no cadastro, desligue Usuário efetivo por longo prazo e coloque a data e hora de início e de fim.",f:"N 6.4",sug2:"exemplos de uso"},
+    {p:"Horário de entrada: Controle de acesso → Agenda de horário → Agenda de acesso → + Adicionar e arraste os horários válidos. Depois escolha essa agenda na permissão de porta da pessoa.",f:"N 6.7.14 · N 6.4"},
+    {p:"Feriado: Agenda de feriado → + Adicionar. O feriado tem prioridade sobre a agenda normal.",f:"N 6.7.14"},
+    ...(P.tags.some(t=>t.ini||t.fim||t.hor)?[{p:"Neste projeto há TAGs com prazo ou horário: veja a tabela no fim da folha."}]:[]),
     {p:P.tags.length?("Lista deste projeto: "+P.tags.length+" TAG"+(P.tags.length>1?"s":"")+" (tabela no fim da folha)."):"Nenhuma TAG listada ainda neste projeto."}
   ]);
   const cel=[];
@@ -198,6 +208,9 @@ function renderHvp(v,b){
     ${P.tags.map((t,i)=>`<div class="block"><div class="block-t">TAG ${i+1}</div>
       <input class="search" data-hvtag="${i}:nome" value="${esc(t.nome||"")}" placeholder="Nome da pessoa" autocomplete="off" aria-label="Nome da pessoa da TAG ${i+1}">
       <input class="search" data-hvtag="${i}:num" value="${esc(t.num||"")}" placeholder="Número da TAG (se souber)" autocomplete="off" aria-label="Número da TAG ${i+1}">
+      <label style="display:block;font-size:.9em;margin:.3em 0">Vale de <input class="search" type="date" data-hvtag="${i}:ini" value="${esc(t.ini||"")}" aria-label="Início da validade da TAG ${i+1}"></label>
+      <label style="display:block;font-size:.9em;margin:.3em 0">até <input class="search" type="date" data-hvtag="${i}:fim" value="${esc(t.fim||"")}" aria-label="Fim da validade da TAG ${i+1}"></label>
+      <input class="search" data-hvtag="${i}:hor" value="${esc(t.hor||"")}" placeholder="Horário (ex.: seg a sex, 8h às 18h). Vazio = sempre" autocomplete="off" aria-label="Horário da TAG ${i+1}">
       <button class="chip cbtn" data-hvtx="${i}">Tirar</button></div>`).join("")}
     <button class="chip cbtn" data-hvta="1">+ TAG</button>
     <h2>Extras</h2>
@@ -236,8 +249,8 @@ function hvpFolha(P){
     </table>
     ${passos.map(s=>`<h2>${esc(s.t)}</h2><ol>${s.itens.map(it=>`<li>${esc(it.p)}${hvpFonteTxt(it)?` <span style="color:#555;font-size:9pt">(${esc(hvpFonteTxt(it))})</span>`:""}</li>`).join("")}</ol>`).join("")}
     ${P.tags.length?`<h2>TAGs</h2><table style="border-collapse:collapse;width:100%;font-size:11pt">
-      <tr><th style="text-align:left;border-bottom:1px solid #999">#</th><th style="text-align:left;border-bottom:1px solid #999">Pessoa</th><th style="text-align:left;border-bottom:1px solid #999">Número da TAG</th></tr>
-      ${P.tags.map((t,i)=>`<tr><td>${i+1}</td><td>${esc(t.nome||"")}</td><td>${esc(t.num||"")}</td></tr>`).join("")}</table>`:""}
+      <tr><th style="text-align:left;border-bottom:1px solid #999">#</th><th style="text-align:left;border-bottom:1px solid #999">Pessoa</th><th style="text-align:left;border-bottom:1px solid #999">Número da TAG</th><th style="text-align:left;border-bottom:1px solid #999">Validade e horário</th></tr>
+      ${P.tags.map((t,i)=>`<tr><td>${i+1}</td><td>${esc(t.nome||"")}</td><td>${esc(t.num||"")}</td><td>${esc(hvpValTxt(t))}</td></tr>`).join("")}</table>`:""}
     ${P.obs?`<h2>Observações</h2><p>${esc(P.obs)}</p>`:""}
     <h2>Senhas (escreva à mão)</h2>
     <p>Módulo externo: ______________ &nbsp; Monitores: ______________ &nbsp; Configuração do monitor: ______________</p>
@@ -280,6 +293,6 @@ document.addEventListener("change",e=>{
   const P=hvpEstado();
   if(d.hvi!==undefined) P[d.hvi]=t.value.trim();
   else if(d.hvm!==undefined){const m=P.monitores[+d.hvm]; if(m) m.nome=t.value.trim();}
-  else {const [i,k]=d.hvtag.split(":"); const tg=P.tags[+i]; if(tg&&(k==="nome"||k==="num")) tg[k]=t.value.trim();}
+  else {const [i,k]=d.hvtag.split(":"); const tg=P.tags[+i]; if(tg&&["nome","num","ini","fim","hor"].includes(k)) tg[k]=t.value.trim();}
   hvpSalvarAtual(); S.mod="hvp"; render();
 });

@@ -5,6 +5,7 @@
 const MANUAIS_OFICIAIS=[
  {marca:"Hikvision", itens:[
   {n:"Módulo externo villa série 6 (DS-KV6113 e família), manual 2.2.3", d:"Ativação, cartões, tempo de porta aberta, botão de chamada, rede vinculada", u:"https://www.hikvision.com/content/dam/hikvision/products/S000000001/S000000083/S000000088/S000000091/OFR002937/M000044156/User_Manual/UD20205B-A_6-Series-Video-Intercom-Villa-Door-Station_User-Manual_2.2.3_20230321.pdf"},
+  {n:"Módulo externo villa, manual V2.2.65 (13/03/2025)", d:"Versão nova: pessoa com prazo, agenda de acesso e feriado pelo navegador, 2.000 pessoas", u:"https://pinfo.hikvision.com/hkwsen/unzip/20250318162920_05408_doc/Video%20Intercom%20Villa%20Door%20Station_User%20Manual_V2.2.65_20250313.pdf"},
   {n:"DS-KV6113-WPE1(C), datasheet 21/03/2025", d:"Relé de fechadura, alimentação, leitor de cartão", u:"https://assets.hikvision.com/prd/normal/all/doc/m000058902/fr-ca/DS-KV6113-WPE1C_Datasheet_20250321.pdf"},
   {n:"DS-KB8113 (campainha com vídeo), manual", d:"O módulo do procedimento da Hikvision do Brasil com o monitor KH6350", u:"https://us-legacy.hikvision.com/en/system/files_force/manual/um_kb8113_doorbell_021821na.pdf?download=1"},
   {n:"DS-KV6124-E1, datasheet em português 07/08/2025", d:"Outro módulo villa da série 6", u:"https://assets.hikvision.com/prd/normal/all/doc/m000168989/pt-pt/DS-KV6124-E1_Datasheet_20250807.pdf"},
