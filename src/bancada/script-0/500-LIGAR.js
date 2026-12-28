@@ -438,12 +438,30 @@ const APARELHOS=[
  entradas:[
   {id:"alim",nome:"Alimentação do eletroímã (VM)",tipo:"carga",v:12,i:0.4,failsafe:true,doc:["rele","tensao"],
    efeito:"a fechadura destrava",
-   obs:"12 Vdc, 400 mA, 4,8 W. Energizada trava, sem energia destrava. O comando de abrir é um contato NF que corta a energia. O guia pede fonte com bateria e saída dedicada, e o circuito de proteção que acompanha a fechadura é obrigatório."}]}
+   obs:"12 Vdc, 400 mA, 4,8 W. Energizada trava, sem energia destrava. O comando de abrir é um contato NF que corta a energia. O guia pede fonte com bateria e saída dedicada, e o circuito de proteção que acompanha a fechadura é obrigatório."}]},
+
+{id:"el1802", tipo:"fechadura", marca:"CS", nome:"EL-180-2 (eletroímã 150 kg)",
+ aux:null,
+ fonte:"Guia rápido de instalação EL-180-2 / EL-280-2 (CS, 02.009.008.028) e página do EL-180 (cs.ind.br)",
+ saidas:[],
+ entradas:[
+  {id:"alim",nome:"Alimentação do eletroímã",tipo:"carga",v:12,i:0.38,failsafe:true,doc:["rele","tensao"],
+   efeito:"a fechadura destrava",
+   obs:"12 Vcc, 380 mA, 150 kg. Energizada trava, sem energia destrava (o guia chama de à prova de falhas). O guia não fala de sensor de porta, LED nem diodo de proteção. Suporte LZ ou U vendido à parte, conforme a abertura da porta."}]},
+
+{id:"el2802", tipo:"fechadura", marca:"CS", nome:"EL-280-2 (eletroímã 250 kg)",
+ aux:null,
+ fonte:"Guia rápido de instalação EL-180-2 / EL-280-2 (CS, 02.009.008.028)",
+ saidas:[],
+ entradas:[
+  {id:"alim",nome:"Alimentação do eletroímã",tipo:"carga",v:12,i:0.4,failsafe:true,doc:["rele","tensao"],
+   efeito:"a fechadura destrava",
+   obs:"12 Vcc, 400 mA, 250 kg. Energizada trava, sem energia destrava. O guia não fala de sensor de porta, LED nem diodo de proteção. Suporte LZ ou U vendido à parte."}]}
 ];
 
 // Aparelhos que o técnico usa e que ainda não têm manual oficial aqui.
 const LIG_FALTAM=[
- {n:"Eletroímã da CS Comunicação e Segurança (EL180-2, EL180P-5 ou EL280)", d:"O catálogo 2026 da CS dá a força (150 e 250 kg) mas não o consumo em mA nem se tem sensor. Falta o manual ou a etiqueta do modelo que você usa."},
+ {n:"Eletroímã CS EL180P-5 e outros modelos da CS fora do EL-180-2 e EL-280-2", d:"O EL-180-2 e o EL-280-2 já estão aqui pelo guia oficial (380 e 400 mA). Dos outros, falta o manual ou a etiqueta."},
  {n:"PPA, ECP e Paradox", d:"Não achei manual oficial em PDF. Sem ele, essas marcas ficam fora."},
  {n:"Atuador PGM 8000 (Intelbras)", d:"O manual da AMT 8000 não diz a corrente do contato. O manual próprio do PGM 8000 resolve."},
  {n:"JFL ECR-18 Plus", d:"O manual não traz a corrente das saídas DISP e ARME. Para zona de alarme isso não importa."},
