@@ -8,7 +8,7 @@ function hvpNovo(){
   return {id:uid(), cliente:"", endereco:"", externo:"kv6113",
     monitores:[{nome:"Sala"}], rede:"192.168.1", ip0:200, gw:"",
     quarto:"1", andar:"1", fech:"ima", tempo:5, sensor:false,
-    tags:[], facial:false, app:true, desvio:15, obs:""};
+    tags:[], cams:0, facial:false, app:true, desvio:15, obs:""};
 }
 function hvpEstado(){
   if(!S.hvp){ const a=lsGet("hvp_atual",null); S.hvp=(a&&typeof a==="object"&&Array.isArray(a.monitores))?a:hvpNovo(); }
@@ -19,10 +19,13 @@ function hvpLista(){ const l=lsGet("hvp_lista",[]); return Array.isArray(l)?l:[]
 function hvpRedeOk(r){ return /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.test(r)&&r.split(".").every(n=>+n<=255); }
 // Plano de IP: porteiro, monitor principal e extensões em sequência (sugestão da Giba).
 function hvpIPs(P){
-  const ok=hvpRedeOk(P.rede), b=Math.max(2,Math.min(250-P.monitores.length,parseInt(P.ip0,10)||200));
+  const nc=hvpCams(P), ok=hvpRedeOk(P.rede), b=Math.max(2,Math.min(250-P.monitores.length-nc,parseInt(P.ip0,10)||200));
   const ip=n=>ok?P.rede+"."+(b+n):"—";
   return {ok, gw:P.gw||(ok?P.rede+".1":"—"), externo:ip(0),
-    monitores:P.monitores.map((m,i)=>({nome:m.nome||("Monitor "+(i+1)), ip:ip(i+1), papel:i===0?"Principal":"Extensão "+i}))};
+    monitores:P.monitores.map((m,i)=>({nome:m.nome||("Monitor "+(i+1)), ip:ip(i+1), papel:i===0?"Principal":"Extensão "+i})),
+    cams:Array.from({length:nc},(_,i)=>({nome:"Câmera "+(i+1), ip:ip(P.monitores.length+1+i)}))};
+}
+function hvpCams(P){ const c=parseInt(P.cams,10); return isNaN(c)?0:Math.max(0,Math.min(8,c)); 
 }
 function hvpExt(P){ return HVP_EXTERNOS.find(x=>x.id===P.externo)||HVP_EXTERNOS[0]; }
 function hvpTempo(P){ const t=parseInt(P.tempo,10); return isNaN(t)?5:Math.max(HVP_LIM.tempoMin,Math.min(HVP_LIM.tempoMax,t)); }
@@ -43,6 +46,7 @@ function hvpPassos(P){
     {p:"Roteador (gateway): "+I.gw+". Máscara 255.255.255.0. Confira antes que esses IPs estão livres no roteador do cliente.",sug:true},
     {p:"Módulo externo "+E.nome+": "+I.externo+"."},
     ...I.monitores.map(m=>({p:m.papel+" ("+m.nome+"): "+m.ip+"."})),
+    ...I.cams.map(c=>({p:c.nome+" (para ver no monitor): "+c.ip+".",sug:true})),
     {p:"Todos precisam estar na mesma faixa de rede.",f:"G 1.2.1"}
   ]);
   sec("Monitor principal ("+I.monitores[0].nome+"), pela própria tela",[
@@ -50,6 +54,7 @@ function hvpPassos(P){
     {p:"Rede: tire o DHCP e ponha o IP "+I.monitores[0].ip+", máscara e gateway "+I.gw+".",f:"G 1.2.1"},
     {p:"Número do monitor: andar "+(P.andar||"1")+", quarto "+(P.quarto||"1")+".",f:"G 1.2.4"},
     {p:"Gerenciamento de dispositivos → Módulo externo principal: escolha o porteiro e confira o IP "+I.externo+".",f:"G 1.2.3"},
+    ...(I.cams.length?[{p:"Câmeras no monitor: Gerenciamento de dispositivos → + → nome, IP e senha de cada câmera ("+I.cams.map(c=>c.ip).join(", ")+").",f:"G 1.2.5"}]:[]),
     {p:"Horário: Informações locais → Sincronizar hora. Ative o NTP, servidor a.ntp.br, fuso GMT-03:00 (Brasília).",f:"G 1.4",sug2:"servidor e fuso"}
   ]);
   if(n>1) sec("Extensões ("+(n-1)+"), pela tela de cada uma",[
@@ -115,9 +120,10 @@ function hvpMateriais(P){
   const n=P.monitores.length, l=[];
   l.push("1 módulo externo "+hvpExt(P).nome);
   l.push(n+" monitor"+(n>1?"es":"")+" (1 principal"+(n>1?" + "+(n-1)+" extens"+(n>2?"ões":"ão"):"")+")");
-  l.push("Switch PoE com pelo menos "+(n+2)+" portas (1 externo, "+n+" monitor"+(n>1?"es":"")+" e 1 para o roteador), ou fonte 12 Vdc em cada um");
+  l.push("Switch PoE com pelo menos "+(n+2+hvpCams(P))+" portas (1 externo, "+n+" monitor"+(n>1?"es":"")+(hvpCams(P)?", "+hvpCams(P)+" câmera"+(hvpCams(P)>1?"s":""):"")+" e 1 para o roteador), ou fonte 12 Vdc em cada um");
   l.push((HVP_FECH[P.fech]||HVP_FECH.ima).t+(P.fech==="ima"?" + fonte com bateria":""));
-  if(P.sensor) l.push("Sensor magnético da porta (AIN1)");
+  const nc=hvpCams(P); if(nc) l.push(nc+" câmera"+(nc>1?"s":"")+" IP para ver no monitor");
+    if(P.sensor) l.push("Sensor magnético da porta (AIN1)");
   if(P.tags.length) l.push(P.tags.length+" TAG"+(P.tags.length>1?"s":"")+" Mifare");
   return l;
 }
@@ -162,6 +168,7 @@ function renderHvp(v,b){
     ${campo("gw","Gateway (roteador), se não for .1",P.gw,I.ok?P.rede+".1":"","decimal")}
     ${campo("quarto","Número do quarto do monitor principal",P.quarto,"1","numeric")}
     ${campo("andar","Andar",P.andar,"1","numeric")}
+    ${campo("cams","Câmeras para ver no monitor (o guia não diz o máximo: confira na ficha do monitor)",P.cams,"0","numeric")}
     <h2>Fechadura</h2>
     ${Object.keys(HVP_FECH).map(k=>`<button class="chip cbtn${P.fech===k?" sel":""}" data-hvf="${k}">${esc(HVP_FECH[k].t)}</button>`).join(" ")}
     ${campo("tempo","Tempo de porta aberta (segundos, de "+HVP_LIM.tempoMin+" a "+HVP_LIM.tempoMax+")",P.tempo,"5","numeric")}
@@ -204,6 +211,7 @@ function hvpFolha(P){
       <tr><th style="text-align:left;border-bottom:1px solid #999">Aparelho</th><th style="text-align:left;border-bottom:1px solid #999">Cômodo</th><th style="text-align:left;border-bottom:1px solid #999">IP</th></tr>
       <tr><td>Módulo externo</td><td>Entrada</td><td>${esc(I.externo)}</td></tr>
       ${I.monitores.map(m=>`<tr><td>${esc(m.papel)}</td><td>${esc(m.nome)}</td><td>${esc(m.ip)}</td></tr>`).join("")}
+      ${I.cams.map(c=>`<tr><td>${esc(c.nome)}</td><td></td><td>${esc(c.ip)}</td></tr>`).join("")}
       <tr><td>Roteador</td><td></td><td>${esc(I.gw)}</td></tr>
     </table>
     ${passos.map(s=>`<h2>${esc(s.t)}</h2><ol>${s.itens.map(it=>`<li>${esc(it.p)}${hvpFonteTxt(it)?` <span style="color:#555;font-size:9pt">(${esc(hvpFonteTxt(it))})</span>`:""}</li>`).join("")}</ol>`).join("")}

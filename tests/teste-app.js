@@ -222,6 +222,8 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
   mudar('[data-hvi="rede"]', "abc");
   ok(d.body.textContent.includes("três números separados"), "Porteiro IP: avisa faixa de rede errada");
   mudar('[data-hvi="rede"]', "192.168.0");
+  mudar('[data-hvi="cams"]', "2");
+  ok(d.body.textContent.includes("Câmera 2 (para ver no monitor)") && d.body.textContent.includes("Gerenciamento de dispositivos → + → nome, IP e senha"), "Porteiro IP: câmeras no monitor com IP e passo do guia 1.2.5");
   w.__imprimiu = 0; clicar(w, d.querySelector('[data-hvp]'));
   const fp = d.getElementById("lig-print").textContent;
   ok(w.__imprimiu == 1 && fp.includes("98476-2698") && fp.includes("Cliente Teste") && fp.includes("Maria") && fp.includes("192.168.0.200"), "Porteiro IP: PDF com telefone, cliente, IPs e TAGs");
