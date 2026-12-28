@@ -341,6 +341,13 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
   clicar(w, d.querySelector('[data-cio]'));
   ok(w.eval("S.cip.cliente") === "Cliente Camera", "Câmeras IP: abre o salvo");
   w.location.hash = "#mod=home:home"; w.eval("abrirAtalho();render();");
+  w.location.hash = "#mod=cip:home"; w.eval("abrirAtalho();render();");
+  clicar(w, d.querySelector('[data-cipdiag="dvr"]'));
+  ok(w.eval("S.mod") == "dvr" && w.eval("S.tela") == "diag" && w.eval("!!S.no"), "Câmeras IP: abre o diagnóstico do gravador");
+  w.location.hash = "#mod=axp:home"; w.eval("abrirAtalho();render();");
+  clicar(w, d.querySelector('#view [data-arv="hik"]'));
+  ok(w.eval("S.mod") == "alarme", "AX PRO: abre o diagnóstico do AX PRO");
+  w.location.hash = "#mod=home:home"; w.eval("abrirAtalho();render();");
   ok(d.querySelector('[data-go="cip:home"]'), "Câmeras IP: atalho na tela inicial da Bancada");
   // ── Hikvision: o que dá para fazer ──
   w.location.hash = "#mod=hikp:home"; w.eval("abrirAtalho();render();");

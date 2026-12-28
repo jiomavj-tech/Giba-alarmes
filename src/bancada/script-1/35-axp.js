@@ -160,6 +160,9 @@ function renderAxp(v,b){
     ${axpPassos(P).filter(s=>s.t!=="Atenção").map(s=>`<div class="block"><div class="block-t">${esc(s.t)}</div>
       ${s.itens.map(it=>`<p class="porque">• ${esc(it.p)}${axpFonteTxt(it)?` <span style="color:var(--muted,#8992A0);font-size:13px">(${esc(axpFonteTxt(it))})</span>`:""}</p>`).join("")}
       ${s.link?`<button class="chip cbtn" data-lgr="${esc(s.link)}">⇄ Ver a ligação borne a borne</button>`:""}</div>`).join("")}
+    <div class="block"><div class="block-t">Se der problema</div>
+      <p class="porque">Diagnóstico do AX PRO pelo apêndice de solução de problemas do manual.</p>
+      <button class="chip cbtn" data-arv="hik">Abrir o diagnóstico do AX PRO</button></div>
     <div class="block warn"><div class="block-t">De onde vem</div>
       <p class="porque">${Object.keys(AXP_FONTES).map(k=>esc(k+" = "+AXP_FONTES[k])).join("<br>")}</p>
       <p class="porque">O que está marcado como sugestão da Giba não está no manual: teste na bancada.</p></div>`;
