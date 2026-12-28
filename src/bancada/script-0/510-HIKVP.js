@@ -36,5 +36,7 @@ const HVP_LIM={
  pessoas:2000,          // D e N 7.4: 2.000 pessoas, até 5 cartões por pessoa
  desvioMax:20,          // G 1.5: desvio para o celular de 0 a 20 s
  ipExterno:"192.0.0.65", ipMonitor:"192.0.0.64", // M 4.1 e G 1.2.1
- senhaAdminMonitor:"888999" // G 1.3: senha de configuração de fábrica do monitor
+ senhaAdminMonitor:"888999", // G 1.3: senha de configuração de fábrica do monitor
+ wExterno:10,           // D: módulo externo consome menos de 10 W
+ wMonitor:6             // datasheet DS-KH6320-WTE1 (Hikvision EUA): até 6 W, PoE 802.3af ou 12 Vdc 1 A
 };

@@ -231,6 +231,7 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
   ok(w.__imprimiu == 1 && fp.includes("98476-2698") && fp.includes("Cliente Teste") && fp.includes("Maria") && fp.includes("192.168.0.200"), "Porteiro IP: PDF com telefone, cliente, IPs e TAGs");
   ok(fp.includes("888999") && fp.includes("Group Network Settings"), "Porteiro IP: PDF traz o roteiro pela tela e o da Hikvision do Brasil");
   ok(fp.includes("Se der problema") && fp.includes("Call Management Center"), "Porteiro IP: PDF traz o que fazer se der problema");
+  ok(w.eval('hvpMateriais(S.hvp).some(x=>/Potência PoE: pelo menos/.test(x))'), "Porteiro IP: material traz a potência PoE");
   const tagsAntes = w.eval('JSON.stringify(S.hvp.tags)');
   w.eval('S.hvp.tags=[{nome:"Diarista",num:"",ini:"2027-01-04",fim:"2027-03-31",hor:"seg a sex, 8h às 17h"}];');
   ok(w.eval('hvpValTxt(S.hvp.tags[0])')==="de 04/01/2027 até 31/03/2027 · seg a sex, 8h às 17h", "Porteiro IP: validade e horário da TAG em texto");
