@@ -128,5 +128,26 @@ const HIK_ETAPAS = [
   "Transferir antes de terminar a configuração e depois não conseguir mais acessar.",
   "Não explicar a senha de coação, que é justamente a que salva alguém sob ameaça."],
  teste:"O teste final é o cliente armando e desarmando sozinho, na sua frente, sem você tocar no aplicativo nem no teclado.",
- fonte:"UD25814B AX PRO User Manual v1.2.9, Device Maintenance, itens 4.1.1 a 4.1.5 e User Management"}
+ fonte:"UD25814B AX PRO User Manual v1.2.9, Device Maintenance, itens 4.1.1 a 4.1.5 e User Management"},
+
+{id:"h8", n:"08", t:"Automação: relé, câmera e chave externa",
+ dur:"Onde o AX PRO conversa com o resto",
+ porque:"O AX PRO não tem borne de zona nem PGM na placa. Tudo o que ele liga ou recebe de fora passa por módulo sem fio: relé, interruptor, tomada e transmissor de entrada. Câmera entra pela rede. Sabendo o que cada um faz, dá para abrir portão, acender luz e armar pela chave sem gambiarra.",
+ passos:[
+  {t:"Os módulos de saída que o manual cita", d:"Módulo de saída sem fio DS-PM1-O1L-WE, interruptor de parede DS-PM1-O1H-WE, transmissor multi IO DS-PM1-I16O2-WE e tomada inteligente DS-PSP1-WE (com versões por país). O manual não informa quanto o contato aguenta: confira na ficha do módulo antes de ligar carga."},
+  {t:"Cadastrar o relé", d:"No aplicativo: + e leia o QR Code do módulo, ou digite o número de série e o tipo (item 5.1.1). Na web: Dispositivo → + Adicionar → área de dispositivo sem fio → Adicionar manualmente, tipo Automação, com número de série e modelo (item 5.3.3)."},
+  {t:"Estado e modo do relé", d:"Em cada saída: estado original normalmente aberto ou normalmente fechado; modo Pulso (volta ao estado original depois do tempo) ou Trava (fica até mandar voltar). Para abrir portão, use pulso. Para luz que fica acesa enquanto armado, use trava com a saída de arme."},
+  {t:"O que pode acionar o relé", d:"Tabela C-1 do manual: Arme (aciona ao armar), Desarme (ao desarmar), Alarme (aciona no disparo, depois do tempo de entrada ou saída), Vinculação de zona (uma zona específica aciona o relé) e Manual (pelo app). Para o cliente acionar pelo app, o usuário precisa da permissão Controle de dispositivo de automação."},
+  {t:"Câmera dentro do AX PRO", d:"No app: Dispositivo → Adicionar → SADP (procura na rede) e Adicionar câmera de rede; se não achar, Adicionar manualmente com IP, porta, usuário e senha. Depois vincule a câmera à zona: o e-mail de alarme vai com vídeo e a notificação abre a gravação do momento. Ative a falha IP Camera Disconnection para saber se a câmera cair."},
+  {t:"Câmera de outra marca", d:"O aviso de evento de câmera do manual é só para câmera no protocolo da Hikvision. Câmera de outra marca pode até entrar pelo tipo de protocolo na web, mas não conte com os eventos dela no AX PRO. (Leitura da Giba: o manual não fala de outras marcas.)"},
+  {t:"Armar por chave ou por contato externo", d:"Zona tipo Chave (Keyswitch). Por tempo de acionamento: cada pulso alterna, arma e depois desarma. Por estado da zona: você escolhe se o acionamento arma ou desarma a área. Com a tampa do sensor aberta, a chave não arma nem desarma. Contato com fio entra por transmissor de entrada (DS-PM1-I1-WE ou o multi DS-PM1-I16O2-WE)."},
+  {t:"Arme e desarme por horário", d:"Por área: arme e desarme automáticos (não podem ser no mesmo horário), aviso sonoro 2 e 1 minuto antes, exceção de fim de semana e até 12 grupos de feriado. Usuário pode ser permanente, de uma vez só (vale um arme ou desarme, ou 24 h) ou com período de validade: bom para diarista e obra."},
+  {t:"Com o vídeo porteiro da Hikvision", d:"O manual do AX PRO não fala em ligação com o porteiro ou com o monitor interno. O que junta os dois é o mesmo aplicativo do cliente (Hik-Connect), que os dois aceitam. Para o porteiro abrir junto com o alarme, use o relé do AX PRO numa fonte com temporizador, como em Ligar dois aparelhos. (Sugestão da Giba, não está no manual.)"}],
+ erros:[
+  "Prometer que o AX PRO abre portão sem comprar o módulo de saída: a placa não tem PGM.",
+  "Ligar carga no relé sem conferir a corrente na ficha do módulo.",
+  "Deixar o relé do portão em modo Trava: ele fica acionado.",
+  "Esquecer a permissão de automação no usuário do cliente e ele não conseguir acionar pelo app."],
+ teste:"Acione cada relé pelo app, arme e desarme conferindo as saídas de arme e desarme, dispare uma zona vinculada a câmera e confira se o vídeo chega no e-mail e na notificação.",
+ fonte:"UD25814B AX PRO User Manual v2.0.1 (24/10/2024), itens 5.1.1, 5.1.2, 5.3.3, Anexo B, Anexo C (tabela C-1) e Anexo G"}
 ];
