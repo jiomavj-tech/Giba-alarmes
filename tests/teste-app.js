@@ -403,6 +403,9 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
   w.location.hash = "#mod=hikp:home"; w.eval("abrirAtalho();render();");
   clicar(w, d.querySelector('#view [data-lgr]'));
   ok(w.eval("S.mod") == "lig" && w.eval("S.lig.a") && w.eval("S.lig.b"), "Hikvision: ligação abre em Ligar dois aparelhos");
+  w.eval('lsSet("cip_lista",[cipNovo()])'); w.location.hash = "#mod=hikp:home"; w.eval("abrirAtalho();render();");
+  clicar(w, d.querySelector('#view [data-go="cip:lista"]'));
+  ok(w.eval("S.mod") == "cip" && w.eval("S.tela") == "lista", "Hikvision: atalho para os projetos de câmeras salvos");
   w.location.hash = "#mod=home:home"; w.eval("abrirAtalho();render();");
   ok(d.querySelector('[data-go="hikp:home"]'), "Hikvision: atalho na tela inicial da Bancada");
   ok(erros.length == 0, "Porteiro IP sem erro de script:\n  " + erros.slice(0, 3).join("\n  "));

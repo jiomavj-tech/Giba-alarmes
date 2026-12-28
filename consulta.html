@@ -9618,6 +9618,10 @@ function renderHikp(v,b){
     ${card('data-go="hvp:home"',"▣","Vídeo porteiro IP","KV6113 ou KB8113, até 6 monitores, TAGs com prazo e horário, tempo da fechadura, PDF")}
     ${card('data-go="axp:home"',"◉","Alarme AX PRO","Zonas, áreas, teclados, sirenes e relés conferidos pelos limites da central, PDF")}
     ${card('data-go="cip:home"',"◎","Câmeras IP","Gravador de 4, 8 ou 16 canais, potência PoE, banda e dias de gravação, PDF")}
+    ${(hvpLista().length+axpLista().length+cipLista().length)?`<p class="porque">Salvos neste aparelho:
+      <button class="chip cbtn" data-go="hvp:lista">Porteiro (${hvpLista().length})</button>
+      <button class="chip cbtn" data-go="axp:lista">Alarme (${axpLista().length})</button>
+      <button class="chip cbtn" data-go="cip:lista">Câmeras (${cipLista().length})</button></p>`:""}
     <h2>Ligar com outras marcas: ${L.length}</h2>
     ${L.map(r=>card(`data-lgr="${esc(r.a+":"+r.b)}"`,"⇄",r.t,(ligAp(r.a)||{}).nome+" → "+(ligAp(r.b)||{}).nome)).join("")}
     <h2>Instalação e outras possibilidades</h2>
