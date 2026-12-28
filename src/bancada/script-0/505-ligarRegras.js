@@ -170,7 +170,7 @@ function ligRegra(A,s,B,e){
     if(B.id==="fe20150") r.avisos.push("Instale o circuito de proteção que acompanha a FE 20150: o guia diz que é obrigatório.");
   }
   else return null;
-  if(s.secoNaoConfirmado) r.avisos.push("A ficha do "+ligCurto(A)+" não confirma que essa saída é contato seco (COM, NA e NF). Antes de ligar, meça com o multímetro: com o terminal desligado do resto, não pode haver tensão entre os bornes, e a continuidade tem que mudar quando ele libera a porta.");
+  if(s.secoNaoConfirmado) r.avisos.push("A ficha do "+ligCurto(A)+" não confirma que essa saída é contato seco (COM, NA e NF). Antes de ligar, meça com o multímetro: com o terminal desligado do resto, não pode haver tensão entre os bornes, e a continuidade tem que mudar quando a saída aciona.");
   // Aparelho alimentado pela saída auxiliar da central (ex.: módulo de choque XEL 5001)
   [[A,B],[B,A]].forEach(([C,X])=>{
     if(C.tipo==="central"&&X.consomeAux){

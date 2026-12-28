@@ -22,7 +22,8 @@ const LIG_TIPOS={
  acesso:{t:"Controles de acesso",n:"Controle de acesso"},
  portao:{t:"Centrais de portão",n:"Central de portão"},
  fonte:{t:"Fontes de fechadura",n:"Fonte"},
- fechadura:{t:"Fechaduras",n:"Fechadura"}
+ fechadura:{t:"Fechaduras",n:"Fechadura"},
+ camera:{t:"Câmeras com alarme",n:"Câmera"}
 };
 
 const APARELHOS=[
@@ -379,6 +380,18 @@ const APARELHOS=[
   {id:"interfone",nome:"Acionamento por tensão (configuração interfone)",tipo:"pulso",vmin:12,vmax:24,doc:["tensao"],
    efeito:"a fonte destrava a fechadura pelo tempo programado",
    obs:"Comando de 12 a 24 V, contínua ou alternada (pulso positivo). Serve para a saída de fechadura de porteiro e interfone."}]},
+
+{id:"cam2346g3", tipo:"camera", marca:"Hikvision", nome:"DS-2CD2346G3-IZS2UY/SL (câmera com luz e som)",
+ aux:null,
+ fonte:"Datasheet DS-2CD2346G3-IZS2UY/SL (Hikvision, 15/08/2025)",
+ saidas:[
+  {id:"alout",nome:"Saída de alarme (1)",tipo:"rele",v:24,i:1,doc:[],secoNaoConfirmado:true,papel:"status",
+   quando:"a regra de detecção da câmera dispara (linha, invasão, pessoa ou veículo)",
+   obs:"1 saída de alarme de no máximo 24 Vcc ou 24 Vca e 1 A. O datasheet não diz se é contato seco. Alimentação 12 Vdc (1,34 A, até 16 W) ou PoE 802.3at."}],
+ entradas:[
+  {id:"alin",nome:"Entrada de alarme (1)",tipo:"contato",doc:[],
+   efeito:"a câmera gera um evento (grava, avisa no app, aciona luz e som, conforme a configuração)",
+   obs:"1 entrada de alarme. O datasheet não dá o tipo nem os limites da entrada: use contato seco."}]},
 
 {id:"fe20150", tipo:"fechadura", marca:"Intelbras", nome:"FE 20150 (eletroímã 150 kgf)",
  aux:null,
