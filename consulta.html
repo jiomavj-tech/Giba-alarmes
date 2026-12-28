@@ -1826,12 +1826,15 @@ hik:[
  p:"A ponte sem fio para elevador da Hikvision vem em par. O uso comum é uma em cima da cabine e a outra no alto ou no fundo do poço, apontadas uma para a outra (o datasheet só fala em fixação em poste). Ela leva a rede como se fosse um cabo, até 200 m na DS-3WF0BC-2NT(B). Pelo datasheet, a alimentação é PoE passivo de 12 a 24 Vdc pelo injetor do kit: não ligue direto num switch PoE padrão. Na cabine, alimente a câmera por fonte própria, a menos que a ficha do seu modelo diga que a ponte entrega PoE para a câmera."},
 {t:"Ponte de elevador com câmera e gravador de qualquer marca",
  p:"A ponte só leva a rede, não troca o protocolo. Qualquer câmera IP funciona do outro lado e entra em qualquer gravador. Câmera Hikvision em gravador Intelbras (ou o contrário) entra pelo ONVIF: ative o ONVIF na câmera, crie o usuário ONVIF e adicione no gravador como ONVIF. Confira a banda: a 200 m a ponte entrega cerca de 30 Mbps, então some o fluxo das câmeras antes."},
+{t:"Liberar o andar do elevador pela TAG (controlador DS-K2210)",
+ p:"Isso não é a ponte sem fio: é o controlador de elevador da linha de controle de acesso. Pela ficha da Hikvision, o DS-K2210 controla a permissão de até 128 andares, com até 3 grupos de 8 controladores distribuídos DS-K2M0016A (24 no total), ligados por RS-485. Aceita 2 leitores RS-485 ou 2 Wiegand, guarda 20.000 cartões e 50.000 eventos, tem rede TCP/IP e alimentação de 12 Vdc ±15%. Tem entradas para botão de pânico, botão de incêndio e botão de manutenção. A ficha cita RS-485 também para aparelhos de vídeo porteiro, mas não diz se o monitor chama o elevador nem dá a corrente dos relés: confirme com a Hikvision antes de prometer ao cliente (fonte: ficha DS-K2210, Hikvision)."},
 {t:"Divergência de números entre fontes",
  p:"Nas fichas da Hikvision é comum encontrar valores diferentes entre revendas e o site global — ângulo de visão e contagem de zonas de detecção são os que mais divergem. Na dúvida, use o número menor no projeto e confirme na ficha oficial do modelo."}
 ],
 
 cheat:[
 ["Ponte de elevador DS-3WF0BC-2NT(B)","200 m · 30 Mbps","PoE passivo 12 a 24 Vdc"],
+["Controlador de elevador DS-K2210","128 andares · 20.000 cartões","12 Vdc ±15%"],
 ["HDCVI — UTP","200 m","CAT5-e homologado Anatel"],
 ["HDCVI — coaxial","300 m","4 mm, 85% malha de cobre"],
 ["AHD — UTP / coaxial","250 m / 250 m",""],
