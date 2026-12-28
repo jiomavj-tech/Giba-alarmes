@@ -11,6 +11,7 @@ const TELAS = [
   ["porteiro-ip", "consulta.html#mod=hvp:home"],
   ["alarme-axpro", "consulta.html#mod=axp:home"],
   ["cameras-ip", "consulta.html#mod=cip:home"],
+  ["hikvision", "consulta.html#mod=hikp:home"],
   ["ligar", "consulta.html#mod=lig:home"],
   ["manuais", "consulta.html#mod=man:home"]
 ];

@@ -341,6 +341,17 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
   ok(w.eval("S.cip.cliente") === "Cliente Camera", "Câmeras IP: abre o salvo");
   w.location.hash = "#mod=home:home"; w.eval("abrirAtalho();render();");
   ok(d.querySelector('[data-go="cip:home"]'), "Câmeras IP: atalho na tela inicial da Bancada");
+  // ── Hikvision: o que dá para fazer ──
+  w.location.hash = "#mod=hikp:home"; w.eval("abrirAtalho();render();");
+  ok(d.getElementById("view").textContent.includes("Hikvision: o que dá para fazer") && d.querySelectorAll("#view [data-lgr]").length >= 6, "Hikvision: índice lista as ligações com Hikvision");
+  ok(["hvp:home","axp:home","cip:home","camal:home","man:home"].every(g => d.querySelector('#view [data-go="' + g + '"]')) && d.querySelector('#view [data-fab="hikvision"]'), "Hikvision: índice leva aos projetos, câmera como alarme, manuais e instalação");
+  clicar(w, d.querySelector('[data-hikp="elev"]'));
+  ok(w.eval("S.mod") == "cam" && w.eval("S.tela") == "ficha" && d.getElementById("view").textContent.includes("DS-3WF0BC"), "Hikvision: abre a ficha da ponte do elevador");
+  w.location.hash = "#mod=hikp:home"; w.eval("abrirAtalho();render();");
+  clicar(w, d.querySelector('#view [data-lgr]'));
+  ok(w.eval("S.mod") == "lig" && w.eval("S.lig.a") && w.eval("S.lig.b"), "Hikvision: ligação abre em Ligar dois aparelhos");
+  w.location.hash = "#mod=home:home"; w.eval("abrirAtalho();render();");
+  ok(d.querySelector('[data-go="hikp:home"]'), "Hikvision: atalho na tela inicial da Bancada");
   ok(erros.length == 0, "Porteiro IP sem erro de script:\n  " + erros.slice(0, 3).join("\n  "));
   // ── Manuais oficiais ──
   w.location.hash = "#mod=man:home"; w.eval("S.busca='';abrirAtalho();render();");

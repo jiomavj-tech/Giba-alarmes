@@ -188,6 +188,7 @@ function render(){
   if(S.mod==="hvp"){renderHvp(v,b);scrollSeMudou();return;}
   if(S.mod==="axp"){renderAxp(v,b);scrollSeMudou();return;}
   if(S.mod==="cip"){renderCip(v,b);scrollSeMudou();return;}
+  if(S.mod==="hikp"){renderHikp(v,b);scrollSeMudou();return;}
   if(S.mod==="man"){renderMan(v,b);scrollSeMudou();return;}
 
   // ─── HOME GERAL ───
@@ -200,6 +201,9 @@ function render(){
       <button class="card destaque" data-go="lig:home"><span class="tag t-int">⇄</span><span class="card-b">
         <span class="card-t">Ligar dois aparelhos</span>
         <span class="card-s">Central, cerca, porteiro, fonte e fechadura: o que liga em quê</span></span><span class="chev">›</span></button>
+      <button class="card destaque" data-go="hikp:home"><span class="tag t-hik">HIK</span><span class="card-b">
+        <span class="card-t">Hikvision: o que dá para fazer</span>
+        <span class="card-s">Projetos, ligações com outras marcas, automação, elevador e manuais</span></span><span class="chev">›</span></button>
       <button class="card destaque" data-go="hvp:home"><span class="tag t-hik">▣</span><span class="card-b">
         <span class="card-t">Projeto de vídeo porteiro IP</span>
         <span class="card-s">Hikvision: monitores, IPs, TAGs, tempo da fechadura e roteiro pela tela</span></span><span class="chev">›</span></button>
