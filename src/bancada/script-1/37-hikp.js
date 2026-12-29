@@ -13,7 +13,7 @@ function renderHikp(v,b){
   v.innerHTML=`<h1>Hikvision: o que dá para fazer</h1>
     <p class="porque">Tudo o que o app já tem da Hikvision num lugar só. Cada item abre a tela com a ligação, o roteiro e a fonte.</p>
     <h2>Projetos prontos para a visita</h2>
-    ${card('data-go="hvp:home"',"▣","Vídeo porteiro IP","KV6113 ou KB8113, até 6 monitores, TAGs com prazo e horário, tempo da fechadura, PDF")}
+    ${card('data-go="hvp:home"',"▣","Vídeo porteiro IP","KV6113 ou KB8113, monitor KH6320 ou KH6110, TAGs com prazo e horário, tempo da fechadura, PDF")}
     ${card('data-go="axp:home"',"◉","Alarme AX PRO","Zonas, áreas, teclados, sirenes e relés conferidos pelos limites da central, PDF")}
     ${card('data-go="cip:home"',"◎","Câmeras IP","Gravador K ou I2, 5 câmeras com consumo da ficha, potência PoE, banda e dias de gravação, PDF")}
     <p class="porque">Os três levam o material para o Orçamento, que sai em PDF para o cliente.</p>

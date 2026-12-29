@@ -28,6 +28,15 @@ const HVP_FECH={
  fecho:{t:"Fecho elétrico (fechadura elétrica comum)", borne:"NO e COM",
   d:"O manual põe NO/COM como padrão para fecho elétrico (item 2.2.1)."}
 };
+// Monitores internos que o projeto conhece. O roteiro de configuração vem do guia da linha KH6320 (G).
+const HVP_MONITORES=[
+ {id:"kh6320", nome:"DS-KH6320-WTE1", w:6, ext:5, ain:8, rele:true, caixa:"Caixa de embutir 75 × 75 × 50 mm",
+  d:"7 polegadas, PoE 802.3af ou 12 Vdc, até 6 W, 8 entradas de alarme e 2 saídas de relé (NO1 e NO2) para comando. Até 5 extensões por principal (guia, item 1.2.4).",
+  f:"datasheet DS-KH6320-WTE1 (Hikvision EUA) · guia rápido 6320 · G 1.2.4"},
+ {id:"kh6110", nome:"DS-KH6110-WE1", w:4, ext:16, ain:4, rele:false, caixa:"Caixa de embutir (não acompanha; o guia rápido não dá a medida)",
+  d:"4,3 polegadas, PoE 802.3af ou 12 Vdc, até 4 W, Wi-Fi 2,4 GHz, 4 entradas de alarme e nenhuma saída de alarme ou relé. A ficha dá até 16 extensões ligadas.",
+  f:"datasheet DS-KH6110-WE1 (Hikvision, 11/04/2025) · guia rápido UD35564B (2023)"}
+];
 // Limites tirados dos manuais
 const HVP_LIM={
  extensoes:5,           // G 1.2.4: até 5 extensões por monitor
