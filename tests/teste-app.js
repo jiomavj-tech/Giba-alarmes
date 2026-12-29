@@ -217,7 +217,7 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
   ok(w.eval("S.hvp.monitores.length") == 6, "Porteiro IP: para em 6 monitores (até 5 extensões, guia 1.2.4)");
   clicar(w, d.querySelector('[data-hvn="-1"]')); clicar(w, d.querySelector('[data-hvn="-1"]'));
   mudar('[data-hvm="1"]', "Cozinha");
-  ok(d.body.textContent.includes("Cozinha: IP 192.168.1.202"), "Porteiro IP: extensão ganha nome e IP");
+  ok(d.body.textContent.includes("Tela da extensão 1 (Cozinha):") && d.body.textContent.includes("IP 192.168.1.202, máscara"), "Porteiro IP: extensão ganha nome e IP");
   mudar('[data-hvi="tempo"]', "500");
   ok(d.body.textContent.includes("tempo de porta aberta 225 s"), "Porteiro IP: tempo limitado a 225 s como no manual");
   mudar('[data-hvi="tempo"]', "7");

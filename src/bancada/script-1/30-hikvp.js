@@ -55,13 +55,15 @@ function hvpPassos(P){
     {p:"Veja onde ficam o roteador e o switch, se sobra porta e se tem tomada para a fonte da fechadura com bateria.",sug:true},
     {p:"Pergunte quem vai atender pelo celular e se a internet do local é estável: sem internet, o celular não toca.",sug:true}
   ]);
-  sec("Antes de começar",[
-    {p:"Monte e configure tudo na bancada, antes de prender na parede.",sug:true},
-    {p:"Atualize o firmware do módulo externo e dos monitores antes de configurar.",f:"BR"},
-    {p:"No computador, use o SADP para achar, ativar e trocar o IP de cada aparelho na rede.",f:"datasheet do kit DS-KIS605-P"},
-    {p:"Ligue um aparelho de cada vez na rede. O módulo externo sai de fábrica com o IP "+HVP_LIM.ipExterno+" e o monitor com "+HVP_LIM.ipMonitor+": dois monitores novos juntos brigam pelo mesmo IP.",f:"M 4.1 · G 1.2.1"},
-    {p:"Ative cada aparelho criando a senha (mínimo de 8 caracteres, com 3 destes 4: maiúscula, minúscula, número e símbolo). No monitor, a tela de ativação abre sozinha na primeira vez.",f:"M 4.2 · G 1.1"},
-    {p:"Anote as senhas na etiqueta do quadro do cliente, não neste app nem no celular.",sug:true}
+  sec("Antes de começar (na bancada, com o computador)",[
+    {o:"Bancada",p:"Monte e configure tudo na bancada, antes de prender na parede: switch PoE, módulo externo e monitores ligados ao mesmo switch, e o computador no mesmo switch.",sug:true},
+    {o:"Bancada",p:"Ligue um aparelho de cada vez. O módulo externo sai de fábrica com o IP "+HVP_LIM.ipExterno+" e o monitor com "+HVP_LIM.ipMonitor+": dois aparelhos novos ligados juntos brigam pelo mesmo IP.",f:"M 4.1 · G 1.2.1"},
+    {o:"Computador",p:"Abra o SADP, o programa da Hikvision que acha os aparelhos na rede. Ele mostra uma lista com o modelo, o IP, o número de série e se o aparelho está ativo ou não.",f:"datasheet do kit DS-KIS605-P",prov:"nomes das colunas"},
+    {o:"SADP",p:"Marque o aparelho que aparece como inativo. No painel da direita, digite a senha nova duas vezes (mínimo de 8 caracteres, com 3 destes 4: maiúscula, minúscula, número e símbolo) e clique em Ativar.",f:"M 4.2",prov:"nome do botão Ativar"},
+    {o:"Tela do monitor",p:"No monitor, a tela de ativação abre sozinha na primeira vez que ele liga: crie a senha ali mesmo, com as mesmas regras.",f:"G 1.1"},
+    {o:"SADP",p:"Com o aparelho já ativo e marcado: desmarque o DHCP, digite o IP do projeto (lista abaixo), a máscara 255.255.255.0 e o gateway "+I.gw+". Digite a senha do aparelho no campo de senha do administrador e clique em Modificar. O IP muda na lista.",sug:true,prov:"nomes dos campos e do botão Modificar"},
+    {o:"Navegador ou iVMS-4200",p:"Atualize o firmware do módulo externo e dos monitores antes de configurar (o caminho do navegador está mais abaixo, em Firmware).",f:"BR · N 6.8.1"},
+    {o:"Papel",p:"Anote as senhas na etiqueta do quadro do cliente, não neste app nem no celular.",sug:true}
   ]);
   sec("Endereços na rede (IP)",[
     {p:"Roteador (gateway): "+I.gw+". Máscara 255.255.255.0. Confira antes que esses IPs estão livres no roteador do cliente.",sug:true},
@@ -76,39 +78,45 @@ function hvpPassos(P){
     {p:"Todos precisam estar na mesma faixa de rede.",f:"G 1.2.1"}
   ]);
   sec("Monitor principal ("+I.monitores[0].nome+"), pela própria tela",[
-    ...(hvpMon(P).id==="kh6110"?[{p:"Este roteiro segue o guia da linha KH6320. No DS-KH6110-WE1 a primeira ligação abre um assistente: crie a senha de ativação e, no passo das extensões, ative Indoor Extension no principal. Os nomes dos menus podem mudar; a ordem é a mesma.",f:"guia rápido UD35564B, item 3"}]:[]),
-    {p:"Configurações → Configuração. Pede a senha de configuração: a de fábrica é "+HVP_LIM.senhaAdminMonitor+". Troque em Configurações → Senha → Admin.",f:"G 1.3"},
-    {p:"Se "+HVP_LIM.senhaAdminMonitor+" não entrar: no firmware mais novo, a senha de configuração é a mesma criada na ativação.",f:"guia do monitor UD30788B 3.3.4"},
-    {p:"Rede: tire o DHCP e ponha o IP "+I.monitores[0].ip+", máscara e gateway "+I.gw+".",f:"G 1.2.1"},
-    {p:"Número do monitor: andar "+(P.andar||"1")+", quarto "+(P.quarto||"1")+".",f:"G 1.2.4"},
-    {p:"Gerenciamento de dispositivos → Módulo externo principal: escolha o porteiro e confira o IP "+I.externo+".",f:"G 1.2.3"},
-    ...(I.cams.length?[{p:"Câmeras no monitor: Gerenciamento de dispositivos → + → nome, IP e senha de cada câmera ("+I.cams.map(c=>c.ip).join(", ")+").",f:"G 1.2.5"}]:[]),
-    {p:"Horário: Informações locais → Sincronizar hora. Ative o NTP, servidor a.ntp.br, fuso GMT-03:00 (Brasília).",f:"G 1.4",sug2:"servidor e fuso"}
+    ...(hvpMon(P).id==="kh6110"?[{o:"Tela do monitor",p:"Este roteiro segue o guia da linha KH6320. No DS-KH6110-WE1 a primeira ligação abre um assistente: crie a senha de ativação e, no passo das extensões, ative Indoor Extension no principal. Os nomes dos menus podem mudar; a ordem é a mesma.",f:"guia rápido UD35564B, item 3"}]:[]),
+    {o:"Tela do monitor",p:"Toque em Configurações e depois em Configuração. Aparece o pedido da senha de configuração: a de fábrica é "+HVP_LIM.senhaAdminMonitor+".",f:"G 1.3"},
+    {o:"Tela do monitor",p:"Se "+HVP_LIM.senhaAdminMonitor+" não entrar: no firmware mais novo, a senha de configuração é a mesma criada na ativação.",f:"guia do monitor UD30788B 3.3.4"},
+    {o:"Tela do monitor",p:"Dentro de Configuração, abra a parte de rede: desligue o DHCP e digite IP "+I.monitores[0].ip+", máscara 255.255.255.0, gateway "+I.gw+" e DNS "+I.gw+". Salve. Sem DNS o celular não recebe a chamada.",f:"G 1.2.1",prov:"nome exato da tela de rede"},
+    {o:"Tela do monitor",p:"Ainda em Configuração, na parte do próprio aparelho: tipo Estação interna (o principal), andar "+(P.andar||"1")+", quarto "+(P.quarto||"1")+". Esse número do quarto é o que vai no botão do módulo externo.",f:"G 1.2.4"},
+    {o:"Tela do monitor",p:"Abra Gerenciamento de dispositivos → Módulo externo principal. Escolha o porteiro na lista e confira se o IP é "+I.externo+".",f:"G 1.2.3"},
+    ...(I.cams.length?[{o:"Tela do monitor",p:"Câmeras no monitor: Gerenciamento de dispositivos → + → nome, IP e senha de cada câmera ("+I.cams.map(c=>c.ip).join(", ")+").",f:"G 1.2.5"}]:[]),
+    {o:"Tela do monitor",p:"Horário: Informações locais → Sincronizar hora. Ative o NTP, servidor a.ntp.br, fuso GMT-03:00 (Brasília).",f:"G 1.4",sug2:"servidor e fuso"},
+    {o:"Tela do monitor",p:"Troque a senha de configuração de fábrica em Configurações → Senha → Admin.",f:"G 1.3"}
   ]);
   if(n>1) sec("Extensões ("+(n-1)+"), pela tela de cada uma",[
-    ...I.monitores.slice(1).map((m,i)=>({p:m.nome+": IP "+m.ip+", tipo Extensão, número "+(i+1)+", nome do cômodo \""+m.nome+"\"."})),
-    {p:"Na extensão só se configura o monitor principal ("+I.monitores[0].ip+"). O guia não mostra a tela exata: procure o campo do monitor principal na configuração de rede da extensão.",f:"G 1.2.4 · G 2.4.3"},
-    {p:"Extensão não tem tempo de toque, desvio para o celular nem atendimento automático: isso fica só no principal.",f:"G 1.5"}
+    ...I.monitores.slice(1).flatMap((m,i)=>[
+      {o:"Tela da extensão "+(i+1)+" ("+m.nome+")",p:"Configurações → Configuração (mesma senha de configuração do principal). Na parte de rede: DHCP desligado, IP "+m.ip+", máscara 255.255.255.0, gateway "+I.gw+".",f:"G 1.2.1 · G 1.3",prov:"nome exato da tela de rede"},
+      {o:"Tela da extensão "+(i+1)+" ("+m.nome+")",p:"Na parte do aparelho: tipo Extensão interna, número "+(i+1)+", nome do cômodo \""+m.nome+"\". No campo do monitor principal, digite "+I.monitores[0].ip+".",f:"G 1.2.4 · G 2.4.3"},
+      {o:"Tela da extensão "+(i+1)+" ("+m.nome+")",p:"Se pedir a senha do principal para registrar, digite igualzinha, letra por letra: maiúscula e minúscula contam.",sug:true}]),
+    {o:"Tela do monitor principal",p:"Volte ao principal e confira se as extensões aparecem na lista de aparelhos ligados. Chame do módulo externo: o principal e as extensões tocam juntos.",sug:true},
+    {o:"Tela da extensão",p:"Extensão não tem tempo de toque, desvio para o celular nem atendimento automático: isso fica só no principal.",f:"G 1.5"}
   ]);
   sec("Módulo externo, pelo navegador (http://"+I.externo+")",[
-    {p:"Rede → Rede vinculada: Master Station IP = "+I.monitores[0].ip+" (o monitor principal).",f:"M 5.3.3"},
-    {p:"Intercomunicação → Configuração do ID: módulo externo principal com número 0.",f:"M 5.3.7"},
-    {p:"Intercomunicação → Botão de chamada: ponha no botão o número do monitor principal (quarto "+(P.quarto||"1")+").",f:"M 5.3.7",sug2:"número do botão"},
-    {p:"Controle de acesso: tempo de porta aberta "+hvpTempo(P)+" s (o manual aceita de "+HVP_LIM.tempoMin+" a "+HVP_LIM.tempoMax+" s)."+(P.sensor?" Ative o alarme de porta aberta, já que tem sensor no AIN1.":""),f:"M 5.3.7"},
-    {p:"Sistema → Hora: fuso GMT-03:00 e NTP a.ntp.br (o Brasil não tem horário de verão).",f:"M 5.3.2",sug2:"servidor"}
+    {o:"Computador",p:"Com o computador no mesmo switch, abra o navegador (Chrome ou Edge) e digite http://"+I.externo+" na barra de endereço. Aparece a tela de entrada: usuário admin e a senha criada na ativação.",sug:true},
+    {o:"Navegador do módulo",p:"Clique em Configuração (menu do topo) → Rede → Rede vinculada. No campo Master Station IP, digite "+I.monitores[0].ip+" (o monitor principal) e clique em Salvar.",f:"M 5.3.3"},
+    {o:"Navegador do módulo",p:"Configuração → Intercomunicação → Configuração do ID: tipo módulo externo principal, número 0. Salvar.",f:"M 5.3.7"},
+    {o:"Navegador do módulo",p:"Configuração → Intercomunicação → Botão de chamada: no botão, o número do quarto do monitor principal ("+(P.quarto||"1")+"). Salvar.",f:"M 5.3.7",sug2:"número do botão"},
+    {o:"Navegador do módulo",p:"Configuração → Controle de acesso: tempo de porta aberta "+hvpTempo(P)+" s (o manual aceita de "+HVP_LIM.tempoMin+" a "+HVP_LIM.tempoMax+" s)."+(P.sensor?" Ative o alarme de porta aberta, já que tem sensor no AIN1.":"")+" Salvar.",f:"M 5.3.7"},
+    {o:"Navegador do módulo",p:"Configuração → Sistema → Hora: fuso GMT-03:00 e NTP a.ntp.br (o Brasil não tem horário de verão). Salvar.",f:"M 5.3.2",sug2:"servidor"},
+    {o:"Navegador do módulo",p:"Se os menus não forem estes, o firmware é o novo: siga a seção logo abaixo.",sug:true}
   ]);
   sec("Se o navegador do módulo mostrar menus diferentes (firmware novo)",[
-    {p:"Vínculo com o monitor: Intercom → Rede de vídeo porteiro → Configurações de rede vinculada. Main Station IP = "+I.monitores[0].ip+". Deixe o Protocolo 1.0 desligado, a menos que o monitor seja antigo.",f:"N 6.7.15",sug2:"quando ligar o Protocolo 1.0"},
-    {p:"Número do módulo: Video Intercom → Device No. Tipo villa, módulo principal = 0 (secundários de 1 a 99).",f:"N 6.7.15 · N 5.5"},
-    {p:"Botão de chamada: Video Intercom → Call Parameters → Press Button to Call. No campo do botão, o número do quarto do monitor ("+(P.quarto||"1")+").",f:"N 6.7.15"},
-    {p:"Tempo de porta aberta: Access Control → Door Parameters → Open Duration ("+hvpTempo(P)+" s). O manual novo não dá a faixa de valores.",f:"N 6.7.14"},
-    {p:"Hora: System and Maintenance → System Configuration → System → Time Settings. Fuso GMT-03:00, NTP a.ntp.br, horário de verão desligado.",f:"N 6.7.2 · N 6.7.3",sug2:"servidor"},
-    {p:"Hik-Connect no módulo: Network → Device Access → Hik-Connect → Habilitar. Código de verificação de 6 a 12 letras ou números (diferencia maiúscula).",f:"N 6.7.10"},
-    {p:"Firmware: System and Maintenance → Maintenance → Upgrade. Não desligue durante a atualização.",f:"N 6.8.1"}
+    {o:"Navegador do módulo (firmware novo)",p:"Entre como no passo anterior (http://"+I.externo+", usuário admin). Vínculo com o monitor: Intercom → Rede de vídeo porteiro → Configurações de rede vinculada. Main Station IP = "+I.monitores[0].ip+". Deixe o Protocolo 1.0 desligado, a menos que o monitor seja antigo.",f:"N 6.7.15",sug2:"quando ligar o Protocolo 1.0"},
+    {o:"Navegador do módulo (firmware novo)",p:"Número do módulo: Video Intercom → Device No. Tipo villa, módulo principal = 0 (secundários de 1 a 99).",f:"N 6.7.15 · N 5.5"},
+    {o:"Navegador do módulo (firmware novo)",p:"Botão de chamada: Video Intercom → Call Parameters → Press Button to Call. No campo do botão, o número do quarto do monitor ("+(P.quarto||"1")+").",f:"N 6.7.15"},
+    {o:"Navegador do módulo (firmware novo)",p:"Tempo de porta aberta: Access Control → Door Parameters → Open Duration ("+hvpTempo(P)+" s). O manual novo não dá a faixa de valores.",f:"N 6.7.14"},
+    {o:"Navegador do módulo (firmware novo)",p:"Hora: System and Maintenance → System Configuration → System → Time Settings. Fuso GMT-03:00, NTP a.ntp.br, horário de verão desligado.",f:"N 6.7.2 · N 6.7.3",sug2:"servidor"},
+    {o:"Navegador do módulo (firmware novo)",p:"Hik-Connect no módulo: Network → Device Access → Hik-Connect → Habilitar. Código de verificação de 6 a 12 letras ou números (diferencia maiúscula).",f:"N 6.7.10"},
+    {o:"Navegador do módulo (firmware novo)",p:"Firmware: System and Maintenance → Maintenance → Upgrade. Não desligue durante a atualização.",f:"N 6.8.1"}
   ]);
   const fechItens=[
-    {p:F.t+": ligue nos bornes "+F.borne+" do relé.",f:"M 2.2.1"},
-    {p:F.d}
+    {o:"Bornes do módulo externo",p:F.t+": ligue nos bornes "+F.borne+" do relé.",f:"M 2.2.1"},
+    {o:"Bornes do módulo externo",p:F.d}
   ];
   if(!E.rele) fechItens.push({p:"Não tenho a ficha oficial com o limite do relé deste módulo externo ("+E.nome+"). Confira no aparelho ou na ficha do modelo quanto ele aguenta antes de ligar a fechadura.",sug:true});
   if(E.rele) fechItens.push({p:"O relé do "+E.nome+" aguenta "+E.rele.v+" Vcc e "+String(E.rele.i).replace(".",",")+" A. Confira o consumo da fechadura antes; em \"Ligar dois aparelhos\" tem a conta pronta.",f:"D"});
@@ -119,25 +127,35 @@ function hvpPassos(P){
   if(E.cartao===false) sec("TAGs (cartões)",[
     {p:"O manual do "+E.nome+" não fala de leitor de cartão. Para TAG, use um leitor ou terminal à parte (como o terminal facial abaixo), ou escolha o DS-KV6113, que lê cartão M1 (Mifare).",f:"manual DS-KB8113 (Hikvision EUA)"}
   ]); else sec("TAGs (cartões)",[
-    {p:"O módulo guarda até "+HVP_LIM.pessoas.toLocaleString("pt-BR")+" pessoas e "+HVP_LIM.cartoes.toLocaleString("pt-BR")+" cartões, até 5 cartões por pessoa.",f:"D · N 7.4"},
-    {p:"Tipo de TAG: cartão M1 (Mifare). No navegador do módulo, em Controle de acesso → Configurações de cartão, deixe o M1 habilitado. O manual diz que ativar a criptografia do M1 aumenta a segurança.",f:"N 6.7.14"},
-    {p:"Cadastro pelo iVMS-4200: Pessoa → + → Adicionar cartão → tipo Cartão normal → Ler (passe a TAG no leitor). Vincule cada pessoa ao monitor e ao número do quarto.",f:"M 6.4.1"},
-    {p:"Muitas TAGs de uma vez: emissão em lote no iVMS-4200.",f:"M 6.4.6"},
-    {p:"Pelo navegador do módulo também dá: Pessoa → + Adicionar, preencha os dados e use + Adicionar cartão.",f:"N 6.4"},
-    {p:"Pessoa com prazo (diarista, obra, inquilino de temporada): no cadastro, desligue Usuário efetivo por longo prazo e coloque a data e hora de início e de fim.",f:"N 6.4",sug2:"exemplos de uso"},
-    {p:"Horário de entrada: Controle de acesso → Agenda de horário → Agenda de acesso → + Adicionar e arraste os horários válidos. Depois escolha essa agenda na permissão de porta da pessoa.",f:"N 6.7.14 · N 6.4"},
-    {p:"Feriado: Agenda de feriado → + Adicionar. O feriado tem prioridade sobre a agenda normal.",f:"N 6.7.14"},
+    {o:"Antes",p:"O módulo guarda até "+HVP_LIM.pessoas.toLocaleString("pt-BR")+" pessoas e "+HVP_LIM.cartoes.toLocaleString("pt-BR")+" cartões, até 5 cartões por pessoa. Use TAG M1 (Mifare de 13,56 MHz).",f:"D · N 7.4 · N 6.7.14"},
+    {o:"Navegador do módulo",p:"Controle de acesso → Configurações de cartão: deixe o M1 habilitado. O manual diz que ativar a criptografia do M1 aumenta a segurança.",f:"N 6.7.14"},
+    {o:"iVMS-4200",p:"Adicione o módulo: Gerenciamento de dispositivos → Dispositivo → + Adicionar. Preencha nome, IP "+I.externo+", porta 8000, usuário admin e a senha. Ele aparece na lista como on-line.",sug:true,prov:"nomes dos campos; a porta 8000 é a padrão da Hikvision"},
+    {o:"iVMS-4200",p:"Na tela inicial, abra Gerenciamento de pessoas. As abas de cima são Controle de acesso, Intercomunicação por vídeo, Pessoa, Dispositivo e Sistema e manutenção. Fique em Pessoa (em algumas versões aparece como Usuários).",c:true},
+    {o:"iVMS-4200",p:"Clique em + Adicionar. Abre a tela Adicionar pessoa: digite o nome. Em Validade, deixe o prazo longo ou ponha a data de início e de fim (diarista, obra, temporada).",c:true,f:"N 6.4"},
+    {o:"iVMS-4200",p:"Desça até Configuração de certificados (é como o iVMS traduz Credencial). Em Cartão (0/5) aparece \"O modo de coleta é Leitor de cartão\". Clique em + Adicionar cartão e passe a TAG no leitor do módulo, ou digite o número. Tipo Cartão normal.",c:true,f:"M 6.4.1"},
+    {o:"iVMS-4200",p:"PIN: deixe em Geração automática, se o cliente não for usar senha no teclado.",c:true},
+    {o:"iVMS-4200",p:"Em Configurações de n.º → Configuração do n.º do quarto → + Adicionar: andar "+(P.andar||"1")+" e quarto "+(P.quarto||"1")+". É isso que liga a pessoa ao monitor.",c:true},
+    {o:"iVMS-4200",p:"Clique em Adicionar para salvar e fechar, ou em Salvar e continuar para já cadastrar a próxima pessoa. Cancelar descarta.",c:true},
+    {o:"iVMS-4200",p:"Mande as pessoas para o módulo: aba Controle de acesso → grupo de acesso com as pessoas e a porta do módulo → aplicar aos dispositivos. Sem isso a TAG fica só no computador e não abre.",sug:true,prov:"nomes do grupo de acesso e do botão de aplicar no iVMS em português"},
+    {o:"Módulo externo",p:"Teste: passe cada TAG no leitor. Tem que abrir pelo tempo de porta aberta ("+hvpTempo(P)+" s).",sug:true},
+    {o:"iVMS-4200",p:"Muitas TAGs de uma vez: emissão em lote no iVMS-4200.",f:"M 6.4.6"},
+    {o:"Navegador do módulo",p:"Sem o iVMS também dá: Pessoa → + Adicionar, preencha os dados e use + Adicionar cartão.",f:"N 6.4"},
+    {o:"Navegador do módulo",p:"Pessoa com prazo: no cadastro, desligue Usuário efetivo por longo prazo e coloque a data e hora de início e de fim.",f:"N 6.4",sug2:"exemplos de uso"},
+    {o:"Navegador do módulo",p:"Horário de entrada: Controle de acesso → Agenda de horário → Agenda de acesso → + Adicionar e arraste os horários válidos. Depois escolha essa agenda na permissão de porta da pessoa.",f:"N 6.7.14 · N 6.4"},
+    {o:"Navegador do módulo",p:"Feriado: Agenda de feriado → + Adicionar. O feriado tem prioridade sobre a agenda normal.",f:"N 6.7.14"},
     ...(P.tags.some(t=>t.ini||t.fim||t.hor)?[{p:"Neste projeto há TAGs com prazo ou horário: veja a tabela no fim da folha."}]:[]),
     {p:P.tags.length?("Lista deste projeto: "+P.tags.length+" TAG"+(P.tags.length>1?"s":"")+" (tabela no fim da folha)."):"Nenhuma TAG listada ainda neste projeto."}
   ]);
   const cel=[];
   if(P.app){
-    cel.push({p:"No monitor principal: Configurações → Serviço Hik-Connect. Ative e anote o código de verificação.",f:"G 1.8"});
-    cel.push({p:"Desvio para o celular depois de "+hvpDesvio(P)+" s tocando sem atender (o guia aceita de 0 a "+HVP_LIM.desvioMax+" s).",f:"G 1.5"});
+    cel.push({o:"Tela do monitor principal",p:"Configurações → Serviço Hik-Connect: ative e anote o código de verificação.",f:"G 1.8"});
+    cel.push({o:"Celular do cliente",p:"Instale o Hik-Connect, crie a conta do cliente e toque em + para adicionar o aparelho: leia o código QR do monitor ou digite o número de série e o código de verificação.",sug:true,prov:"nomes dos botões do app"});
+    cel.push({o:"Tela do monitor principal",p:"Desvio para o celular depois de "+hvpDesvio(P)+" s tocando sem atender (o guia aceita de 0 a "+HVP_LIM.desvioMax+" s).",f:"G 1.5"});
     cel.push({p:"O aplicativo atende um celular por vez.",f:"M 6.5.1"});
     cel.push({p:"Família no app: o dono da conta compartilha o aparelho com outras contas Hik-Connect, até 10 por canal, escolhendo o que cada uma pode fazer (atender, abrir a porta, ver histórico).",f:"ficha do Hik-Connect V6.7.0",sug2:"exemplos de permissão"});
     cel.push({p:"Celular do cliente: Android 6.0 ou mais novo, ou iOS 11.0 ou mais novo.",f:"ficha do Hik-Connect V6.7.0"});
     cel.push({p:"Cadastre o porteiro na conta do próprio cliente, não na sua: depois é só ele compartilhar com a família.",sug:true});
+    cel.push({o:"Celular do cliente",p:"Teste com o celular no 4G, fora do Wi-Fi da casa: chame do módulo, atenda e abra a porta pelo app.",sug:true});
     sec("Celular do cliente",cel);
   }
   if(E.id!=="kb8113") sec("Integrar com outros sistemas",[
@@ -179,10 +197,10 @@ function hvpPassos(P){
   ]);
   if(P.facial) G[G.length-1].link="k1t342mfx:fc1210t";
   sec("Se o programa do computador não abrir",[
-    {p:"Monitor e extensões se configuram inteiros pela própria tela (passos acima). Só as TAGs precisam do iVMS-4200.",f:"G"},
-    {p:"Caminho da Hikvision do Brasil: no Batch Config, adicione o monitor com a senha dele e abra Group Network Settings. Main Door Station = "+I.externo+", tipo Villa Door Station.",f:"BR"},
-    {p:"No navegador do módulo externo: Intercom → Session Settings. Main Station IP = "+I.monitores[0].ip+" e Private Server IP = 0.0.0.0.",f:"BR"},
-    {p:"Se a chamada falhar, mude o botão para Call Management Center.",f:"BR · M 5.3.7"}
+    {o:"Tela do monitor",p:"Monitor e extensões se configuram inteiros pela própria tela (passos acima). Só as TAGs precisam do iVMS-4200.",f:"G"},
+    {o:"Batch Config (computador)",p:"Caminho da Hikvision do Brasil: no Batch Config, adicione o monitor com a senha dele e abra Group Network Settings. Main Door Station = "+I.externo+", tipo Villa Door Station.",f:"BR"},
+    {o:"Navegador do módulo",p:"Intercom → Session Settings. Main Station IP = "+I.monitores[0].ip+" e Private Server IP = 0.0.0.0.",f:"BR"},
+    {o:"Navegador do módulo",p:"Se a chamada falhar, mude o botão para Call Management Center.",f:"BR · M 5.3.7"}
   ]);
   sec("Teste de entrega",[
     {p:"Chame do módulo externo e confira que "+(n>1?"os "+n+" monitores tocam":"o monitor toca")+"."},
@@ -213,9 +231,12 @@ function hvpPassos(P){
 }
 
 function hvpFonteTxt(it){
-  if(it.sug) return "sugestão da Giba";
+  const pv=it.prov?" · "+it.prov+": provável, confira na tela":"";
+  if(it.c) return "tela do iVMS-4200 em português, conferida na bancada"+(it.f?" · fonte "+it.f:"")+pv;
+  if(it.sug) return "sugestão da Giba"+pv;
+  if(it.prov&&!it.f) return pv.slice(3);
   if(!it.f) return "";
-  return "fonte "+it.f+(it.sug2?" · "+it.sug2+": sugestão da Giba":"");
+  return "fonte "+it.f+(it.sug2?" · "+it.sug2+": sugestão da Giba":"")+pv;
 }
 function hvpMateriais(P){
   const n=P.monitores.length, l=[], M=hvpMon(P);
@@ -305,7 +326,7 @@ function renderHvp(v,b){
     <button class="chip cbtn" data-relproj="hvp">✓ Relatório de entrega</button></div>
     <h2>Roteiro de configuração</h2>
     ${passos.map(s=>`<div class="block"><div class="block-t">${esc(s.t)}</div>
-      ${s.itens.map(it=>`<p class="porque">• ${esc(it.p)}${hvpFonteTxt(it)?` <span style="color:var(--muted,#8992A0);font-size:13px">(${esc(hvpFonteTxt(it))})</span>`:""}</p>`).join("")}
+      ${s.itens.map((it,k)=>`<p class="porque"><b>${k+1}.</b> ${it.o?`<b>${esc(it.o)}:</b> `:""}${esc(it.p)}${hvpFonteTxt(it)?` <span style="color:var(--muted,#8992A0);font-size:13px">(${esc(hvpFonteTxt(it))})</span>`:""}</p>`).join("")}
       ${s.link?`<button class="chip cbtn" data-lgr="${esc(s.link)}">⇄ Ver a ligação borne a borne</button>`:""}</div>`).join("")}
     <div class="block warn"><div class="block-t">De onde vem</div>
       <p class="porque">${Object.keys(HVP_FONTES).map(k=>esc(k+" = "+HVP_FONTES[k])).join("<br>")}</p>
@@ -331,7 +352,7 @@ function hvpFolha(P){
       ${I.externo2?`<tr><td>Módulo externo 2</td><td>${esc(P.ext2nome||"Portão")}</td><td>${esc(I.externo2)}</td>${P.wifi?`<td>${esc(I.externo2Wifi||"—")}</td>`:""}</tr>`:""}
       <tr><td>Roteador</td><td></td><td>${esc(I.gw)}</td></tr>
     </table>
-    ${passos.map(s=>`<h2>${esc(s.t)}</h2><ol>${s.itens.map(it=>`<li>${esc(it.p)}${hvpFonteTxt(it)?` <span style="color:#555;font-size:9pt">(${esc(hvpFonteTxt(it))})</span>`:""}</li>`).join("")}</ol>`).join("")}
+    ${passos.map(s=>`<h2>${esc(s.t)}</h2><ol>${s.itens.map(it=>`<li>${it.o?"<b>"+esc(it.o)+":</b> ":""}${esc(it.p)}${hvpFonteTxt(it)?` <span style="color:#555;font-size:9pt">(${esc(hvpFonteTxt(it))})</span>`:""}</li>`).join("")}</ol>`).join("")}
     ${P.tags.length?`<h2>TAGs</h2><table style="border-collapse:collapse;width:100%;font-size:11pt">
       <tr><th style="text-align:left;border-bottom:1px solid #999">#</th><th style="text-align:left;border-bottom:1px solid #999">Pessoa</th><th style="text-align:left;border-bottom:1px solid #999">Número da TAG</th><th style="text-align:left;border-bottom:1px solid #999">Validade e horário</th></tr>
       ${P.tags.map((t,i)=>`<tr><td>${i+1}</td><td>${esc(t.nome||"")}</td><td>${esc(t.num||"")}</td><td>${esc(hvpValTxt(t))}</td></tr>`).join("")}</table>`:""}
