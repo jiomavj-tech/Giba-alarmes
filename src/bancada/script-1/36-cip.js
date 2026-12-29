@@ -184,7 +184,7 @@ function cipClique(e){
     el.textContent="Salvo ✓"; cipSalvarAtual(); return;}
   else if(d.cip){const area=document.getElementById("lig-print");
     if(area){area.innerHTML=cipFolha(P); const t0=document.title;
-      document.title="Projeto câmeras IP"+(P.cliente?" - "+P.cliente:""); window.print(); document.title=t0;}
+      document.title="Projeto câmeras IP"+(P.cliente?" - "+P.cliente:""); imprimir(); document.title=t0;}
     return;}
   else if(d.cix){S.cip=cipNovo(); S.tela="home";}
   else if(d.cio){const p=cipLista().find(x=>x.id===d.cio); if(p){S.cip=JSON.parse(JSON.stringify(p)); S.tela="home";}}

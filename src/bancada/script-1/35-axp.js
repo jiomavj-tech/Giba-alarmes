@@ -204,7 +204,7 @@ function axpClique(e){
     el.textContent="Salvo ✓"; axpSalvarAtual(); return;}
   else if(d.axp){const area=document.getElementById("lig-print");
     if(area){area.innerHTML=axpFolha(P); const t0=document.title;
-      document.title="Projeto alarme AX PRO"+(P.cliente?" - "+P.cliente:""); window.print(); document.title=t0;}
+      document.title="Projeto alarme AX PRO"+(P.cliente?" - "+P.cliente:""); imprimir(); document.title=t0;}
     return;}
   else if(d.axx){S.axp=axpNovo(); S.tela="home";}
   else if(d.axo){const p=axpLista().find(x=>x.id===d.axo); if(p){S.axp=JSON.parse(JSON.stringify(p)); S.tela="home";}}

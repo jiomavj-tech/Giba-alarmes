@@ -61,7 +61,7 @@ function relImprimir(r,fotos){
   const area=document.getElementById("lig-print"); if(!area) return;
   area.innerHTML=relPdfHTML(r,fotos); const t0=document.title;
   document.title="Relatório de entrega "+String(r.cliente||"").replace(/[\\/:*?"<>|]+/g," ").trim();
-  window.print(); document.title=t0;
+  imprimir(); document.title=t0;
 }
 document.addEventListener("click",e=>{
   const el=e.target.closest("[data-relpdf],[data-relpdfsalvo],[data-rfcapa],[data-rftira]"); if(!el) return;

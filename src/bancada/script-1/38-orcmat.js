@@ -103,7 +103,7 @@ document.addEventListener("click",e=>{
   if(!S.orcItens.length&&!(ORC.horas&&PRECOS.horaValor)){ el.textContent="Sem itens"; return; }
   const area=document.getElementById("lig-print"); if(!area) return;
   area.innerHTML=orcFolha(); const t0=document.title, cli=lsGet("orc_cliente","")||"";
-  document.title="Orçamento Giba Soluções"+(cli?" - "+cli:""); window.print(); document.title=t0;
+  document.title="Orçamento Giba Soluções"+(cli?" - "+cli:""); imprimir(); document.title=t0;
 });
 document.addEventListener("change",e=>{
   const t=e.target; if(!t||t.id!=="orc_cliente") return;

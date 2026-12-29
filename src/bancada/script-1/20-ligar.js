@@ -181,7 +181,7 @@ function ligClique(e){
     const r=ligAchaChave(d.lgp), area=document.getElementById("lig-print");
     if(r&&area){ area.innerHTML=ligFolha(r);
       const t0=document.title; document.title="Ligacao "+ligCurto(r.A)+" - "+ligCurto(r.B);
-      window.print(); document.title=t0; }
+      imprimir(); document.title=t0; }
     return;
   }
   else if(d.lgt){

@@ -358,7 +358,7 @@ function hvpClique(e){
     el.textContent="Salvo ✓"; hvpSalvarAtual(); return;}
   else if(d.hvp){const area=document.getElementById("lig-print");
     if(area){area.innerHTML=hvpFolha(P); const t0=document.title;
-      document.title="Projeto video porteiro"+(P.cliente?" - "+P.cliente:""); window.print(); document.title=t0;}
+      document.title="Projeto video porteiro"+(P.cliente?" - "+P.cliente:""); imprimir(); document.title=t0;}
     return;}
   else if(d.hvx){S.hvp=hvpNovo(); S.tela="home";}
   else if(d.hvo){const p=hvpLista().find(x=>x.id===d.hvo); if(p){S.hvp=JSON.parse(JSON.stringify(p)); S.tela="home";}}
