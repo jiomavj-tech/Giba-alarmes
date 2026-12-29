@@ -24,8 +24,8 @@ const FAMILIAS = [
 {id:"axpro", marca:"Hikvision", nome:"Central Hikvision AX PRO", cor:"t-hik",
  modelos:"AX PRO série 64 e 96",
  tipo:"Totalmente sem fio, Tri-X bidirecional",
- base:{"Zonas com fio":"Não possui na central — depende de módulo transmissor",
+ base:{"Zonas com fio":"Não possui na central: entram pelo transmissor DS-PM1-I1-WB ou pela entrada com fio do contato DS-PDMC-EG2-WB(B)",
    "Tipos de zona":"11, incluindo Fire, Gas, Panic, Timeout e Keyswitch",
-   "Câmera vinculada":"Sim, câmera IP vinculada à zona","Saída":"Depende de módulo de saída sem fio",
+   "Câmera vinculada":"Sim, câmera IP vinculada à zona","Saída":"Relé sem fio DS-PM1-O1L-WB (36 Vcc, 5 A)",
    "Configuração":"Hik-Partner Pro e Hik-Connect, sem endereço numérico"}}
 ];
