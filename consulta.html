@@ -9386,7 +9386,11 @@ function hvpPassos(P){
     {p:"O "+E.nome+" não faz reconhecimento facial: o manual só fala em detectar rosto na imagem.",f:"M 5.3.1"},
     {p:"Para abrir pelo rosto, use um terminal facial ligado na mesma fechadura, ou troque por um porteiro facial da Hikvision (linha DS-KD9633). Confira a ficha do modelo antes de orçar.",sug:true},
     {p:"Exemplo de terminal: DS-K1T342MFX. Guarda 1.500 rostos, 3.000 digitais e 3.000 cartões M1 de 13,56 MHz, reconhece de 0,3 a 1,5 m, é IP65 e usa 12 Vdc 1 A. O datasheet não diz quanto a saída de fechadura aguenta.",f:"datasheet DS-K1T342MFX (Hikvision, 06/05/2026)"},
-    {p:"Terminal facial e porteiro na mesma porta: ligue os dois contatos no botão de uma fonte com temporizador (ex.: CS FC 1210T), que alimenta o eletroímã.",sug:true}
+    {p:"Terminal facial e porteiro na mesma porta: ligue os dois contatos no botão de uma fonte com temporizador (ex.: CS FC 1210T), que alimenta o eletroímã.",sug:true},
+    {o:"Tela do terminal facial",p:"Para entrar no menu, segure o dedo na tela inicial por 3 segundos e entre com a senha de administrador.",f:"manual do DS-K1T670 (Hikvision), Login",prov:"nomes de tela no DS-K1T342, cujo manual não abriu"},
+    {o:"Tela do terminal facial",p:"Toque em User e depois no +. Em ID, digite um número de cadastro (até 32 caracteres, sem começar com 0 e sem repetir). Em Name, digite o nome.",f:"manuais do DS-K1T606 e DS-K1T670 (Hikvision), Add Face Picture",prov:"nomes de tela no DS-K1T342, cujo manual não abriu"},
+    {o:"Tela do terminal facial",p:"Toque em Face Picture e peça para a pessoa olhar para a câmera com o rosto dentro do contorno. São 15 segundos para capturar. A foto aparece no canto de cima: toque em Save, ou em Try Again para repetir.",f:"manual do DS-K1T606 (Hikvision), Add Face Picture",prov:"nomes de tela no DS-K1T342, cujo manual não abriu"},
+    {o:"Tela do terminal facial",p:"Deixe Administrator Permission desligado para morador comum (ele só abre a porta); ligado só para quem pode mexer no menu. Toque no ícone de salvar.",f:"manual do DS-K1T606 (Hikvision), Add Face Picture",prov:"nomes de tela no DS-K1T342, cujo manual não abriu"}
   ]);
   if(P.facial) G[G.length-1].link="k1t342mfx:fc1210t";
   sec("Se o programa do computador não abrir",[
