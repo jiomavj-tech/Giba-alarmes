@@ -185,6 +185,7 @@ const REF={
       <tr><td>Fraco</td><td class="v">60–80</td><td>Vermelho</td><td>Não recomendado, mas funciona</td></tr>
       <tr><td>Inválido</td><td class="v">0–59</td><td>Vermelho piscando</td><td>Não instalar</td></tr>
     </table></div>
+    <p class="foot">Escala acima: manual v1.2.7. O manual v1.2.9 (2023) usa outra escala: forte 66 ou mais (verde, instalar), médio 50–65 (amarelo, não recomendado), fraco 40–49 (vermelho, não instalar), inválido abaixo de 40 (vermelho piscando). Confira a cor que o app mostra; acima de 80 passa nas duas.</p>
     <h3>Regras de instalação</h3>
     <div class="tbl"><table>
       <tr><th>Regra</th></tr>

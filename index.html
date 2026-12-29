@@ -664,7 +664,7 @@ const CATS_AX={
     1:{t:"Zona offline",sev:"crit",m:["Bateria do detector (subtensão)","Sinal do detector (RSSI) no local","Obstáculos novos: portas, metal"],s:["Trocar a bateria do detector","Aproximar a central ou instalar um repetidor entre ela e o periférico","Seguir as regras de instalação: longe de metal, fora do chão, 50 cm livres em volta, de preferência na vertical"],r:"A.3.1 e 1.2–1.3"},
     2:{t:"Tamper na zona",sev:"warn",m:["Tampa do detector e botão de tamper"],s:["Fechar o detector de modo que o botão de tamper fique pressionado"],r:"A.3.2"},
     3:{t:"Zona disparada / com falha",sev:"warn",m:["Estado da zona no app"],s:["Reiniciar (resetar) o detector","Detectores de movimento: conferir o modo de restauração automática"],r:"A.3.3 e 5.3.1"},
-    4:{t:"Sinal fraco do periférico",sev:"warn",m:["RSSI do periférico (aba Testes): acima de 120 verde, 81–120 amarelo, 60–80 vermelho, abaixo de 60 vermelho piscando"],s:["Instalar só com sinal acima de 80; o ideal é 120 ou mais","Não cobrir o detector com a mão durante o teste de sinal","Instalar um repetidor ou mudar a posição"],r:"cap. 2 (RSSI) e 1.2"},
+    4:{t:"Sinal fraco do periférico",sev:"warn",m:["RSSI do periférico (aba Testes). Manual v1.2.7: acima de 120 verde, 81–120 amarelo, 60–80 vermelho, abaixo de 60 vermelho piscando. Manual v1.2.9 (2023): 66 ou mais verde, 50–65 amarelo, 40–49 vermelho, abaixo de 40 vermelho piscando"],s:["Instalar só com sinal acima de 80, que passa nas duas escalas; na dúvida, vale a cor que o app mostra","Não cobrir o detector com a mão durante o teste de sinal","Instalar um repetidor ou mudar a posição"],r:"cap. 2 (RSSI) e 1.2"},
     5:{t:"Interferência de RF (jamming)",sev:"warn",m:["Aparelhos de rádio perto da central ou dos periféricos"],s:["Afastar a fonte de interferência ou reposicionar a central","Ajustar a sensibilidade de detecção de jamming"],r:"5.3.1 (Jamming Sensitivity)"},
     6:{t:"Sirene com falha",sev:"crit",m:["Status da sirene no app","Sinal e bateria da sirene"],s:["Corrigir a sirene: ela impede armar sem forçar"],r:"6.1"},
     7:{t:"Controle (keyfob) com bateria baixa",sev:"info",m:["Bateria do controle"],s:["Trocar a bateria: ela impede armar sem forçar"],r:"6.1"}
@@ -1465,8 +1465,10 @@ const RULES4010={
   ab:v=>near(v,120),agnd:v=>near(v,2500),bgnd:v=>near(v,2500)
 };
 function near(v,ref){const d=Math.abs(v-ref)/ref;return d<=0.2?["ok","Perto da referência de "+ref+" Ω."]:d<=0.5?["warn","Afastado da referência de "+ref+" Ω. Repetir a medição com a central totalmente desligada."]:["crit","Muito longe de "+ref+" Ω. O tutorial manda encaminhar o equipamento à assistência técnica Intelbras."];}
-const MEASAX=[{id:"rssi",label:"Sinal do periférico (RSSI)",unit:"",ph:"120",hint:"Valor mostrado no app para o detector ou sirene. Instale com mais de 80; o ideal é 120 ou mais."}];
-const RULESAX={rssi:v=>v>120?["ok","Forte (verde): pode instalar."]:v>=81?["ok","Médio (amarelo): pode instalar."]:v>=60?["warn","Fraco (vermelho): funciona, mas não é recomendado instalar aí."]:["crit","Inválido (vermelho piscando): não instale aí, não funciona direito."]};
+const MEASAX=[{id:"rssi",label:"Sinal do periférico (RSSI)",unit:"",ph:"90",hint:"Valor mostrado no app para o detector ou sirene. O manual do AX PRO mudou a escala entre as versões; o teste usa a mais exigente das duas e pede para conferir a cor no app."}];
+// Duas escalas do manual: v1.2.7 (forte >120, médio 81–120, fraco 60–80, inválido <60) e v1.2.9 de 2023 (forte ≥66, médio 50–65, fraco 40–49, inválido <40).
+// A regra só aprova o que as duas aprovam.
+const RULESAX={rssi:v=>v>80?["ok",v>120?"Forte nas duas versões do manual: pode instalar.":"Pode instalar: forte na versão 1.2.9 do manual e médio na 1.2.7."]:v>=66?["warn","Depende da versão do painel: forte na 1.2.9, fraco na 1.2.7. Olhe a cor no app: verde pode instalar; vermelho, mude o painel de lugar ou ponha repetidor."]:v>=50?["warn","Não recomendado nas duas versões do manual (médio na 1.2.9, fraco ou inválido na 1.2.7). Mude o painel de lugar ou ponha repetidor."]:["crit","Fraco ou inválido nas duas versões do manual: não instale aí."]};
 function measList(){
   if(curModelId()=="axpro")return MEASAX;
   if(isFlat())return FLAT[curModelId()].meas;
@@ -1898,6 +1900,7 @@ const REF={
       <tr><td>Fraco</td><td class="v">60–80</td><td>Vermelho</td><td>Não recomendado, mas funciona</td></tr>
       <tr><td>Inválido</td><td class="v">0–59</td><td>Vermelho piscando</td><td>Não instalar</td></tr>
     </table></div>
+    <p class="foot">Escala acima: manual v1.2.7. O manual v1.2.9 (2023) usa outra escala: forte 66 ou mais (verde, instalar), médio 50–65 (amarelo, não recomendado), fraco 40–49 (vermelho, não instalar), inválido abaixo de 40 (vermelho piscando). Confira a cor que o app mostra; acima de 80 passa nas duas.</p>
     <h3>Regras de instalação</h3>
     <div class="tbl"><table>
       <tr><th>Regra</th></tr>
