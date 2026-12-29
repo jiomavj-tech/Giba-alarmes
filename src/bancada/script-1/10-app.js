@@ -1,4 +1,15 @@
 // Lê número digitado do jeito brasileiro: "2,50", "1.200,50", "1.200", "R$ 35" ou "35.5".
+// Texto do manual com "1. ... 2. ..." ou "Pergunta 1: ... Resposta: ..." corrido vira lista ou parágrafos.
+function textoEmPassos(t){
+  t=String(t||"");
+  if(/(^|\s)1\.\s\S/.test(t)&&/\s2\.\s\S/.test(t)){
+    const partes=t.split(/(?:^|\s)(?=\d{1,2}\.\s\S)/).map(x=>x.trim()).filter(Boolean);
+    const ini=/^\d{1,2}\.\s/.test(partes[0])?"":partes.shift();
+    return (ini?`<p class="porque">${esc(ini)}</p>`:"")+`<ol class="porque">${partes.map(x=>`<li>${esc(x.replace(/^\d{1,2}\.\s/,""))}</li>`).join("")}</ol>`;
+  }
+  if(/Pergunta \d+:/.test(t)) return t.split(/\s(?=Pergunta \d+:|Resposta:)/).map(x=>`<p class="porque">${/^(Pergunta \d+:|Resposta:)/.test(x)?x.replace(/^(Pergunta \d+:|Resposta:)(.*)$/,(m,a,b)=>"<b>"+esc(a)+"</b>"+esc(b)):esc(x)}</p>`).join("");
+  return `<p class="porque">${esc(t)}</p>`;
+}
 function numBR(v){
   let t=String(v==null?"":v).replace(/R\$|\s/g,"");
   if(t.includes(",")) t=t.replace(/\./g,"").replace(",",".");
@@ -1829,7 +1840,7 @@ function renderAlarme(v,b){
     leds(0,"p",0,0,f.nome+" · caso específico");
     v.innerHTML=`<div class="hd"><div class="eyebrow">${esc(f.nome)}</div><h3>${esc(x.t)}</h3></div>
       ${x.fig?`<div class="fig">${x.fig}</div>`:""}
-      <div class="block"><div class="block-t">O que o manual diz</div><p class="porque">${esc(x.p)}</p></div>
+      <div class="block"><div class="block-t">O que o manual diz</div>${textoEmPassos(x.p)}</div>
       ${x.tab?`<h2>${esc(x.tabT||"Números")}</h2>
         <div class="block"><table class="tb">${x.tab.map((r,ri)=>
           `<tr>${r.map(c=>ri===0?`<th>${esc(c)}</th>`:`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table></div>`:""}

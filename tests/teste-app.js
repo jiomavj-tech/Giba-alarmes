@@ -345,6 +345,8 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
       && txt.includes("Delay Zone") && txt.includes("Follow Zone") && txt.includes("Entry Delay Time em 30 s") && txt.includes("Exit Delay Time em 40 s") && txt.includes("Casa X")
       && tt.indexOf("Entrega") === tt.length - 1, "AX PRO: passo a passo no celular com tipo de zona do app, tempos, Wi-Fi e entrega ao cliente");
     ok(w.eval('axpFonteTxt({f:"U 5.1.1",prov:"desenho do ícone"})').includes("provável, confira na tela"), "AX PRO: nome não confirmado aparece como provável"); }
+  { const h = w.eval('textoEmPassos("1. Evite metal. 2. Evite o chão. 3. Vertical.")'), q = w.eval('textoEmPassos("Pergunta 1: por quê? Resposta: veja. Pergunta 2: e agora? Resposta: troque.")');
+    ok((h.match(/<li>/g) || []).length === 3 && h.includes("<li>Evite metal.</li>") && (q.match(/<p /g) || []).length === 4 && q.includes("<b>Resposta:</b>"), "Texto do manual corrido vira lista numerada e perguntas separadas"); }
   ok(w.eval('axpPassos(S.axp)[0].t').startsWith("Na visita") && w.eval('cipPassos(cipNovo())[0].t').startsWith("Na visita"), "AX PRO e câmeras: roteiro começa pelas perguntas da visita");
 
   // ── Projeto de câmeras IP (Hikvision) ──
