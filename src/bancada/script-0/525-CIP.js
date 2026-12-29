@@ -12,3 +12,12 @@ const CIP_LIM={tbPorHd:16, alarmeIn:4, alarmeOut:1, perimetro4mp:2, perimetro8mp
 const CIP_SUG={wCamera:12.95, mbpsCamera:4, caboMax:100, folgaPoe:0.8};
 // Limites da norma na ponta da câmera: PoE (IEEE 802.3af) 12,95 W; PoE+ (IEEE 802.3at) 25,5 W.
 const CIP_NORMA={af:12.95, at:25.5};
+// Câmeras para escolher na lista: consumo máximo em PoE pela ficha oficial (é o PoE do gravador que alimenta).
+const CIP_CAMS=[
+ {id:"1123g3",  nome:"DS-2CD1123G3-LIU (dome 2 MP)",                 w:7.5, poe:"802.3af classe 3", f:"Datasheet DS-2CD1123G3-LIU (Hikvision, 14/05/2026)"},
+ {id:"3043g2",  nome:"DS-2CD3043G2-IU (bullet 4 MP)",                w:7.5, poe:"802.3af classe 3", f:"Datasheet DS-2CD3043G2-IU (Hikvision, 20/01/2026)"},
+ {id:"3023g2sl",nome:"DS-2CD3023G2-LIU/SL (2 MP com luz e som)",      w:16,  poe:"802.3at classe 4", f:"Datasheet DS-2CD3023G2-LIU/SL (Hikvision, 05/01/2026)"},
+ {id:"2023g2",  nome:"DS-2CD2023G2-LI2U/SRB (2 MP com luz e som)",    w:16,  poe:"802.3at classe 4", f:"Datasheet DS-2CD2023G2-LI2U/SRB (Hikvision, 05/01/2026)"},
+ {id:"2346g3",  nome:"DS-2CD2346G3-IZS2UY/SL (4 MP varifocal, luz e som)", w:18, poe:"802.3at classe 4", f:"Datasheet DS-2CD2346G3-IZS2UY/SL (Hikvision, 15/08/2025)"}
+];
+function cipCam(id){ return CIP_CAMS.find(x=>x.id===id)||null; }

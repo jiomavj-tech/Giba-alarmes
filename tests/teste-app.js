@@ -355,6 +355,16 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
   ok(w.eval("S.mod") == "alarme", "AX PRO: abre o diagnóstico do AX PRO");
   w.location.hash = "#mod=home:home"; w.eval("abrirAtalho();render();");
   ok(d.querySelector('[data-go="cip:home"]'), "Câmeras IP: atalho na tela inicial da Bancada");
+  { // Modelo da câmera na lista preenche o consumo pela ficha oficial e entra no material.
+    w.eval('S.cip=cipNovo();S.cip.nvr="k2_8p";S.cip.cams=[{nome:"Frente"},{nome:"Fundos"},{nome:"Lado"}];');
+    w.location.hash = "#mod=cip:home"; w.eval("abrirAtalho();render();");
+    const sel = i => d.querySelector('[data-cicmod="' + i + '"]');
+    sel(0).value = "2346g3"; sel(0).dispatchEvent(new w.Event("change", { bubbles: true }));
+    sel(1).value = "1123g3"; sel(1).dispatchEvent(new w.Event("change", { bubbles: true }));
+    sel(2).value = "1123g3"; sel(2).dispatchEvent(new w.Event("change", { bubbles: true }));
+    const mat = w.eval("cipMateriais(S.cip)").join(" | ");
+    ok(w.eval("S.cip.cams[0].w") === "18" && w.eval("S.cip.cams[1].w") === "7,5" && mat.includes("2 câmera(s) IP DS-2CD1123G3-LIU") && mat.includes("1 câmera(s) IP DS-2CD2346G3-IZS2UY/SL")
+      && d.getElementById("view").textContent.includes("PoE+ (IEEE 802.3at): Frente") && d.getElementById("view").textContent.includes("14/05/2026"), "Câmeras IP: modelo da lista preenche o consumo da ficha e agrupa o material"); }
   { // Material do projeto de câmeras vai para o orçamento, com preço de Meus preços quando o nome bate.
     w.eval('S.orcItens=[];lsSet("orc_rascunho",[]);PRECOS.itens=[{nome:"câmera ip",preco:350},{nome:"Conector RJ-45",preco:2.5}];');
     w.eval('S.cip=cipNovo();S.cip.nvr="k1_4p";S.cip.hd=1;S.cip.hdTb="2";S.cip.cams=[{nome:"Frente",m:"40"},{nome:"Fundos",m:"60"}];');
