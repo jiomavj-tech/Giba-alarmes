@@ -432,6 +432,12 @@ const APARELHOS=[
    efeito:"a câmera gera um evento (por exemplo, laço ou sensor de presença do veículo)",
    obs:"2 entradas. A ficha não dá o tipo nem os limites: use contato seco."}]},
 
+{id:"pdmceg2", tipo:"modulo", marca:"Hikvision", nome:"DS-PDMC-EG2-WB(B) (contato magnético do AX PRO com entrada com fio)", aux:null,
+ fonte:"Datasheet DS-PDMC-EG2-WB(B) (Hikvision, 11/11/2025)", saidas:[],
+ entradas:[{id:"in",nome:"Entrada com fio (Alarm Input)",tipo:"zona",doc:[],
+   resistor:"A ficha do DS-PDMC-EG2-WB(B) não fala de resistor de fim de linha: comece com o contato direto e teste na bancada antes de instalar.",
+   efeito:"o contato manda o disparo sem fio para a central AX PRO",
+   obs:"Pela ficha, a entrada com fio aceita NF, NA ou contagem de pulsos. 433 MHz, 1,2 km em campo aberto, 1 pilha CR123A (até 5 anos em repouso). A central tem que ser de 433 MHz."}]},
 {id:"pm1i1wb", tipo:"modulo", marca:"Hikvision", nome:"DS-PM1-I1-WB (transmissor sem fio do AX PRO, 433 MHz)",
  aux:null,
  fonte:"Datasheet DS-PM1-I1-WB V1.0 (Hikvision, 03/2023) e manual UD23557B-A",

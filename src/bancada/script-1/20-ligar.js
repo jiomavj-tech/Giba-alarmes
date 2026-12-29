@@ -33,7 +33,8 @@ function ligReceitas(){
    {t:"Alarme Hikvision abre o portão pelo app (relé sem fio)", a:"pm1o1lwb", b:"cp1001"},
    {t:"Cerca Intelbras dispara o alarme Hikvision AX PRO (transmissor sem fio)", a:"elc6012", b:"pm1i1wb"},
    {t:"Monitor Hikvision abre o portão da garagem (relé do monitor)", a:"kh6320", b:"cp1001"},
-   {t:"Alarme Hikvision abre o eletroímã pela fonte (relé sem fio)", a:"pm1o1lwb", b:"fc1210t"}
+   {t:"Alarme Hikvision abre o eletroímã pela fonte (relé sem fio)", a:"pm1o1lwb", b:"fc1210t"},
+   {t:"Cerca Intelbras no contato magnético do AX PRO (entrada com fio)", a:"elc6012", b:"pdmceg2"}
   ];
 }
 function ligSelect(sel,id,rotulo){
