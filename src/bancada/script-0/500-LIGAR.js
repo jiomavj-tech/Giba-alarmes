@@ -66,15 +66,16 @@ const APARELHOS=[
 
 {id:"amt8000", tipo:"central", marca:"Intelbras", nome:"AMT 8000 (sem fio)",
  aux:null,
- fonte:"Manual AMT 8000 (rev. 09/20), item 3.9 (TX 8000), e manual do atuador PGM 8000 (Intelbras, 02-25), itens 2, 4, 6 e 7",
+ fonte:"Manual AMT 8000 (rev. 09/20), itens 3.9 (TX 8000) e 6.2 (cadastro), e manual do atuador PGM 8000 (Intelbras, 02-25), itens 2, 4, 6 e 7",
  saidas:[
   {id:"pgm8000",nome:"Atuador sem fio PGM 8000",tipo:"rele",v:null,i:null,doc:["carga"],
    quando:"o atuador PGM 8000 aciona (evento, teclado ou app)",
-   obs:"Pelo manual do PGM 8000 (02-25): relé de 10 A em 125 ou 250 Vac, alimentação de 100 a 240 Vac ou 12 a 24 Vdc (fonte não acompanha), até 1.000 m da central em campo aberto, até 16 atuadores. O manual não dá a corrente do contato em corrente contínua: para fechadura ou carga de 12 V, aqui ele entra só como comando. Na falta de energia a saída desliga; a bateria CR2032 só mantém a comunicação. Eventos: senha, arme, desarme, pânico, incêndio, abertura da zona 1, controle remoto, horário e outros."}],
+   obs:"Pelo manual do PGM 8000 (02-25): relé de 10 A em 125 ou 250 Vac, alimentação de 100 a 240 Vac ou 12 a 24 Vdc (fonte não acompanha), até 1.000 m da central em campo aberto, até 16 atuadores. Cadastro pelo teclado da AMT 8000: Enter + 623 + número do atuador (01 a 16) + Enter e acione o atuador (manual da central, item 6.2). O manual não dá a corrente do contato em corrente contínua: para fechadura ou carga de 12 V, aqui ele entra só como comando. Na falta de energia a saída desliga; a bateria CR2032 só mantém a comunicação. Eventos: senha, arme, desarme, pânico, incêndio, abertura da zona 1, controle remoto, horário e outros."}],
  entradas:[
   {id:"tx8000",nome:"Transmissor universal TX 8000",tipo:"zona",doc:["rele"],
    efeito:"a central recebe o evento como se fosse um sensor sem fio",
-   obs:"A AMT 8000 não tem borne de zona. O contato seco (NA ou NF) entra no TX 8000, que transmite para a central."}]},
+   resistor:"O manual da AMT 8000 (item 3.9) fala só de contato seco NA ou NF no TX 8000, sem resistor de fim de linha: ligue o contato direto e teste na bancada antes de fixar.",
+   obs:"A AMT 8000 não tem borne de zona. O contato seco (NA ou NF) entra no TX 8000, que transmite para a central: bateria CR2450, 915 a 928 MHz, até 600 m em campo aberto, com tamper. Cadastro pelo teclado: Enter + 61 + número da zona (01 a 64) + Enter e acione o TX 8000 (item 6.2). LED verde: comunicação normal; laranja: parcial; vermelho: sem comunicação."}]},
 
 {id:"active20", tipo:"central", marca:"JFL", nome:"Active 20 Ultra / 20 GPRS",
  aux:{v:null,i:0.85},
