@@ -356,6 +356,7 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
     ok(x && x.passos.length >= 9 && JSON.stringify(x).includes("883") && JSON.stringify(x).includes("ESC por 3 segundos"), "JFL: Active tecla a tecla com zonas, tempos, sem fio e senhas"); }
   { const x = w.eval('FAB.jfl.extras.find(e=>e.t.startsWith("Cerca ECR 18 Plus"))');
     ok(x && x.passos.length >= 9 && JSON.stringify(x).includes("SENSIBIL") && JSON.stringify(x).includes("APRENDER"), "JFL: cerca ECR 18 Plus pelos botões"); }
+  { const n = w.eval('novidades().itens.filter(x=>x.ex)'); ok(n.length === 2 && n.every(x => w.eval('!!achaExtra(' + JSON.stringify(x.ex.split(":")[0]) + ',' + JSON.stringify(x.ex.split(":")[1]) + ')')), "Novidades: atalhos para AMT 8000 e JFL abrem o caso certo"); }
   ok(w.eval('axpPassos(S.axp)[0].t').startsWith("Na visita") && w.eval('cipPassos(cipNovo())[0].t').startsWith("Na visita"), "AX PRO e câmeras: roteiro começa pelas perguntas da visita");
 
   // ── Projeto de câmeras IP (Hikvision) ──
