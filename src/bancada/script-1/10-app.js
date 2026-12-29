@@ -2108,7 +2108,7 @@ document.addEventListener("click",e=>{
           if(p.cameras!=null) lsSet("cip_lista",soObj(p.cameras,"cams"));
           if(ehObj(p.orcamento)){
             S.orcItens=(Array.isArray(p.orcamento.itens)?p.orcamento.itens:[]).filter(ehObj).slice(0,300).map(x=>({nome:String(x.nome||"").slice(0,200),
-              preco:Math.max(0,+x.preco||0), qtd:Math.max(1,Math.min(100000,Math.round(+x.qtd||1)))})).filter(x=>x.nome);
+              preco:Math.max(0,+x.preco||0), qtd:Math.max(1,Math.min(100000,Math.round(+x.qtd||1))), ...(["hvp","axp","cip"].includes(x.de)?{de:x.de}:{})})).filter(x=>x.nome);
             lsSet("orc_rascunho",S.orcItens); lsSet("orc_cliente",String(p.orcamento.cliente||"").slice(0,200));}
           alert("Importado.");render();
         }catch(e){alert("Arquivo inválido.");}

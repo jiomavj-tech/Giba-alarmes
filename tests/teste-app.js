@@ -397,6 +397,10 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
       && ach("Conector RJ-45").qtd === 4 && ach("Conector RJ-45").preco === 2.5 && ach("Cabo de rede").qtd === 110 && ach("HD 2 TB").preco === 0,
       "Orçamento: material das câmeras entra com quantidade e preço de Meus preços");
     ok(d.getElementById("view").textContent.includes("ficaram sem preço"), "Orçamento: avisa os itens sem preço");
+    { const inp0 = d.querySelector('[data-orcpr="1"]'); inp0.value = "690"; inp0.dispatchEvent(new w.Event("change", { bubbles: true }));
+      w.location.hash = "#mod=cip:home"; w.eval("abrirAtalho();render();"); clicar(w, d.querySelector('[data-orcmat="cip"]'));
+      const it2 = w.eval("JSON.parse(JSON.stringify(S.orcItens))"), a2 = n => it2.find(x => x.nome.startsWith(n)) || {};
+      ok(a2("Câmera IP").qtd === 2 && a2("HD 2 TB").preco === 690 && it2.length === it.length, "Orçamento: levar o mesmo projeto de novo não dobra e guarda o preço digitado"); }
     const inp = d.querySelector('[data-orcpr="0"]'); inp.value = "1.290,50"; inp.dispatchEvent(new w.Event("change", { bubbles: true }));
     ok(Math.abs(w.eval("S.orcItens[0].preco") - 1290.5) < 0.001 && w.eval('lsGet("orc_rascunho")[0].preco') === 1290.5, "Orçamento: preço digitado na linha com vírgula");
     w.eval('S.hvp=hvpNovo();'); w.location.hash = "#mod=hvp:home"; w.eval("abrirAtalho();render();"); clicar(w, d.querySelector('[data-orcmat="hvp"]'));

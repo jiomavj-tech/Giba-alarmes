@@ -8522,7 +8522,7 @@ document.addEventListener("click",e=>{
           if(p.cameras!=null) lsSet("cip_lista",soObj(p.cameras,"cams"));
           if(ehObj(p.orcamento)){
             S.orcItens=(Array.isArray(p.orcamento.itens)?p.orcamento.itens:[]).filter(ehObj).slice(0,300).map(x=>({nome:String(x.nome||"").slice(0,200),
-              preco:Math.max(0,+x.preco||0), qtd:Math.max(1,Math.min(100000,Math.round(+x.qtd||1)))})).filter(x=>x.nome);
+              preco:Math.max(0,+x.preco||0), qtd:Math.max(1,Math.min(100000,Math.round(+x.qtd||1))), ...(["hvp","axp","cip"].includes(x.de)?{de:x.de}:{})})).filter(x=>x.nome);
             lsSet("orc_rascunho",S.orcItens); lsSet("orc_cliente",String(p.orcamento.cliente||"").slice(0,200));}
           alert("Importado.");render();
         }catch(e){alert("Arquivo inválido.");}
@@ -9800,13 +9800,17 @@ function orcPrecoDe(nome){
     if(b.length>=3&&a.includes(b)&&(!melhor||b.length>orcNorm(melhor.nome).length)) melhor=it; });
   return melhor;
 }
-function orcLevar(itens,origem){
-  let sem=0, n=0;
+// Levar o mesmo projeto de novo troca o que ele tinha posto (não dobra a quantidade);
+// o preço digitado antes na linha é mantido.
+function orcLevar(itens,origem,k){
+  let sem=0, n=0; const antes={};
+  S.orcItens.filter(o=>o.de===k).forEach(o=>{ if(o.preco) antes[o.nome]=o.preco; });
+  S.orcItens=S.orcItens.filter(o=>o.de!==k);
   itens.filter(x=>x.q>0).forEach(x=>{
     const ex=S.orcItens.find(o=>o.nome===x.n);
     if(ex){ ex.qtd+=x.q; if(!ex.preco) sem++; n++; return; }
-    const p=orcPrecoDe(x.n); if(!p) sem++;
-    S.orcItens.push({nome:x.n, preco:p?p.preco:0, qtd:x.q}); n++;
+    const p=antes[x.n]?{preco:antes[x.n]}:orcPrecoDe(x.n); if(!p) sem++;
+    S.orcItens.push({nome:x.n, preco:p?p.preco:0, qtd:x.q, de:k}); n++;
   });
   lsSet("orc_rascunho",S.orcItens);
   S.orcAviso={origem, n, sem};
@@ -9815,9 +9819,9 @@ function orcLevar(itens,origem){
 document.addEventListener("click",e=>{
   const el=e.target.closest("[data-orcmat]"); if(!el) return;
   const k=el.dataset.orcmat;
-  if(k==="hvp") orcLevar(orcItensHvp(hvpEstado()),"vídeo porteiro IP");
-  else if(k==="axp") orcLevar(orcItensAxp(axpEstado()),"alarme AX PRO");
-  else if(k==="cip") orcLevar(orcItensCip(cipEstado()),"câmeras IP");
+  if(k==="hvp") orcLevar(orcItensHvp(hvpEstado()),"vídeo porteiro IP",k);
+  else if(k==="axp") orcLevar(orcItensAxp(axpEstado()),"alarme AX PRO",k);
+  else if(k==="cip") orcLevar(orcItensCip(cipEstado()),"câmeras IP",k);
 });
 // Preço digitado direto na linha do orçamento.
 document.addEventListener("change",e=>{
