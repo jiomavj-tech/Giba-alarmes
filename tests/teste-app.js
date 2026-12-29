@@ -401,12 +401,15 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
   const bk = JSON.parse(w.__bk || "{}");
   ok(Array.isArray(bk.porteiros) && bk.alarmesAxpro.length >= 1 && bk.cameras.length >= 1, "Backup: exportar leva porteiro, alarme e câmeras");
   w.eval('lsSet("axp_lista",[]);lsSet("cip_lista",[]);');
+  ok(bk.orcamento && Array.isArray(bk.orcamento.itens), "Backup: exportar leva o orçamento em andamento");
+  bk.orcamento = { itens: [{ nome: "Câmera IP", preco: 350, qtd: 2 }, "lixo", { nome: "", preco: 1, qtd: 1 }, { nome: "Cabo", preco: -5, qtd: 0 }], cliente: "Cliente Bk" };
   bk.cameras.push({id:"x",cams:[null,{nome:"ok"}]}); bk.alarmesAxpro.push("lixo");
   w.confirm = () => true; w.alert = () => {};
   const inp = d.getElementById("bk_file");
   Object.defineProperty(inp, "files", { value: [new w.File([JSON.stringify(bk)], "bk.json", { type: "application/json" })] });
   clicar(w, d.querySelector('[data-bkimport]'));
   pend.push(new Promise(r => setTimeout(() => {
+    ok(JSON.stringify(w.eval("S.orcItens")) === JSON.stringify([{ nome: "Câmera IP", preco: 350, qtd: 2 }, { nome: "Cabo", preco: 0, qtd: 1 }]) && w.eval('lsGet("orc_cliente")') === "Cliente Bk", "Backup: importar devolve o orçamento e limpa item estragado");
     ok(w.eval("axpLista().length") == bk.alarmesAxpro.length - 1 && w.eval("cipLista().length") == bk.cameras.length && w.eval('cipLista().find(x=>x.id==="x").cams.length') == 1, "Backup: importar devolve os projetos Hikvision e descarta item estragado");
     r(); }, 400)));
   w.location.hash = "#mod=eu:home"; w.eval("abrirAtalho();render();");
