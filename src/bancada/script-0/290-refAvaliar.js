@@ -159,6 +159,7 @@ function refAvaliar(objId, T){
       ["A central é sem fio e não tem borne de zona para o contato do eletrificador.",
        "Ligue a saída de disparo do eletrificador (contato seco) na entrada de zona do transmissor DS-PM1-I1-WB. Ele manda o disparo sem fio para o AX PRO, que trata como zona. A ligação está em Ligar dois aparelhos.",
        "O transmissor é de 433 MHz: confira se a central é da mesma frequência. A ficha dá até 1300 m em campo aberto e 3 pilhas CR123.",
+       "Outra saída: o contato magnético DS-PDMC-EG2-WB(B) tem entrada com fio NF ou NA (ficha de 11/11/2025). Dá para ligar ali a saída da cerca e usar o próprio contato numa porta.",
        "Em muitos casos sai mais barato e confiável usar uma central com fio para o perímetro e deixar o AX PRO na área interna."],
       ["Transmissor sem fio DS-PM1-I1-WB"],
       ["O manual do transmissor não diz se a entrada é NA ou NF nem se pede resistor: ligue só contato seco e teste na bancada antes de vender."]);
