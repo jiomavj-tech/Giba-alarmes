@@ -124,10 +124,11 @@ function axpAppPassos(P,sec){
     {o:"Central",p:"A central fala Exit hotspot mode e entra no Wi-Fi. Espere a contagem terminar com Adding Completed.",f:"U 3.2.2"},
     {o:"Se não conectar",p:"Com senha e sinal bons, toque em Refresh Network e espere outra contagem. Para trocar de Wi-Fi: troque o Wi-Fi do celular, aperte o botão RESET atrás da central, espere a voz Enter hotspot mode e toque em Reload.",f:"U 3.2.2"}
   ]);
-  const zon=P.zonas.map((z,i)=>{ const t=axpTipo(z.tipo), a=P.areas.length>1?" na área "+((P.areas[z.area||0]||{}).nome||"Área "+((z.area||0)+1)):"";
-    return {o:"Zona "+(i+1),p:(z.nome||"Sem nome")+" ("+axpDispNome(z.disp||"Outro")+"): em Zone Type escolha "+(AXP_ZONA_APP[t.id]||t.t)+a+".",f:"U 5.1.1"}; });
+  const zon=P.zonas.map((z,i)=>{ const t=axpTipo(z.tipo), mult=P.areas.length>1, a=mult?" Área: "+((P.areas[z.area||0]||{}).nome||"Área "+((z.area||0)+1))+".":"";
+    return {o:"Zona "+(i+1),p:(z.nome||"Sem nome")+" ("+axpDispNome(z.disp||"Outro")+"): em Zone Type escolha "+(AXP_ZONA_APP[t.id]||t.t)+"."+a,f:"U 5.1.1",prov:mult?"tela onde se liga a zona à área (o manual não mostra)":""}; });
   sec("No celular: áreas e sensores",[
     {o:CEN,p:"No site, toque na central (se pedir, entre com a senha). Na aba Area, toque no + para criar área. Este projeto tem "+P.areas.length+" área(s): "+P.areas.map((a,k)=>a.nome||"Área "+(k+1)).join(", ")+".",f:"U 5.1.1 · H 7.9.1"},
+    {o:CEN+", aba Area",p:"Para armar e desarmar sozinho num horário (comércio, por exemplo): toque na área, depois em Settings, ligue Auto Arm e Auto Disarm e coloque os horários. Os dois horários não podem ser iguais.",f:"U 5.1.1"},
     {o:CEN+", aba Device",p:"Toque no + e leia o QR code de cada sensor, teclado, sirene e controle, um por vez. Sem QR code, toque para digitar o número de série e escolha o tipo do aparelho.",f:"U 5.1.1"},
     {o:"Cada sensor",p:"Toque no sensor e depois no ícone do canto de cima, à direita: abre a configuração da zona. Escolha o tipo em Zone Type, como na lista abaixo, e toque em OK no fim.",f:"U 5.1.1",prov:"desenho do ícone"},
     ...zon,
