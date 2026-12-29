@@ -406,6 +406,16 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
     ok(w.eval("S.tela") === "relForm" && w.eval("RELF.cliente") === "Cliente Rel" && d.getElementById("rl_endereco").value === "Rua A, 1"
       && ck.some(t => t.startsWith("Instalado: 1 × Monitor DS-KH6320")) && ck.some(t => t.startsWith("Chame do módulo externo")) && ck.includes(w.eval("CHECKLIST_PADRAO[0]"))
       && w.eval("RELF.checklist.every(c=>!c.ok)") && w.eval("RFOTOS.length") === 0, "Relatório: abre do projeto de porteiro com cliente, material e testes, sem fotos de outro relatório");
+    { w.eval('S.hvp.wifi=true;S.hvp.rede="192.168.0";'); w.location.hash = "#mod=hvp:home"; w.eval("abrirAtalho();render();"); clicar(w, d.querySelector('[data-relproj="hvp"]'));
+      ok(w.eval("RELF.rede.length") === 2 && w.eval("RELF.rede[1].wifi") !== "" && d.getElementById("rl_rc_1").value === w.eval("RELF.rede[1].cabo") && w.eval("RELF.redeGw") === "192.168.0.1",
+        "Relatório: endereços na rede vêm do projeto, com IP do cabo e do Wi-Fi");
+      d.getElementById("rl_rc_1").value = "192.168.0.51"; clicar(w, d.querySelector('[data-relrede="add"]'));
+      d.getElementById("rl_ra_2").value = "Ponto de acesso"; d.getElementById("rl_rc_2").value = "192.168.0.48";
+      w.__imprimiu = 0; clicar(w, d.querySelector("[data-relpdf]"));
+      const fr = d.getElementById("lig-print").textContent;
+      ok(w.__imprimiu == 1 && fr.includes("Endereços na rede") && fr.includes("192.168.0.51") && fr.includes("Ponto de acesso") && fr.includes("IP do Wi-Fi") && fr.includes("escrita à mão"),
+        "Relatório: PDF com a tabela de rede corrigida e a linha da senha em branco");
+      w.eval('S.hvp.wifi=false;'); }
     w.eval('S.axp=axpNovo();'); w.location.hash = "#mod=axp:home"; w.eval("abrirAtalho();render();"); clicar(w, d.querySelector('[data-relproj="axp"]'));
     const ck2 = w.eval("RELF.checklist.map(c=>c.item)");
     w.eval('S.cip=cipNovo();S.cip.cams=[{nome:"A"}];'); w.location.hash = "#mod=cip:home"; w.eval("abrirAtalho();render();"); clicar(w, d.querySelector('[data-relproj="cip"]'));

@@ -15,6 +15,7 @@ h1{font-size:20px}table{width:100%;border-collapse:collapse;margin:16px 0}
 <h1>Relatório de entrega</h1>
 <p><strong>Cliente:</strong> ${h(rel.cliente)}<br><strong>Endereço:</strong> ${h(rel.endereco||"—")}<br><strong>Data:</strong> ${h(rel.data)}</p>
 <table>${linhas}</table>
+${typeof relRedeTexto==="function"?relRedeTexto(rel):""}
 <p><strong>Assinatura do cliente</strong></p>
 ${assin}
 <p class="mut">Gerado pelo Giba Alarmes (Bancada) em ${new Date(rel.criado).toLocaleString("pt-BR")}.</p>
