@@ -1051,7 +1051,8 @@ function render(){
           <span class="card-b"><span class="card-t">${esc(COMPONENTES.find(cc=>cc.id===x.c).nome)}</span>
           <span class="card-s">${x.i.como.length} passos · ${x.i.avisos.length} avisos</span></span><span class="chev">›</span></button>`).join("")}
         ${mats.length?`<div class="block ok"><div class="block-t">Material adicional</div>
-          ${mats.map(m=>`<div class="step"><span class="step-n">·</span><span>${esc(m)}</span></div>`).join("")}</div>`:""}
+          ${mats.map(m=>`<div class="step"><span class="step-n">·</span><span>${esc(m)}</span></div>`).join("")}
+          <button class="chip cbtn" data-orcmat="proj">R$ Levar o material para o orçamento</button></div>`:""}
         <h2>Modelos para orçar</h2>
         ${MODELOS_CENTRAL[f.id]?`<div class="block"><div class="block-t">${esc(MODELOS_CENTRAL[f.id].t)}</div>
           ${MODELOS_CENTRAL[f.id].itens.map(x=>`<div class="spec"><span class="spec-k">${esc(x.mod)}</span><span class="spec-v">${esc(x.nota)}</span></div>`).join("")}</div>`:""}
