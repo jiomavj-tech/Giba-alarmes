@@ -57,8 +57,9 @@ Cartão na Bancada que junta tudo o que o app tem da Hikvision: os três projeto
 ### Projeto de vídeo porteiro IP (Hikvision)
 
 Na Bancada, **Projeto de vídeo porteiro IP** monta na hora do orçamento a instalação do DS-KV6113
-(ou da campainha DS-KB8113): 1 ou 2 módulos externos, monitores (1 principal + até 5 extensões),
-plano de IP, número do monitor, tipo de fechadura e bornes, tempo de porta aberta, TAGs com prazo e
+(ou da campainha DS-KB8113): 1 ou 2 módulos externos, monitores DS-KH6320-WTE1 (1 principal + até 5
+extensões) ou DS-KH6110-WE1 (até 16 extensões pela ficha, sem relé), plano de IP com IP do cabo e, se
+usar Wi-Fi, um IP de Wi-Fi para cada aparelho, número do monitor, tipo de fechadura e bornes, tempo de porta aberta, TAGs com prazo e
 horário, horário do aparelho, atendimento pelo celular, reconhecimento facial e integração com outros
 sistemas. Sai a lista de material (com potência PoE), um roteiro passo a passo feito para a tela do
 próprio monitor quando o programa do computador não abre (com os menus do firmware antigo e do novo e
@@ -68,6 +69,17 @@ UD12920B e UD30788B, guia rápido do monitor 6320, datasheets e o procedimento d
 ou se é sugestão da Giba. Dados em `src/bancada/script-0/510-HIKVP.js`, tela em `script-1/30-hikvp.js`.
 Atalho: `consulta.html#mod=hvp:home`.
 
+O roteiro sai em passos numerados, e cada passo começa dizendo onde é feito (tela do monitor, tela da
+extensão, navegador do módulo, SADP, iVMS-4200, celular do cliente), com o caminho do menu, o que digitar
+e o botão. Nome de menu ou botão não confirmado aparece como "provável, confira na tela". O cadastro de
+TAG segue a tela do iVMS-4200 em português conferida na bancada.
+
+**Casos de campo do vídeo porteiro** (`consulta.html#mod=casos:home`, no índice Hikvision): rede do
+cliente em outra faixa de IP, fechadura eletromecânica com fonte própria, diodo 1N4007 e relé auxiliar
+(com esquema desenhado) e o módulo que segue tocando depois de recusar no monitor (tempo de toque de 15
+a 60 s, manual V2.2.65 item 7.5.1). Genéricos: sem nome de cliente, IP real ou senha
+(`src/bancada/script-1/44-casos.js`).
+
 As duas telas funcionam sem internet depois do primeiro acesso.
 
 ### Projeto de alarme AX PRO (Hikvision)
@@ -76,13 +88,15 @@ Na tela inicial da Bancada, "Projeto de alarme AX PRO". Começa pelas perguntas 
 
 ### Projeto de câmeras IP (Hikvision)
 
-Na tela inicial da Bancada, "Projeto de câmeras IP". Começa pelas perguntas da visita, escolhe o gravador da linha K com PoE (DS-7604NXI-K1/4P, DS-7608NXI-K2/8P ou DS-7616NXI-K2/16P) ou o DS-7608NI-I2/8P (120 W de PoE, sem análise de imagem no gravador), lista as câmeras com consumo, taxa de vídeo e metros de cabo, e confere canais, portas e potência PoE, banda de entrada e HD pelos datasheets oficiais. Estima os dias de gravação contínua (conta aproximada, marcada como sugestão da Giba). Câmera sem consumo ou taxa entra na conta com 12,95 W e 4 Mbps e o app avisa. PDF com material, câmeras, roteiro e linhas para senhas à mão. Cinco câmeras Hikvision podem ser escolhidas numa lista (DS-2CD1123G3-LIU, DS-2CD3043G2-IU, DS-2CD3023G2-LIU/SL, DS-2CD2023G2-LI2U/SRB e DS-2CD2346G3-IZS2UY/SL): o consumo em PoE sai da ficha oficial de cada uma, e câmera acima de 12,95 W ganha aviso de que precisa de porta PoE+ (802.3at).
+Na tela inicial da Bancada, "Projeto de câmeras IP". Começa pelas perguntas da visita, escolhe o gravador da linha K com PoE (DS-7604NXI-K1/4P, DS-7608NXI-K2/8P ou DS-7616NXI-K2/16P) ou o DS-7608NI-I2/8P (120 W de PoE, sem análise de imagem no gravador), lista as câmeras com consumo, taxa de vídeo e metros de cabo, e confere canais, portas e potência PoE, banda de entrada e HD pelos datasheets oficiais. Estima os dias de gravação contínua (conta aproximada, marcada como sugestão da Giba). Câmera sem consumo ou taxa entra na conta com 12,95 W e 4 Mbps e o app avisa. PDF com material, câmeras, roteiro e linhas para senhas à mão. O roteiro do gravador pela tela (ativação, arquivo GUID, assistente, HD, câmeras PoE Plug-and-Play e agenda de gravação) segue o manual do gravador Hikvision 061220NA. Cinco câmeras Hikvision podem ser escolhidas numa lista (DS-2CD1123G3-LIU, DS-2CD3043G2-IU, DS-2CD3023G2-LIU/SL, DS-2CD2023G2-LI2U/SRB e DS-2CD2346G3-IZS2UY/SL): o consumo em PoE sai da ficha oficial de cada uma, e câmera acima de 12,95 W ganha aviso de que precisa de porta PoE+ (802.3at).
 
 ### Orçamento e relatório de entrega
 
 O Orçamento sai em texto (Baixar, com a margem, para uso interno) e em PDF para o cliente: a margem vai dentro do preço de cada linha, item sem preço sai como "a combinar" fora do total, e validade e forma de pagamento vêm de Meus preços quando preenchidas. O preço de cada item pode ser digitado na própria linha. O backup leva o orçamento em andamento e o nome do cliente.
 
-O relatório de entrega tem botão PDF no modelo do Relatório 01: capa com logo e foto, seções numeradas (identificação, sistema instalado, testes, fotos em grade, termo de entrega com a assinatura do cliente). As fotos entram pelo Novo relatório, reduzidas a 1400 px, e ficam só na memória até fechar o app (`src/bancada/script-1/39-relpdf.js`).
+O relatório de entrega tem botão PDF no modelo do Relatório 01: capa com logo e foto, seções numeradas (identificação, sistema instalado, testes, fotos em grade, termo de entrega com a assinatura do cliente). As fotos entram pelo Novo relatório, reduzidas a 1400 px, e ficam só na memória até fechar o app (`src/bancada/script-1/39-relpdf.js`). A seção "Endereços na rede" guarda o IP do cabo e o IP do Wi-Fi de cada aparelho (vem pronta do projeto de vídeo porteiro e pode ser corrigida) e o PDF traz uma linha em branco para a senha, escrita à mão (`src/bancada/script-1/43-relrede.js`).
+
+No iPhone, com o app aberto pelo ícone da tela inicial, a tela de imprimir pode não abrir: o app mostra o caminho pelo Safari (`src/bancada/script-1/42-imprimir.js`).
 
 ### Material dos projetos no orçamento
 
