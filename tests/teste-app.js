@@ -371,6 +371,14 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
     w.eval('S.axp=axpNovo();'); w.location.hash = "#mod=axp:home"; w.eval("abrirAtalho();render();"); clicar(w, d.querySelector('[data-orcmat="axp"]'));
     const n2 = w.eval("S.orcItens.map(x=>x.nome)");
     ok(n2.some(x => x.startsWith("Monitor DS-KH6320")) && n2.includes("Central AX PRO DS-PWA96-M-WB") && w.eval("S.orcItens.every(x=>x.qtd>0)"), "Orçamento: material do porteiro e do AX PRO também entra");
+    // PDF para o cliente: margem embutida em cada linha, total pela soma das linhas.
+    w.eval('S.orcItens=[{nome:"Câmera IP",preco:100,qtd:3},{nome:"HD 2 TB",preco:0,qtd:1}];ORC.margem=15;ORC.horas=2;PRECOS.horaValor=80;lsSet("orc_cliente","Cliente Teste");');
+    w.location.hash = "#mod=eu:orcamento"; w.eval("abrirAtalho();render();");
+    w.__imprimiu = 0; clicar(w, d.querySelector('[data-orcpdf]'));
+    const fo = d.getElementById("lig-print").textContent.replace(/\s+/g, " ");
+    ok(w.__imprimiu === 1 && fo.includes("Cliente Teste") && fo.includes("R$ 115,00") && fo.includes("R$ 345,00") && fo.includes("Mão de obra (2 h)") && fo.includes("R$ 184,00")
+      && fo.includes("R$ 529,00") && fo.includes("a combinar") && !/margem/i.test(fo), "Orçamento: PDF para o cliente com margem dentro do preço e sem mostrar margem");
+    w.eval('ORC.margem=0;ORC.horas=0;PRECOS.horaValor=0;lsSet("orc_cliente","");');
     w.eval('S.orcItens=[];lsSet("orc_rascunho",[]);PRECOS.itens=[];S.orcAviso=null;'); }
   // Backup leva os projetos Hikvision
   w.eval('baixar=(n,c)=>{window.__bk=c;}');

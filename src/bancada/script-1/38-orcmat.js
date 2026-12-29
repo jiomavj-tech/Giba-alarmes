@@ -65,3 +65,40 @@ document.addEventListener("change",e=>{
   const it=S.orcItens[+t.dataset.orcpr]; if(!it) return;
   it.preco=numBR(t.value); lsSet("orc_rascunho",S.orcItens); S.orcAviso=null; render();
 });
+
+// ══════ ORÇAMENTO EM PDF PARA O CLIENTE ══════
+// A margem entra dentro do preço de cada linha (o cliente não vê "margem"). O total é a soma
+// das linhas já arredondadas, para a conta fechar no papel.
+function orcR2(n){ return Math.round(n*100)/100; }
+function orcLinhasCliente(){
+  const f=1+(ORC.margem||0)/100, L=S.orcItens.map(it=>{
+    const u=orcR2((it.preco||0)*f); return {nome:it.nome, qtd:it.qtd, unit:it.preco?u:null, tot:it.preco?orcR2(u*it.qtd):0};});
+  if(ORC.horas&&PRECOS.horaValor){ const t=orcR2(ORC.horas*PRECOS.horaValor*f); L.push({nome:"Mão de obra ("+nf(ORC.horas,0)+" h)", qtd:1, unit:t, tot:t}); }
+  return {L, total:orcR2(L.reduce((s,x)=>s+x.tot,0)), sem:L.filter(x=>x.unit==null).length};
+}
+function orcFolha(){
+  const O=orcLinhasCliente(), cli=lsGet("orc_cliente","")||"";
+  const th='style="text-align:left;border-bottom:1px solid #999;padding:3pt 4pt"', td='style="padding:3pt 4pt;border-bottom:1px solid #ddd"', tdr='style="padding:3pt 4pt;border-bottom:1px solid #ddd;text-align:right;white-space:nowrap"';
+  return `<h1>Orçamento${cli?" · "+esc(cli):""}</h1>
+    <div class="lp-sub">Giba Soluções · (48) 98476-2698 · ${esc(new Date().toLocaleDateString("pt-BR"))}</div>
+    <table style="border-collapse:collapse;width:100%;font-size:11pt">
+      <tr><th ${th}>Item</th><th ${th}>Qtd.</th><th ${th}>Unitário</th><th ${th}>Total</th></tr>
+      ${O.L.map(x=>`<tr><td ${td}>${esc(x.nome)}</td><td ${tdr}>${esc(nf(x.qtd,0))}</td><td ${tdr}>${x.unit==null?"a combinar":"R$ "+nf(x.unit,2)}</td><td ${tdr}>${x.unit==null?"—":"R$ "+nf(x.tot,2)}</td></tr>`).join("")}
+      <tr><td colspan="3" style="padding:6pt 4pt;font-weight:bold;text-align:right">Total</td><td style="padding:6pt 4pt;font-weight:bold;text-align:right;white-space:nowrap">R$ ${nf(O.total,2)}</td></tr>
+    </table>
+    ${O.sem?`<p style="font-size:10pt">${O.sem} item(ns) com valor a combinar, fora do total.</p>`:""}
+    <p style="margin-top:16pt">Validade deste orçamento: ______ dias.</p>
+    <p>Forma de pagamento: ________________________________</p>
+    <div class="lp-foot">Giba Soluções · segurança eletrônica, automação e elétrica · (48) 98476-2698</div>`;
+}
+document.addEventListener("click",e=>{
+  const el=e.target.closest("[data-orcpdf]"); if(!el) return;
+  if(!S.orcItens.length&&!(ORC.horas&&PRECOS.horaValor)){ el.textContent="Sem itens"; return; }
+  const area=document.getElementById("lig-print"); if(!area) return;
+  area.innerHTML=orcFolha(); const t0=document.title, cli=lsGet("orc_cliente","")||"";
+  document.title="Orçamento Giba Soluções"+(cli?" - "+cli:""); window.print(); document.title=t0;
+});
+document.addEventListener("change",e=>{
+  const t=e.target; if(!t||t.id!=="orc_cliente") return;
+  lsSet("orc_cliente",t.value.trim());
+});
