@@ -65,7 +65,7 @@ function ligRegra(A,s,B,e){
         const nf=s.nf, so=s.soNA;
         r.esq="seco_zona";
         r.passos.push("Ligue o COM e o contato "+(nf?"NF":so?"NA":"NA ou NF")+" de "+ligQ(s.nome)+" "+destino+".");
-        r.passos.push("Coloque o resistor de fim de linha que a central pede junto do "+cA+", e não no borne da central.");
+        r.passos.push(e.resistor||("Coloque o resistor de fim de linha que a central pede junto do "+cA+", e não no borne da central."));
         r.passos.push("Programe a zona com o mesmo tipo de contato ("+(nf?"NF":so?"NA: essa saída não tem NF":"o que você usou")+").");
         if(A.tipo==="cerca"&&s.estado==="arme") r.passos.push("Esta saída só informa se a cerca está armada. Escolha o tipo da zona pelo que o cliente quer: a central disparar quando a cerca for desligada, ou só registrar.");
         else if(A.tipo==="cerca") r.passos.push(A.id==="elc6012"

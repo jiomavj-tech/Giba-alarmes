@@ -44,11 +44,11 @@ Atalho: `consulta.html#lig=amt2018eg:elc6012`. A tela **Manuais** lista os que o
 Cada ligação possível vem com um **esquema desenhado** (caixas, bornes, relé ou fonte no meio).
 O app só sugere ligações que fazem sentido: a saída de estado de uma cerca vai em zona, não abre porta.
 
-Aparelhos hoje (34): centrais Intelbras AMT 2018 E/EG, AMT 4010, AMT 8000, ANM 24 Net, JFL Active 20 e
+Aparelhos hoje (35): centrais Intelbras AMT 2018 E/EG, AMT 4010, AMT 8000, ANM 24 Net, JFL Active 20 e
 Active 32 Duo, Genno Cloud Alarm e CS Supéria 4000; eletrificadores JFL ECR-18, Intelbras ELC 6012 NET e o módulo de choque XEL 5001;
 porteiros Hikvision DS-KV6113 e DS-KB2411, Intelbras IV 7010 HS, IV 4010 HS, XPE 1001 Plus e IPR 1010;
 controles de acesso Control iD iDTouch, AGL CA 2000s Wi-Fi e o terminal facial Hikvision DS-K1T342MFX; centrais de portão Intelbras CP 1001, Compatec RQC08ST, MKN Mixx G6 e o módulo AGL Izzy Open; fontes
-CS FC 1210T e Intelbras FA 1220S; fechadura Intelbras FE 20150; câmera Hikvision DS-2CD2346G3-IZS2UY/SL (saída e entrada de alarme); facial Intelbras SS 3530 MF FACE; monitor Hikvision DS-KH6320-WTE1 (8 zonas e 2 relés); câmera Hikvision que lê placa iDS-2CD7A26G0/P-IZHSY(C); eletroímãs CS EL-180-2 e EL-280-2; relé sem fio Hikvision DS-PM1-O1L-WB (AX PRO, 433 MHz).
+CS FC 1210T e Intelbras FA 1220S; fechadura Intelbras FE 20150; câmera Hikvision DS-2CD2346G3-IZS2UY/SL (saída e entrada de alarme); facial Intelbras SS 3530 MF FACE; monitor Hikvision DS-KH6320-WTE1 (8 zonas e 2 relés); câmera Hikvision que lê placa iDS-2CD7A26G0/P-IZHSY(C); eletroímãs CS EL-180-2 e EL-280-2; relé sem fio Hikvision DS-PM1-O1L-WB e transmissor sem fio DS-PM1-I1-WB (AX PRO, 433 MHz).
 
 ### Hikvision: o que dá para fazer
 

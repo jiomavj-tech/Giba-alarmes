@@ -181,7 +181,7 @@ const APARELHOS=[
 
 {id:"kv6113", tipo:"porteiro", marca:"Hikvision", nome:"DS-KV6113-WPE1(C) (IP)",
  aux:null,
- fonte:"Datasheet DS-KV6113-WPE1(C) (2025-03-21), suporte Hikvision EUA e manual Villa Door Station",
+ fonte:"Datasheet DS-KV6113-WPE1(C) (2025-03-21), suporte Hikvision EUA e manual Villa Door Station V2.2.65 (13/03/2025), item 6.7.7 para AIN1 e AIN3",
  saidas:[
   {id:"rele",nome:"Relé da fechadura (NO, NC, COM)",tipo:"rele",v:30,i:2,dc:true,doc:["carga"],
    quando:"alguém abre a porta pelo porteiro (app, cartão ou monitor interno)",
@@ -432,6 +432,16 @@ const APARELHOS=[
    efeito:"a câmera gera um evento (por exemplo, laço ou sensor de presença do veículo)",
    obs:"2 entradas. A ficha não dá o tipo nem os limites: use contato seco."}]},
 
+{id:"pm1i1wb", tipo:"modulo", marca:"Hikvision", nome:"DS-PM1-I1-WB (transmissor sem fio do AX PRO, 433 MHz)",
+ aux:null,
+ fonte:"Datasheet DS-PM1-I1-WB V1.0 (Hikvision, 03/2023) e manual UD23557B-A",
+ saidas:[],
+ entradas:[
+  {id:"zona",nome:"Entrada de zona (Zone input)",tipo:"zona",doc:[],
+   resistor:"O manual do DS-PM1-I1-WB não fala de resistor de fim de linha: comece com o contato direto e teste na bancada antes de instalar.",
+   efeito:"o transmissor manda o disparo sem fio para a central AX PRO, que trata como uma zona",
+   obs:"1 entrada de alarme e 1 de tamper, 433 MHz, até 1300 m em campo aberto, 3 pilhas CR123 (até 5 anos em repouso). Tem saída de 3,3 V e até 10 mA para alimentar detector. O manual não diz se a entrada é NA ou NF nem se pede resistor: ligue só contato seco e teste na bancada. A central tem que ser de 433 MHz."}]},
+
 {id:"pm1o1lwb", tipo:"modulo", marca:"Hikvision", nome:"DS-PM1-O1L-WB (relé sem fio do AX PRO, 433 MHz)",
  aux:null,
  fonte:"Datasheet DS-PM1-O1L-WB (Hikvision, 12/11/2025)",
@@ -474,7 +484,6 @@ const LIG_FALTAM=[
  {n:"Eletroímã CS EL180P-5 e outros modelos da CS fora do EL-180-2 e EL-280-2", d:"O EL-180-2 e o EL-280-2 já estão aqui pelo guia oficial (380 e 400 mA). Dos outros, falta o manual ou a etiqueta."},
  {n:"PPA, ECP e Paradox", d:"Não achei manual oficial em PDF. Sem ele, essas marcas ficam fora."},
  {n:"JFL ECR-18 Plus", d:"O manual não traz a corrente das saídas DISP e ARME. Para zona de alarme isso não importa."},
- {n:"Hikvision DS-KV6113 (manual completo)", d:"Tenho o datasheet e o guia. O manual completo confirma o uso do AIN1 e AIN3 e a programação do relé."},
  {n:"Intelbras FA 1220S (guia de instalação)", d:"Entrou pelo datasheet. O guia de instalação dá o nome dos bornes de acionamento, que aqui estão descritos pela função."},
  {n:"Intelbras IPR 1010", d:"O manual não informa a corrente da saída NA. Para portão (botoeira) não importa."},
  {n:"Hikvision AX PRO: módulos de relé de 868 MHz (final WE)", d:"O de 433 MHz (DS-PM1-O1L-WB) já está aqui pelo datasheet. Dos de 868 MHz, falta a ficha com a corrente do contato."}
