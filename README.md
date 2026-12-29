@@ -82,6 +82,8 @@ Na tela inicial da Bancada, "Projeto de câmeras IP". Começa pelas perguntas da
 
 Os três projetos Hikvision têm o botão "Levar o material para o orçamento". As peças entram no Orçamento com a quantidade do projeto. O preço vem de Meus preços quando o nome cadastrado aparece no nome da peça (por exemplo, "Câmera IP" cadastrada pega a linha "Câmera IP"); o que não achar entra sem preço, e o valor é digitado na própria linha do orçamento (`src/bancada/script-1/38-orcmat.js`).
 
+O botão "Relatório de entrega" de cada projeto abre o Novo relatório já com o cliente, o endereço, o material instalado e os testes de entrega do projeto, todos desmarcados, mais o checklist padrão.
+
 ## Como mudar o app
 
 Os arquivos publicados (`index.html` e `consulta.html`) são montados a partir da pasta `src/`:
