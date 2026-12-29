@@ -504,6 +504,13 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
   ok(erros.length == 0, "Manuais sem erro de script:\n  " + erros.slice(0, 3).join("\n  "));
 }
 
+// Links do diagnóstico para a Bancada: todo "mod=" tem que ser um módulo que a Bancada desenha.
+{ const con = fs.readFileSync(path.join(RAIZ, "consulta.html"), "utf8"), idx = fs.readFileSync(path.join(RAIZ, "index.html"), "utf8");
+  const mods = new Set([...con.matchAll(/S\.mod===?"(\w+)"/g)].map(m => m[1]));
+  const usados = [...new Set([...idx.matchAll(/consulta\.html#mod=(\w+):/g)].map(m => m[1]))];
+  const ruins = usados.filter(m => !mods.has(m));
+  ok(usados.length > 3 && ruins.length == 0, "Diagnóstico: link para módulo que não existe na Bancada: " + ruins.join(", ")); }
+
 Promise.all(pend).then(() => {
   if (falhas) { console.log(falhas + " falha(s)"); process.exit(1); }
   console.log("tudo certo");
