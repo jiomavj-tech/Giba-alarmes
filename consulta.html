@@ -6260,6 +6260,7 @@ const MANUAIS_OFICIAIS=[
   {n:"DS-7604NXI-K1/4P (gravador 4 canais PoE), datasheet 20/03/2026", d:"4 canais, 4 PoE até 50 W, entrada 40 Mbps, 1 HD até 16 TB, alarme 4/1", u:"https://assets.hikvision.com/prd/normal/all/doc/m000148409/DS-7604NXI-K1_4P_VPro_Datasheet_20260320.pdf"},
   {n:"DS-7608NXI-K2/8P (gravador 8 canais PoE), datasheet 05/02/2026", d:"8 canais, 8 PoE até 80 W, entrada 80 Mbps, 2 HD até 16 TB, alarme 4/1", u:"https://assets.hikvision.com/prd/normal/all/doc/m000148403/DS-7608NXI-K2_8P_VPro_Datasheet_20260205.pdf"},
   {n:"DS-7616NXI-K2/16P (gravador 16 canais PoE), datasheet 05/02/2026", d:"16 canais, 16 PoE até 200 W, entrada 160 Mbps, 2 HD até 16 TB, alarme 4/1", u:"https://assets.hikvision.com/prd/normal/all/doc/m000148404/DS-7616NXI-K2_16P_VPro_Datasheet_20260205.pdf"},
+  {n:"Gravador DS-7608NI-I2/8P (8 canais, 8 PoE), datasheet 13/01/2026", d:"PoE 802.3af/at até 120 W, 80 Mbps, 2 HD de até 16 TB", u:"https://assets.hikvision.com/prd/normal/all/doc/m000000564/DS-7608NI-I2_8P_Datasheet_20260113.pdf"},
   {n:"DS-PWA96-M-WB (central AX PRO 433 MHz), datasheet 09/12/2025", d:"96 zonas ou saídas, 32 áreas, 8 teclados, 6 sirenes, 4 repetidores, 48 controles e tags, rede, Wi-Fi e 4G", u:"https://assets.hikvision.com/prd/normal/all/doc/sm000092001/DS-PWA96-M-WB_Datasheet_20251209.pdf"},
   {n:"DS-PM1-O1L-WB (relé sem fio do AX PRO, 433 MHz), datasheet 12/11/2025", d:"Relé NO/NC até 36 Vcc e 5 A, alimentação 7 a 24 Vcc, 800 m", u:"https://assets.hikvision.com/prd/normal/all/doc/m000038131/DS-PM1-O1L-WB_Datasheet_20251112.pdf"},
   {n:"DS-PM1-I1-WB (transmissor sem fio do AX PRO, 433 MHz), datasheet V1.0", d:"Liga sensor com fio ou contato seco no AX PRO: 1 entrada, 1300 m, pilhas CR123", u:"https://assets.hikvision.com/prd/public/all/doc/m000050607/DS-PM1-I1-WB_Datasheet_V1.0_202303.pdf"},
@@ -6363,9 +6364,12 @@ const AXP_DISP=["Contato magnético","Infravermelho","Infravermelho com câmera 
 const CIP_NVRS=[
  {id:"k1_4p", nome:"DS-7604NXI-K1/4P", canais:4,  poe:4,  poeW:50,  mbps:40,  hds:1, f:"Datasheet DS-7604NXI-K1/4P (Hikvision, 20/03/2026)"},
  {id:"k2_8p", nome:"DS-7608NXI-K2/8P", canais:8,  poe:8,  poeW:80,  mbps:80,  hds:2, f:"Datasheet DS-7608NXI-K2/8P (Hikvision, 05/02/2026)"},
- {id:"k2_16p",nome:"DS-7616NXI-K2/16P",canais:16, poe:16, poeW:200, mbps:160, hds:2, f:"Datasheet DS-7616NXI-K2/16P (Hikvision, 05/02/2026)"}
+ {id:"k2_16p",nome:"DS-7616NXI-K2/16P",canais:16, poe:16, poeW:200, mbps:160, hds:2, f:"Datasheet DS-7616NXI-K2/16P (Hikvision, 05/02/2026)"},
+ // Linha I2 sem inteligência no gravador: a ficha não fala de perímetro nem de rosto.
+ {id:"i2_8p", nome:"DS-7608NI-I2/8P",  canais:8,  poe:8,  poeW:120, mbps:80,  hds:2, semIA:true, f:"Datasheet DS-7608NI-I2/8P (Hikvision, 13/01/2026)"}
 ];
-// Comum aos três datasheets: até 16 TB por HD, 4 entradas e 1 saída de alarme,
+// Comum aos quatro datasheets: até 16 TB por HD, 4 entradas e 1 saída de alarme, PoE 802.3af/at.
+// Só a linha K (NXI): até 16 TB por HD, 4 entradas e 1 saída de alarme,
 // proteção de perímetro pelo gravador em 2 canais até 4 MP (1 canal de 5 a 8 MP), PoE IEEE 802.3af/at.
 const CIP_LIM={tbPorHd:16, alarmeIn:4, alarmeOut:1, perimetro4mp:2, perimetro8mp:1};
 // Sugestões da Giba (não estão nos datasheets dos gravadores):
@@ -9533,8 +9537,9 @@ function cipPassos(P){
   ]);
   const av=cipAvisos(P); if(av.length) sec("Atenção",av);
   sec("O que o gravador faz além de gravar",[
+    ...(N.semIA?[{p:"Este gravador não faz análise de imagem: a ficha não fala de perímetro nem de rosto. Para cerca virtual e alarme de pessoa ou veículo, use câmera AcuSense, que faz a análise na própria câmera.",f:"N"}]:[
     {p:"Proteção de perímetro (cerca virtual e invasão de área) feita pelo gravador em "+CIP_LIM.perimetro4mp+" canais de até 4 MP, ou "+CIP_LIM.perimetro8mp+" de 5 a 8 MP. Câmera AcuSense faz em todos os canais.",f:"N"},
-    {p:"Comparação de rosto em 8 canais e busca rápida AcuSeek com câmera AcuSense.",f:"N"},
+    {p:"Comparação de rosto em 8 canais e busca rápida AcuSeek com câmera AcuSense.",f:"N"}]),
     {p:"O gravador tem "+CIP_LIM.alarmeIn+" entradas e "+CIP_LIM.alarmeOut+" saída de alarme. A ficha não dá a corrente da saída: confira na bancada antes de ligar em outra central.",f:"N"},
     {p:"Ver a imagem em outro sistema por RTSP: rtsp://usuário:senha@IP:porta/Streaming/channels/101. O primeiro número é o canal e o fim é o fluxo (01 principal, 02 secundário): no gravador, o canal 3 vira 301 ou 302. O artigo cita a porta 554.",f:"artigo de suporte da Hikvision EUA sobre RTSP (out/2025)"},
     {p:"Câmera Hikvision com saída de alarme pode virar zona da central de alarme. A ligação está em Ligar dois aparelhos.",sug:true}
