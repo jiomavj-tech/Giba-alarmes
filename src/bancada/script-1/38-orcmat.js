@@ -62,6 +62,9 @@ document.addEventListener("click",e=>{
   if(k==="hvp") orcLevar(orcItensHvp(hvpEstado()),"vídeo porteiro IP",k);
   else if(k==="axp") orcLevar(orcItensAxp(axpEstado()),"alarme AX PRO",k);
   else if(k==="cip") orcLevar(orcItensCip(cipEstado()),"câmeras IP",k);
+  else if(k==="proj"){ const f=FAMILIAS.find(x=>x.id===S.pFam); if(!f) return;
+    const mats=[...new Set(S.pComp.map(c=>INTEG[f.id+"__"+c]).filter(Boolean).flatMap(i=>i.mat))];
+    orcLevar([{q:1,n:f.nome},...mats.map(m=>({q:1,n:m}))],"projeto "+f.nome,k); }
 });
 // Preço digitado direto na linha do orçamento.
 document.addEventListener("change",e=>{

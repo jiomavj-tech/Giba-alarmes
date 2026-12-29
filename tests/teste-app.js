@@ -394,6 +394,11 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
     ok(w.__imprimiu === 1 && pf.includes("Relatório de entrega") && pf.includes("Sistema instalado") && pf.includes("Gravador DS-7608NXI-K2/8P") && pf.includes("Testes e conferências na entrega")
       && pf.includes("Foto 1 · Gravador") && pf.includes("Termo de entrega") && d.querySelectorAll("#lig-print .rg-s h2").length >= 4, "Relatório: PDF no modelo Relatório 01 com material, testes, fotos e termo");
     w.eval('RFOTOS=[];');
+  { w.eval('S.orcItens=[];S.pFam="amt8000";S.pComp=["cerca","pgm"];S.mod="proj";S.tela="resultado";render();');
+    clicar(w, d.querySelector('[data-orcmat="proj"]'));
+    const nm = w.eval("S.orcItens.map(x=>x.nome)");
+    ok(w.eval("S.tela") === "orcamento" && nm.includes("Central Intelbras AMT 8000 (sem fio)") && nm.includes("Transmissor universal TX 8000") && nm.includes("Atuador sem fio PGM 8000"), "Projeto: material do montador vai para o orçamento");
+    w.eval('S.orcItens=[];lsSet("orc_rascunho",[]);S.orcAviso=null;'); }
   { const falta = w.eval('FAMILIAS.flatMap(f=>COMPONENTES.map(c=>f.id+"__"+c.id)).filter(k=>!INTEG[k]||!VIAB[INTEG[k].v])');
     ok(falta.length === 0 && w.eval('FAMILIAS.some(f=>f.id==="amt8000")'), "Projeto: toda central tem ficha para todo periférico (faltam: " + falta.join(", ") + ")"); }
   { // Material do projeto de câmeras vai para o orçamento, com preço de Meus preços quando o nome bate.
