@@ -825,7 +825,7 @@ function render(){
         <h2>Cliente</h2>
         <input class="search" id="orc_cliente" value="${esc(lsGet("orc_cliente","")||"")}" placeholder="Nome do cliente (sai no PDF)" autocomplete="off">
         <h2>Itens deste orçamento</h2>
-        ${S.orcItens.length?S.orcItens.map((it,i)=>`<div class="linha">
+        ${S.orcItens.length?S.orcItens.map((it,i)=>`<div class="linha orcl">
           <span class="linhat">${esc(it.nome)}</span>
           <span class="linhaq">${it.qtd} × R$ <input class="search orcpr" data-orcpr="${i}" value="${it.preco?nf(it.preco,2):""}" placeholder="preço" inputmode="decimal" aria-label="Preço de ${esc(it.nome)}" autocomplete="off"></span>
           <button class="mini" data-orcmenos="${i}">−</button><button class="mini" data-orcmais="${i}">+</button>

@@ -225,6 +225,8 @@ a.card{text-decoration:none;box-sizing:border-box}
   border-radius:9px;padding:12px 14px;margin-bottom:7px}
 .linhat{flex:1;font-size:14.5px;min-width:0}
 .linhaq{font-family:var(--mono);font-size:12.5px;color:var(--amber);white-space:nowrap}
+.orcl .linhat{flex:1 1 100%}
+.orcl .linhaq{margin-right:auto}
 .orcpr{width:84px;min-width:0;padding:4px 6px;font-size:13px;display:inline-block;margin:0}
 .del{background:none;border:0;color:var(--red);font:inherit;font-size:12.5px;cursor:pointer;
   padding:4px 2px;white-space:nowrap}
@@ -7194,7 +7196,7 @@ function render(){
         <h2>Cliente</h2>
         <input class="search" id="orc_cliente" value="${esc(lsGet("orc_cliente","")||"")}" placeholder="Nome do cliente (sai no PDF)" autocomplete="off">
         <h2>Itens deste orçamento</h2>
-        ${S.orcItens.length?S.orcItens.map((it,i)=>`<div class="linha">
+        ${S.orcItens.length?S.orcItens.map((it,i)=>`<div class="linha orcl">
           <span class="linhat">${esc(it.nome)}</span>
           <span class="linhaq">${it.qtd} × R$ <input class="search orcpr" data-orcpr="${i}" value="${it.preco?nf(it.preco,2):""}" placeholder="preço" inputmode="decimal" aria-label="Preço de ${esc(it.nome)}" autocomplete="off"></span>
           <button class="mini" data-orcmenos="${i}">−</button><button class="mini" data-orcmais="${i}">+</button>
