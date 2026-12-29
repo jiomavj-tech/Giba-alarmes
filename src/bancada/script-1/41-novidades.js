@@ -5,10 +5,11 @@
 function novidades(){ return {data:"29/12/2026", itens:[
  {t:"Orçamento em PDF para o cliente, com a margem dentro do preço", go:"eu:orcamento"},
  {t:"Relatório de entrega em PDF no modelo do Relatório 01, com fotos", go:"eu:relLista"},
+ {t:"Vídeo porteiro: monitor DS-KH6110-WE1 e IP do Wi-Fi separado do cabo", go:"hvp:home"},
  {t:"Projetos Hikvision levam o material ao orçamento e abrem o relatório", go:"hikp:home"},
  {t:"AX PRO: transmissor DS-PM1-I1-WB e sensores com a ficha oficial", go:"axp:home"},
  {t:"Câmeras IP: 5 modelos com consumo da ficha e aviso de PoE+", go:"cip:home"},
- {t:"Montador de Projeto com a AMT 8000 sem fio", go:"proj:home"}
+ {t:"AMT 8000 sem fio no Montador, na Reforma e no Ligar", go:"proj:home"}
 ]}; }
 function novidadesHTML(){
   const NOVIDADES=novidades();
