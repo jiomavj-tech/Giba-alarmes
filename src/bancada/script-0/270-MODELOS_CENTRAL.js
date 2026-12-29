@@ -17,6 +17,9 @@ const MODELOS_CENTRAL = {
   {mod:"ANM 24 Net", nota:"4 zonas com fio (01 a 04) e 20 sem fio. PGM de apenas 50 mA. Não monitorada."},
   {mod:"ANM 2004 MF", nota:"Linha não monitorada, com receptor."},
   {mod:"ANM 2008 MF", nota:"Idem, com mais zonas."}]},
+ amt8000:{t:"Central Intelbras AMT 8000", itens:[
+  {mod:"AMT 8000", nota:"Sem fio, 915 a 928 MHz. Até 64 sensores, 16 partições, 16 teclados, 16 sirenes, 98 controles e 4 repetidores (manual rev. 09/20)."},
+  {mod:"Lite e PRO", nota:"Versões com guia próprio (01-24, nos Manuais). Confira os limites no guia antes de orçar."}]},
  axpro:{t:"Centrais Hikvision AX PRO", itens:[
   {mod:"AX PRO série 64", nota:"Até 64 zonas sem fio, protocolo Tri-X: 433 MHz na versão -WB (a vendida no Brasil), 868 MHz na -WE."},
   {mod:"AX PRO série 96", nota:"Até 96 zonas ou saídas sem fio (DS-PWA96-M-WB, datasheet 09/12/2025). Sem borne de zona com fio em nenhuma das duas: fio entra pelo transmissor DS-PM1-I1-WB."}]}
