@@ -207,6 +207,15 @@ const APARELHOS=[
    efeito:"o monitor recebe o alarme da zona e avisa na tela e no app, conforme a zona estiver armada",
    obs:"8 entradas de alarme e 1 GND. O guia não diz se pede resistor: comece com contato seco direto."}]},
 
+{id:"kh6110", tipo:"porteiro", marca:"Hikvision", nome:"Monitor DS-KH6110-WE1 (interno IP)",
+ aux:null,
+ fonte:"Datasheet DS-KH6110-WE1 (Hikvision, 11/04/2025) e guia rápido UD35564B V1.0 (2023), item 1",
+ saidas:[],
+ entradas:[
+  {id:"ain",nome:"Entrada de alarme (AIN1 a AIN4)",tipo:"contato",doc:[],
+   efeito:"o monitor recebe o alarme da zona e avisa na tela e no app, conforme a zona estiver armada",
+   obs:"4 entradas de alarme. De fábrica: AIN1 campainha, AIN2 fumaça, AIN3 gás, AIN4 infravermelho ativo; mude o tipo da zona no monitor se usar para outra coisa. Não tem saída de relé nem de alarme. O guia não diz se pede resistor: comece com contato seco direto. Alimentação PoE 802.3af ou 12 Vdc, até 4 W."}]},
+
 {id:"kb2411", tipo:"porteiro", marca:"Hikvision", nome:"DS-KB2411-IM (4 fios)",
  aux:null,
  fonte:"Manual do usuário Vídeo Porteiro DS-KB2411-IM e DS-KH2200 (UD01857B-A), tabela 3-2",
