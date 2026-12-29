@@ -340,8 +340,10 @@ const RULES4010={
   ab:v=>near(v,120),agnd:v=>near(v,2500),bgnd:v=>near(v,2500)
 };
 function near(v,ref){const d=Math.abs(v-ref)/ref;return d<=0.2?["ok","Perto da referência de "+ref+" Ω."]:d<=0.5?["warn","Afastado da referência de "+ref+" Ω. Repetir a medição com a central totalmente desligada."]:["crit","Muito longe de "+ref+" Ω. O tutorial manda encaminhar o equipamento à assistência técnica Intelbras."];}
-const MEASAX=[{id:"rssi",label:"Sinal do periférico (RSSI)",unit:"",ph:"120",hint:"Valor mostrado no app para o detector ou sirene. Instale com mais de 80; o ideal é 120 ou mais."}];
-const RULESAX={rssi:v=>v>120?["ok","Forte (verde): pode instalar."]:v>=81?["ok","Médio (amarelo): pode instalar."]:v>=60?["warn","Fraco (vermelho): funciona, mas não é recomendado instalar aí."]:["crit","Inválido (vermelho piscando): não instale aí, não funciona direito."]};
+const MEASAX=[{id:"rssi",label:"Sinal do periférico (RSSI)",unit:"",ph:"90",hint:"Valor mostrado no app para o detector ou sirene. O manual do AX PRO mudou a escala entre as versões; o teste usa a mais exigente das duas e pede para conferir a cor no app."}];
+// Duas escalas do manual: v1.2.7 (forte >120, médio 81–120, fraco 60–80, inválido <60) e v1.2.9 de 2023 (forte ≥66, médio 50–65, fraco 40–49, inválido <40).
+// A regra só aprova o que as duas aprovam.
+const RULESAX={rssi:v=>v>80?["ok",v>120?"Forte nas duas versões do manual: pode instalar.":"Pode instalar: forte na versão 1.2.9 do manual e médio na 1.2.7."]:v>=66?["warn","Depende da versão do painel: forte na 1.2.9, fraco na 1.2.7. Olhe a cor no app: verde pode instalar; vermelho, mude o painel de lugar ou ponha repetidor."]:v>=50?["warn","Não recomendado nas duas versões do manual (médio na 1.2.9, fraco ou inválido na 1.2.7). Mude o painel de lugar ou ponha repetidor."]:["crit","Fraco ou inválido nas duas versões do manual: não instale aí."]};
 function measList(){
   if(curModelId()=="axpro")return MEASAX;
   if(isFlat())return FLAT[curModelId()].meas;

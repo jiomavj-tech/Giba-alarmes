@@ -55,6 +55,11 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
       const bt = d.querySelector(`#models .model[data-m="${m}"]`);
       clicar(w, bt);
       ok(!d.getElementById("view-model").hidden, m + ": abre a tela do modelo");
+      if (m === "axpro") {
+        const inp = d.getElementById("m-rssi"), r = v => { inp.value = String(v); inp.dispatchEvent(new w.Event("input", { bubbles: true })); return d.getElementById("v-rssi").className.replace("verdict", "").trim(); };
+        ok(inp && r(130) === "ok" && r(90) === "ok" && r(70) === "warn" && r(55) === "warn" && r(45) === "crit" && r(30) === "crit",
+          "Diagnóstico AX PRO: RSSI só aprova o que as duas escalas do manual aprovam");
+        r(""); }
       // marca as falhas: nos modelos de lista, toca cada mensagem uma vez;
       // nos de teclado de teclas, marca a categoria 1
       const chips = [...d.querySelectorAll("#lcdlist [data-cat]")];
