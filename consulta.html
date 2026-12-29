@@ -6423,7 +6423,7 @@ const HVP_FONTES={
  N:"Manual do módulo externo villa V2.2.65 (Hikvision, 13/03/2025), exemplo DS-KV6113-WPE1"
 };
 const HVP_EXTERNOS=[
- {id:"kv6113", nome:"DS-KV6113-WPE1(C)", rele:{v:30,i:2},
+ {id:"kv6113", nome:"DS-KV6113-WPE1(C)", rele:{v:30,i:2}, wifi:true,
   d:"Villa, 1 botão, PoE ou 12 Vdc, leitor de cartão (até 10.000 cartões e 2.000 pessoas), 1 relé (NO, NC, COM) de até 30 Vcc e 2 A. O manual novo fala em cartão M1 (Mifare).", f:"D · N 6.7.14"},
  {id:"kb8113", nome:"Campainha DS-KB8113-IME1", rele:null,
   cartao:false,
@@ -9161,7 +9161,7 @@ function hvpNovo(){
   return {id:uid(), cliente:"", endereco:"", externo:"kv6113",
     monModelo:"kh6320", monitores:[{nome:"Sala"}], rede:"192.168.1", ip0:200, gw:"",
     quarto:"1", andar:"1", fech:"ima", tempo:5, sensor:false,
-    tags:[], cams:0, facial:false, app:true, desvio:15, obs:"", ext2:false, ext2nome:"Portão"};
+    tags:[], cams:0, wifi:false, facial:false, app:true, desvio:15, obs:"", ext2:false, ext2nome:"Portão"};
 }
 function hvpEstado(){
   if(!S.hvp){ const a=lsGet("hvp_atual",null); S.hvp=(a&&typeof a==="object"&&Array.isArray(a.monitores))?a:hvpNovo(); }
@@ -9171,13 +9171,19 @@ function hvpSalvarAtual(){ lsSet("hvp_atual",S.hvp); }
 function hvpLista(){ const l=lsGet("hvp_lista",[]); return Array.isArray(l)?l:[]; }
 function hvpRedeOk(r){ return /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.test(r)&&r.split(".").every(n=>+n<=255); }
 // Plano de IP: porteiro, monitor principal e extensões em sequência (sugestão da Giba).
+// Com Wi-Fi, cada aparelho com Wi-Fi ganha um segundo IP, depois de todos os IPs de cabo (assim os do cabo não mudam).
 function hvpIPs(P){
-  const nc=hvpCams(P), ok=hvpRedeOk(P.rede), b=Math.max(2,Math.min(250-P.monitores.length-nc-(P.ext2?1:0),parseInt(P.ip0,10)||200));
+  const nc=hvpCams(P), ok=hvpRedeOk(P.rede), nm=P.monitores.length, ew=!!(P.wifi&&hvpExt(P).wifi);
+  const nw=P.wifi?nm+(ew?(P.ext2?2:1):0):0;
+  const b=Math.max(2,Math.min(250-nm-nc-(P.ext2?1:0)-nw,parseInt(P.ip0,10)||200));
   const ip=n=>ok?P.rede+"."+(b+n):"—";
-  return {ok, gw:P.gw||(ok?P.rede+".1":"—"), externo:ip(0),
+  let k=nm+1+nc+(P.ext2?1:0); const prox=()=>ip(k++);
+  const R={ok, gw:P.gw||(ok?P.rede+".1":"—"), externo:ip(0),
     monitores:P.monitores.map((m,i)=>({nome:m.nome||("Monitor "+(i+1)), ip:ip(i+1), papel:i===0?"Principal":"Extensão "+i})),
-    cams:Array.from({length:nc},(_,i)=>({nome:"Câmera "+(i+1), ip:ip(P.monitores.length+1+i)})),
-    externo2:P.ext2?ip(P.monitores.length+1+nc):null};
+    cams:Array.from({length:nc},(_,i)=>({nome:"Câmera "+(i+1), ip:ip(nm+1+i)})),
+    externo2:P.ext2?ip(nm+1+nc):null, externoWifi:null, externo2Wifi:null};
+  if(P.wifi){ if(ew) R.externoWifi=prox(); R.monitores.forEach(m=>{m.ipWifi=prox();}); if(ew&&P.ext2) R.externo2Wifi=prox(); }
+  return R;
 }
 function hvpCams(P){ const c=parseInt(P.cams,10); return isNaN(c)?0:Math.max(0,Math.min(8,c)); 
 }
@@ -9217,6 +9223,9 @@ function hvpPassos(P){
     ...I.monitores.map(m=>({p:m.papel+" ("+m.nome+"): "+m.ip+"."})),
     ...I.cams.map(c=>({p:c.nome+" (para ver no monitor): "+c.ip+".",sug:true})),
     ...(I.externo2?[{p:"Segundo módulo externo ("+(P.ext2nome||"Portão")+"): "+I.externo2+". Fica depois dos outros para não mudar os IPs já anotados.",sug:true}]:[]),
+    ...(P.wifi?[{p:"Wi-Fi: cada aparelho com Wi-Fi ganha um IP só para o Wi-Fi, diferente do IP do cabo. "+[I.externoWifi?"Módulo externo "+I.externoWifi:"",...I.monitores.map(m=>m.papel+" ("+m.nome+") "+m.ipWifi),I.externo2Wifi?"Segundo módulo "+I.externo2Wifi:""].filter(Boolean).join("; ")+".",sug:true},
+      {p:"No vínculo entre os aparelhos (Main Station IP, monitor principal da extensão), use o IP do cabo. O do Wi-Fi fica de reserva e para o app.",sug:true},
+      ...(hvpExt(P).wifi?[]:[{p:"O módulo externo "+hvpExt(P).nome+" não está marcado aqui como Wi-Fi: só os monitores ganharam IP de Wi-Fi.",sug:true}])]:[]),
     {p:"Todos precisam estar na mesma faixa de rede.",f:"G 1.2.1"}
   ]);
   sec("Monitor principal ("+I.monitores[0].nome+"), pela própria tela",[
@@ -9405,7 +9414,7 @@ function renderHvp(v,b){
     ${HVP_MONITORES.map(x=>`<button class="chip cbtn${hvpMon(P).id===x.id?" sel":""}" data-hvmon="${x.id}">${esc(x.nome)}</button>`).join(" ")}
     <p class="porque">${esc(hvpMon(P).d)}</p>
     <p class="porque">1 principal e até ${hvpMon(P).ext} extensões.</p>
-    ${P.monitores.map((m,i)=>`<label class="porque" for="hv_m${i}" style="display:block;margin:6px 0 2px">${i===0?"Principal":"Extensão "+i} · IP ${esc(I.monitores[i].ip)}</label>
+    ${P.monitores.map((m,i)=>`<label class="porque" for="hv_m${i}" style="display:block;margin:6px 0 2px">${i===0?"Principal":"Extensão "+i} · IP ${esc(I.monitores[i].ip)}${I.monitores[i].ipWifi?" · Wi-Fi "+esc(I.monitores[i].ipWifi):""}</label>
       <input class="search" id="hv_m${i}" data-hvm="${i}" value="${esc(m.nome||"")}" placeholder="Cômodo (ex.: Cozinha)" autocomplete="off">`).join("")}
     <button class="chip cbtn" data-hvn="-1"${n<=1?" disabled":""}>− monitor</button>
     <button class="chip cbtn" data-hvn="1"${n>hvpMon(P).ext?" disabled":""}>+ monitor</button>
@@ -9414,6 +9423,7 @@ function renderHvp(v,b){
     ${hvpRedeOk(P.rede)?"":`<p class="porque" style="color:var(--red)">Escreva três números separados por ponto, como 192.168.1.</p>`}
     ${campo("ip0","Primeiro IP livre (último número)",P.ip0,"200","numeric")}
     ${campo("gw","Gateway (roteador), se não for .1",P.gw,I.ok?P.rede+".1":"","decimal")}
+    ${tog("wifi","Usar também o Wi-Fi (cada aparelho ganha um IP de Wi-Fi)")}
     ${campo("quarto","Número do quarto do monitor principal",P.quarto,"1","numeric")}
     ${campo("andar","Andar",P.andar,"1","numeric")}
     ${campo("cams","Câmeras para ver no monitor (o guia não diz o máximo: confira na ficha do monitor)",P.cams,"0","numeric")}
@@ -9462,11 +9472,11 @@ function hvpFolha(P){
     <h2>Material</h2><ol>${hvpMateriais(P).map(m=>`<li>${esc(m)}</li>`).join("")}</ol>
     <h2>Endereços</h2>
     <table style="border-collapse:collapse;width:100%;font-size:11pt">
-      <tr><th style="text-align:left;border-bottom:1px solid #999">Aparelho</th><th style="text-align:left;border-bottom:1px solid #999">Cômodo</th><th style="text-align:left;border-bottom:1px solid #999">IP</th></tr>
-      <tr><td>Módulo externo</td><td>Entrada</td><td>${esc(I.externo)}</td></tr>
-      ${I.monitores.map(m=>`<tr><td>${esc(m.papel)}</td><td>${esc(m.nome)}</td><td>${esc(m.ip)}</td></tr>`).join("")}
-      ${I.cams.map(c=>`<tr><td>${esc(c.nome)}</td><td></td><td>${esc(c.ip)}</td></tr>`).join("")}
-      ${I.externo2?`<tr><td>Módulo externo 2</td><td>${esc(P.ext2nome||"Portão")}</td><td>${esc(I.externo2)}</td></tr>`:""}
+      <tr><th style="text-align:left;border-bottom:1px solid #999">Aparelho</th><th style="text-align:left;border-bottom:1px solid #999">Cômodo</th><th style="text-align:left;border-bottom:1px solid #999">IP${P.wifi?" do cabo":""}</th>${P.wifi?`<th style="text-align:left;border-bottom:1px solid #999">IP do Wi-Fi</th>`:""}</tr>
+      <tr><td>Módulo externo</td><td>Entrada</td><td>${esc(I.externo)}</td>${P.wifi?`<td>${esc(I.externoWifi||"—")}</td>`:""}</tr>
+      ${I.monitores.map(m=>`<tr><td>${esc(m.papel)}</td><td>${esc(m.nome)}</td><td>${esc(m.ip)}</td>${P.wifi?`<td>${esc(m.ipWifi||"—")}</td>`:""}</tr>`).join("")}
+      ${I.cams.map(c=>`<tr><td>${esc(c.nome)}</td><td></td><td>${esc(c.ip)}</td>${P.wifi?"<td>—</td>":""}</tr>`).join("")}
+      ${I.externo2?`<tr><td>Módulo externo 2</td><td>${esc(P.ext2nome||"Portão")}</td><td>${esc(I.externo2)}</td>${P.wifi?`<td>${esc(I.externo2Wifi||"—")}</td>`:""}</tr>`:""}
       <tr><td>Roteador</td><td></td><td>${esc(I.gw)}</td></tr>
     </table>
     ${passos.map(s=>`<h2>${esc(s.t)}</h2><ol>${s.itens.map(it=>`<li>${esc(it.p)}${hvpFonteTxt(it)?` <span style="color:#555;font-size:9pt">(${esc(hvpFonteTxt(it))})</span>`:""}</li>`).join("")}</ol>`).join("")}
