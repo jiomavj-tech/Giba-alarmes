@@ -1,0 +1,23 @@
+// ══════ NOVIDADES NA TELA INICIAL ══════
+// Lista curta do que entrou por último. Some quando o técnico toca em "Já vi" e volta
+// sozinha quando a lista ganha uma data nova.
+// Em função (e não const) porque a tela inicial é desenhada antes deste trecho rodar.
+function novidades(){ return {data:"29/12/2026", itens:[
+ {t:"Orçamento em PDF para o cliente, com a margem dentro do preço", go:"eu:orcamento"},
+ {t:"Relatório de entrega em PDF no modelo do Relatório 01, com fotos", go:"eu:relLista"},
+ {t:"Projetos Hikvision levam o material ao orçamento e abrem o relatório", go:"hikp:home"},
+ {t:"AX PRO: transmissor DS-PM1-I1-WB e sensores com a ficha oficial", go:"axp:home"},
+ {t:"Câmeras IP: 5 modelos com consumo da ficha e aviso de PoE+", go:"cip:home"},
+ {t:"Montador de Projeto com a AMT 8000 sem fio", go:"proj:home"}
+]}; }
+function novidadesHTML(){
+  const NOVIDADES=novidades();
+  if(lsGet("nov_visto","")===NOVIDADES.data) return "";
+  return `<div class="block"><div class="block-t">Novidades de ${esc(NOVIDADES.data)}</div>
+    ${NOVIDADES.itens.map(n=>`<button class="chip cbtn" data-go="${esc(n.go)}">${esc(n.t)}</button>`).join("")}
+    <button class="chip cbtn" data-novok="1">Já vi</button></div>`;
+}
+document.addEventListener("click",e=>{
+  const el=e.target.closest("[data-novok]"); if(!el) return;
+  lsSet("nov_visto",novidades().data); render();
+});

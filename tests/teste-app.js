@@ -401,6 +401,13 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
     w.eval('S.orcItens=[];lsSet("orc_rascunho",[]);S.orcAviso=null;'); }
   { const falta = w.eval('FAMILIAS.flatMap(f=>COMPONENTES.map(c=>f.id+"__"+c.id)).filter(k=>!INTEG[k]||!VIAB[INTEG[k].v])');
     ok(falta.length === 0 && w.eval('FAMILIAS.some(f=>f.id==="amt8000")'), "Projeto: toda central tem ficha para todo periférico (faltam: " + falta.join(", ") + ")"); }
+  { w.eval('lsSet("nov_visto","");'); w.location.hash = "#mod=home:home"; w.eval("abrirAtalho();render();");
+    const goN = [...d.querySelectorAll("#view [data-go]")].filter(b => /Novidades/.test(b.closest(".block") ? b.closest(".block").textContent : "")).map(b => b.getAttribute("data-go"));
+    const temN = d.getElementById("view").textContent.includes("Novidades de");
+    clicar(w, d.querySelector('[data-novok]'));
+    ok(temN && goN.length >= 5 && !d.getElementById("view").textContent.includes("Novidades de"), "Início: novidades aparecem e somem no Já vi");
+    goN.forEach(g => { w.location.hash = "#mod=" + g; w.eval("abrirAtalho();render();"); });
+    ok(goN.every(g => /^(eu|hikp|axp|cip|proj):/.test(g)), "Início: novidades levam a telas que existem"); }
   { // Material do projeto de câmeras vai para o orçamento, com preço de Meus preços quando o nome bate.
     w.eval('S.orcItens=[];lsSet("orc_rascunho",[]);PRECOS.itens=[{nome:"câmera ip",preco:350},{nome:"Conector RJ-45",preco:2.5}];');
     w.eval('S.cip=cipNovo();S.cip.nvr="k1_4p";S.cip.hd=1;S.cip.hdTb="2";S.cip.cams=[{nome:"Frente",m:"40"},{nome:"Fundos",m:"60"}];');

@@ -207,6 +207,7 @@ function render(){
   if(S.mod==="home"){
     leds(1,0,0,0,"Bancada");
     v.innerHTML=`<h1>Bancada</h1>
+      ${typeof novidadesHTML==="function"?novidadesHTML():""}
       <button class="card destaque" data-go="proj:home"><span class="tag t-jfl">◆</span><span class="card-b">
         <span class="card-t">Montar um projeto</span>
         <span class="card-s">Escolha a central e some os periféricos</span></span><span class="chev">›</span></button>
