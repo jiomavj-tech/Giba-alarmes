@@ -7,7 +7,8 @@
 const AXP_FONTES={
  D:"Datasheet DS-PWA96-M-WB (Hikvision, arquivo de 09/12/2025)",
  U:"AX PRO User Manual UD25814B v1.2.9 (Hikvision)",
- R:"Datasheet DS-PM1-O1L-WB (Hikvision, 12/11/2025)"
+ R:"Datasheet DS-PM1-O1L-WB (Hikvision, 12/11/2025)",
+ T:"Datasheet DS-PM1-I1-WB V1.0 (Hikvision, 03/2023) e manual UD23557B-A"
 };
 const AXP_LIM={
  zonas:96,        // D: 96 zonas ou saídas sem fio
@@ -36,4 +37,7 @@ const AXP_TIPOS=[
  {id:"timeout", t:"Tempo limite (Timeout)", d:"Alarma se ficar acionada além do tempo."},
  {id:"off",     t:"Desabilitada (Disabled)", d:"Ignora o detector (use no lugar de arrancar um com defeito)."}
 ];
+// O transmissor de entrada é o DS-PM1-I1-WB: o texto guardado nos projetos fica o mesmo, só o nome mostrado muda.
+const AXP_TRANSM="Transmissor de entrada (contato seco)";
+function axpDispNome(d){ return d===AXP_TRANSM?"Transmissor DS-PM1-I1-WB (contato seco ou cerca)":d; }
 const AXP_DISP=["Contato magnético","Infravermelho","Infravermelho com câmera (PIRCAM)","Infravermelho externo","Fumaça","Botão de pânico","Quebra de vidro","Transmissor de entrada (contato seco)","Outro"];

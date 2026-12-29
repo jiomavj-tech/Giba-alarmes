@@ -34,7 +34,7 @@ function axpMateriais(P){
   const l=[], n=k=>axpNum(P[k],999);
   l.push("1 central AX PRO DS-PWA96-M-WB (433 MHz, bateria interna de até "+AXP_LIM.bateriaH+" h)");
   const cont={}; P.zonas.forEach(x=>{const d=x.disp||"Outro"; cont[d]=(cont[d]||0)+1;});
-  Object.keys(cont).forEach(d=>l.push(cont[d]+" × "+d+" (433 MHz)"));
+  Object.keys(cont).forEach(d=>l.push(cont[d]+" × "+axpDispNome(d)+" (433 MHz)"));
   if(n("teclados")) l.push(n("teclados")+" teclado(s)");
   if(n("tags")) l.push(n("tags")+" tag(s)");
   if(n("controles")) l.push(n("controles")+" controle(s) remoto(s)");
@@ -52,7 +52,8 @@ function axpPassos(P){
     {p:"Tem cachorro ou gato solto dentro de casa? Isso muda o infravermelho escolhido e onde ele fica.",sug:true},
     {p:"Onde a central vai ficar: tomada, roteador por perto e, se usar chip, sinal de celular no ponto.",sug:true},
     {p:"Quem vai usar o app e quem recebe o aviso; se vai ter central de monitoramento.",sug:true},
-    {p:"Quer acender luz ou abrir portão pelo alarme? Isso pede relé sem fio.",sug:true}
+    {p:"Quer acender luz ou abrir portão pelo alarme? Isso pede relé sem fio.",sug:true},
+    {p:"Tem cerca elétrica ou sensor com fio para aproveitar? Cada um vira zona pelo transmissor sem fio DS-PM1-I1-WB.",sug:true}
   ]);
   sec("Conferência dos limites da central",[
     {p:"Zonas: "+P.zonas.length+(axpNum(P.reles,999)?" + "+axpNum(P.reles,999)+" relé(s)":"")+" de "+AXP_LIM.zonas+" zonas ou saídas sem fio.",f:"D"},
@@ -74,6 +75,13 @@ function axpPassos(P){
     {p:"A central tem rede com fio, Wi-Fi e 3G/4G com dois chips. Este projeto usa: "+[P.lan&&"rede com fio",P.wifi&&"Wi-Fi",P.chip&&"chip 3G/4G"].filter(Boolean).join(", ")+(P.lan||P.wifi||P.chip?".":"nenhuma."),f:"D"},
     {p:"Para central de monitoramento: protocolo SIA DC-09 com Contact ID. O datasheet cita também o receptor Hik-IP Receiver.",f:"D"}
   ]);
+  const nt=P.zonas.filter(x=>x.disp===AXP_TRANSM).length;
+  if(nt){ sec("Transmissor sem fio (cerca ou sensor com fio)",[
+    {p:nt+" zona(s) com o transmissor DS-PM1-I1-WB: 1 entrada de alarme e 1 de tamper, 433 MHz, até 1300 m em campo aberto, 3 pilhas CR123 (até 5 anos em repouso).",f:"T"},
+    {p:"Ele tem saída de 3,3 V e até 10 mA para alimentar detector. Detector de 12 V precisa de fonte própria.",f:"T"},
+    {p:"O manual não diz se a entrada é NA ou NF nem se pede resistor: ligue só contato seco e teste na bancada antes de instalar.",sug:true},
+    {p:"Na cerca elétrica, use a saída de disparo do eletrificador e programe a zona como 24 horas. A ligação está em Ligar dois aparelhos.",sug:true}
+  ]); G[G.length-1].link="elc6012:pm1i1wb"; }
   if(axpNum(P.reles,999)){ sec("Relés (automação)",[
     {p:"Cada relé DS-PM1-O1L-WB tem 1 contato NO/NC de até 36 Vcc e 5 A, e é alimentado com 7 a 24 Vcc. A ficha não dá valor em corrente alternada.",f:"R"},
     {p:"Para lâmpada ou motor em 127/220 V, comande uma contactora pelo relé.",sug:true},
@@ -95,7 +103,7 @@ function axpFolha(P){
     <h2>Zonas</h2>
     <table style="border-collapse:collapse;width:100%;font-size:10.5pt">
       <tr><th style="text-align:left;border-bottom:1px solid #999">#</th><th style="text-align:left;border-bottom:1px solid #999">Zona</th><th style="text-align:left;border-bottom:1px solid #999">Aparelho</th><th style="text-align:left;border-bottom:1px solid #999">Tipo</th><th style="text-align:left;border-bottom:1px solid #999">Área</th></tr>
-      ${P.zonas.map((z,i)=>`<tr><td>${i+1}</td><td>${esc(z.nome||"")}</td><td>${esc(z.disp||"")}</td><td>${esc(axpTipo(z.tipo).t)}</td><td>${esc((P.areas[z.area]||P.areas[0]||{}).nome||"")}</td></tr>`).join("")}
+      ${P.zonas.map((z,i)=>`<tr><td>${i+1}</td><td>${esc(z.nome||"")}</td><td>${esc(axpDispNome(z.disp||""))}</td><td>${esc(axpTipo(z.tipo).t)}</td><td>${esc((P.areas[z.area]||P.areas[0]||{}).nome||"")}</td></tr>`).join("")}
     </table>
     ${passos.map(s=>`<h2>${esc(s.t)}</h2><ol>${s.itens.map(it=>`<li>${esc(it.p)}${axpFonteTxt(it)?` <span style="color:#555;font-size:9pt">(${esc(axpFonteTxt(it))})</span>`:""}</li>`).join("")}</ol>`).join("")}
     ${P.obs?`<h2>Observações</h2><p>${esc(P.obs)}</p>`:""}
@@ -133,7 +141,7 @@ function renderAxp(v,b){
     <h2>Zonas: ${P.zonas.length} de ${AXP_LIM.zonas}</h2>
     ${P.zonas.map((z,i)=>`<div class="block"><div class="block-t">Zona ${i+1}</div>
       <input class="search" data-axz="${i}:nome" value="${esc(z.nome||"")}" placeholder="Onde fica (ex.: Cozinha)" aria-label="Nome da zona ${i+1}" autocomplete="off">
-      <select class="search" data-axz="${i}:disp" aria-label="Aparelho da zona ${i+1}">${AXP_DISP.map(d=>`<option${z.disp===d?" selected":""}>${esc(d)}</option>`).join("")}</select>
+      <select class="search" data-axz="${i}:disp" aria-label="Aparelho da zona ${i+1}">${AXP_DISP.map(d=>`<option value="${esc(d)}"${z.disp===d?" selected":""}>${esc(axpDispNome(d))}</option>`).join("")}</select>
       <select class="search" data-axz="${i}:tipo" aria-label="Tipo da zona ${i+1}">${AXP_TIPOS.map(t=>`<option value="${t.id}"${z.tipo===t.id?" selected":""}>${esc(t.t)}</option>`).join("")}</select>
       <p class="porque">${esc(axpTipo(z.tipo).d)}</p>
       ${P.areas.length>1?`<select class="search" data-axz="${i}:area" aria-label="Área da zona ${i+1}">${P.areas.map((a,k)=>`<option value="${k}"${(z.area||0)===k?" selected":""}>${esc(a.nome||"Área "+(k+1))}</option>`).join("")}</select>`:""}

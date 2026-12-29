@@ -310,6 +310,9 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
   ok(w.eval("S.axp.cliente") === "Cliente Alarme", "AX PRO: abre o salvo");
   w.location.hash = "#mod=home:home"; w.eval("abrirAtalho();render();");
   ok(d.querySelector('[data-go="axp:home"]'), "AX PRO: atalho na tela inicial da Bancada");
+  { const P = 'Object.assign(axpNovo(),{zonas:[{nome:"Cerca",tipo:"24h",disp:AXP_TRANSM,area:0},{nome:"Porta",tipo:"delay",disp:"Contato magnético",area:0}]})';
+    const ps = w.eval('axpPassos(' + P + ')'), sec = ps.find(s => s.t.startsWith("Transmissor sem fio"));
+    ok(sec && sec.link === "elc6012:pm1i1wb" && w.eval('axpMateriais(' + P + ')').join(" ").includes("Transmissor DS-PM1-I1-WB") && w.eval('orcItensAxp(' + P + ')').some(x => x.n.startsWith("Transmissor DS-PM1-I1-WB")), "AX PRO: zona com transmissor mostra o DS-PM1-I1-WB, a ligação e o material"); }
   ok(w.eval('axpPassos(S.axp)[0].t').startsWith("Na visita") && w.eval('cipPassos(cipNovo())[0].t').startsWith("Na visita"), "AX PRO e câmeras: roteiro começa pelas perguntas da visita");
 
   // ── Projeto de câmeras IP (Hikvision) ──
