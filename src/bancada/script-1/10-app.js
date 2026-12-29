@@ -822,6 +822,8 @@ function render(){
           <div class="plab">com margem de ${ORC.margem||0}%</div>
           <div class="pdet">subtotal R$ ${nf(subtotal,2)}</div></div>
         ${S.orcAviso?`<div class="block${S.orcAviso.sem?" warn":""}"><p class="porque">Entraram ${S.orcAviso.n} item(ns) do projeto de ${esc(S.orcAviso.origem)}.${S.orcAviso.sem?" "+S.orcAviso.sem+" ficaram sem preço: digite o valor na linha. O preço vem de Meus preços quando o nome cadastrado aparece no nome da peça.":" Os preços vieram de Meus preços."}</p></div>`:""}
+        <h2>Cliente</h2>
+        <input class="search" id="orc_cliente" value="${esc(lsGet("orc_cliente","")||"")}" placeholder="Nome do cliente (sai no PDF)" autocomplete="off">
         <h2>Itens deste orçamento</h2>
         ${S.orcItens.length?S.orcItens.map((it,i)=>`<div class="linha">
           <span class="linhat">${esc(it.nome)}</span>
@@ -832,13 +834,15 @@ function render(){
         ${sld("Horas","ORC.horas",ORC.horas||0,"h",[0,80],1)}
         <p class="leg">Valor da hora: R$ ${nf(PRECOS.horaValor||0,2)} — ajuste em Meus preços</p>
         ${sld("Margem","ORC.margem",ORC.margem||0,"%",[0,100],5)}
+        <p class="leg">O PDF para o cliente põe a margem dentro do preço de cada item e não mostra a palavra margem. O Baixar (texto) é para você e mostra a margem.</p>
         <h2>Adicionar do seu catálogo</h2>
         ${PRECOS.itens.length?`<div class="chips">${PRECOS.itens.map((it,i)=>`<button class="chip cbtn" data-orcuse="${i}">+ ${esc(it.nome)} · R$ ${nf(it.preco,2)}</button>`).join("")}</div>`
           :'<p class="leg">Cadastre preços em Meus preços, abaixo.</p>'}
         <button class="card" data-eu="precos"><span class="tag t-jfl">R$</span><span class="card-b">
           <span class="card-t">Meus preços</span><span class="card-s">${PRECOS.itens.length} item${PRECOS.itens.length!==1?"s":""} cadastrado${PRECOS.itens.length!==1?"s":""}</span></span><span class="chev">›</span></button>`;
       b.innerHTML=`<button class="btn" data-eu="home">Início</button>
-        <button class="btn btn-p" data-orcbaixar="1">Baixar</button>`;
+        <button class="btn" data-orcbaixar="1">Baixar</button>
+        <button class="btn btn-p" data-orcpdf="1">PDF</button>`;
     }
     else if(S.tela==="precos"){
       leds(1,0,0,0,"Meus preços");
