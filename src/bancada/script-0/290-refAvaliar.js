@@ -186,8 +186,8 @@ function refAvaliar(objId, T){
     if(T.vp==="iphik") return R("parcial","No IP a lógica é outra",
       ["O módulo externo IP não tem a saída DVR/Alarme dos modelos analógicos. Ele tem terminais próprios de fechadura, contato de porta e botoeira.",
        "Se o painel também for Hikvision, os dois convivem no mesmo Hik-Connect, mas isso é convivência de aplicativo, não vínculo elétrico de zona.",
-       "Para gerar zona de verdade a partir da violação, seria preciso um módulo com entrada de contato compatível com o painel."],
-      ["Módulo com entrada de contato, se disponível"],[]);
+       "Para gerar zona a partir da violação, falta uma saída de contato no porteiro: o manual do DS-KV6113 só traz o relé da fechadura, sem saída de alarme separada. Com painel AX PRO, a entrada existiria (transmissor DS-PM1-I1-WB), mas não há o que ligar nela."],
+      [],["Não prometa que a violação do porteiro IP dispara o alarme. O que dá para entregar com certeza é a chamada no app do porteiro."]);
     if(centralSemFio) return R("acess","Precisa do transmissor sem fio DS-PM1-I1-WB",
       ["O painel não tem borne de zona. Se o vídeo porteiro tiver a saída de violação, ligue essa saída na entrada de zona do transmissor DS-PM1-I1-WB, que manda o aviso sem fio para o AX PRO.",
        "Confirme antes que a saída do vídeo porteiro é contato seco."],
