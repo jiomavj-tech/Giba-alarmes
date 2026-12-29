@@ -9288,6 +9288,9 @@ function hvpPassos(P){
     cel.push({p:"No monitor principal: Configurações → Serviço Hik-Connect. Ative e anote o código de verificação.",f:"G 1.8"});
     cel.push({p:"Desvio para o celular depois de "+hvpDesvio(P)+" s tocando sem atender (o guia aceita de 0 a "+HVP_LIM.desvioMax+" s).",f:"G 1.5"});
     cel.push({p:"O aplicativo atende um celular por vez.",f:"M 6.5.1"});
+    cel.push({p:"Família no app: o dono da conta compartilha o aparelho com outras contas Hik-Connect, até 10 por canal, escolhendo o que cada uma pode fazer (atender, abrir a porta, ver histórico).",f:"ficha do Hik-Connect V6.7.0",sug2:"exemplos de permissão"});
+    cel.push({p:"Celular do cliente: Android 6.0 ou mais novo, ou iOS 11.0 ou mais novo.",f:"ficha do Hik-Connect V6.7.0"});
+    cel.push({p:"Cadastre o porteiro na conta do próprio cliente, não na sua: depois é só ele compartilhar com a família.",sug:true});
     sec("Celular do cliente",cel);
   }
   if(E.id!=="kb8113") sec("Integrar com outros sistemas",[
