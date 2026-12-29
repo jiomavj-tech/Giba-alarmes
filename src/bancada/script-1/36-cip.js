@@ -17,9 +17,10 @@ function cipFmt(n,c){ return (Math.round(n*Math.pow(10,c||0))/Math.pow(10,c||0))
 // Contas do projeto. Câmera sem consumo ou sem taxa usa a sugestão da Giba e fica marcada.
 function cipContas(P){
   const N=cipNvr(P);
-  let w=0, mb=0, wSug=0, mbSug=0, cabo=0;
-  P.cams.forEach(c=>{
-    const cw=cipN(c.w), cm=cipN(c.mbps), cl=cipN(c.m);
+  let w=0, mb=0, wSug=0, mbSug=0, cabo=0; const precisaAt=[], passaAt=[];
+  P.cams.forEach((c,i)=>{
+    const cw=cipN(c.w), cm=cipN(c.mbps), cl=cipN(c.m), nm=(c.nome||"").trim()||("câmera "+(i+1));
+    if(cw!=null&&cw>CIP_NORMA.at) passaAt.push(nm); else if(cw!=null&&cw>CIP_NORMA.af) precisaAt.push(nm);
     if(cw==null){w+=CIP_SUG.wCamera; wSug++;} else w+=cw;
     if(cm==null){mb+=CIP_SUG.mbpsCamera; mbSug++;} else mb+=cm;
     if(cl!=null&&cl>CIP_SUG.caboMax) cabo++;
@@ -27,7 +28,7 @@ function cipContas(P){
   const hd=Math.max(0,Math.min(N.hds,parseInt(P.hd,10)||0)), tb=Math.max(0,Math.min(CIP_LIM.tbPorHd,cipN(P.hdTb)||0));
   const bytesDia=mb*1e6/8*86400, total=hd*tb*1e12*0.93;
   const dias=bytesDia>0&&total>0?total/bytesDia:0;
-  return {N,w,mb,wSug,mbSug,cabo,hd,tb,dias,foraPoe:Math.max(0,P.cams.length-N.poe)};
+  return {N,w,mb,wSug,mbSug,cabo,hd,tb,dias,precisaAt,passaAt,foraPoe:Math.max(0,P.cams.length-N.poe)};
 }
 function cipAvisos(P){
   const C=cipContas(P), N=C.N, A=[];
@@ -39,6 +40,8 @@ function cipAvisos(P){
   if(parseInt(P.hd,10)>N.hds) A.push({p:"O "+N.nome+" tem "+N.hds+" baia(s) de HD.",f:"N",grave:true});
   if((cipN(P.hdTb)||0)>CIP_LIM.tbPorHd) A.push({p:"Cada HD vai até "+CIP_LIM.tbPorHd+" TB neste gravador.",f:"N",grave:true});
   if(C.hd===0||C.tb===0) A.push({p:"Sem HD o gravador não grava.",sug:true,grave:true});
+  if(C.passaAt.length) A.push({p:"Passa de 25,5 W, o máximo do PoE+ (IEEE 802.3at) na ponta: "+C.passaAt.join(", ")+". Essa câmera não liga só pela porta do gravador: use a fonte dela ou um switch PoE de norma 802.3bt.",grave:true});
+  if(C.precisaAt.length) A.push({p:"Passa de 12,95 W e precisa de porta PoE+ (IEEE 802.3at): "+C.precisaAt.join(", ")+". As portas deste gravador são 802.3af/at. Se for por switch, ele tem que ser PoE+, não só PoE.",f:"N"});
   if(C.cabo) A.push({p:C.cabo+" câmera(s) com cabo acima de 100 m: o lance de cabo de rede vai até 100 m. Use switch no meio ou extensor PoE.",sug:true,grave:true});
   if(C.wSug||C.mbSug) A.push({p:"Faltou o consumo ou a taxa de "+Math.max(C.wSug,C.mbSug)+" câmera(s): a conta usou "+cipFmt(CIP_SUG.wCamera,2)+" W e "+CIP_SUG.mbpsCamera+" Mbps por câmera. Pegue os valores no datasheet de cada câmera.",sug:true});
   return A;

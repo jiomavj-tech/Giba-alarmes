@@ -10,3 +10,5 @@ const CIP_NVRS=[
 const CIP_LIM={tbPorHd:16, alarmeIn:4, alarmeOut:1, perimetro4mp:2, perimetro8mp:1};
 // Sugestões da Giba (não estão nos datasheets dos gravadores):
 const CIP_SUG={wCamera:12.95, mbpsCamera:4, caboMax:100, folgaPoe:0.8};
+// Limites da norma na ponta da câmera: PoE (IEEE 802.3af) 12,95 W; PoE+ (IEEE 802.3at) 25,5 W.
+const CIP_NORMA={af:12.95, at:25.5};

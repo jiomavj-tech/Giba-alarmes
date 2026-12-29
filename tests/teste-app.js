@@ -319,6 +319,9 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
   ok(d.getElementById("view").textContent.includes("Faltou o consumo ou a taxa"), "Câmeras IP: avisa quando usa o consumo e a taxa sugeridos");
   mudar('[data-cic="0:w"]', "6,5"); mudar('[data-cic="0:mbps"]', "4"); mudar('[data-cic="1:w"]', "7"); mudar('[data-cic="1:mbps"]', "6");
   ok(Math.abs(w.eval("cipContas(S.cip).w") - 13.5) < 0.01 && w.eval("cipContas(S.cip).mb") == 10 && !d.getElementById("view").textContent.includes("Faltou o consumo"), "Câmeras IP: soma consumo com vírgula e taxa");
+  { const C = w.eval('cipContas({nvr:"k2_8p",hd:1,hdTb:"4",cams:[{nome:"Garagem",w:"18"},{nome:"Fundos",w:"30"},{w:"6,5"}]})');
+    const av = w.eval('cipAvisos({nvr:"k2_8p",hd:1,hdTb:"4",cams:[{nome:"Garagem",w:"18"},{nome:"Fundos",w:"30"},{w:"6,5"}]})').map(a => a.p).join(" | ");
+    ok(C.precisaAt.join() === "Garagem" && C.passaAt.join() === "Fundos" && av.includes("PoE+ (IEEE 802.3at): Garagem") && av.includes("na ponta: Fundos"), "Câmeras IP: avisa câmera que pede PoE+ e câmera acima do PoE+"); }
   ok(Math.abs(w.eval("cipContas(S.cip).dias") - 2*4e12*0.93/(10e6/8*86400)) < 0.01, "Câmeras IP: dias de gravação pela conta");
   mudar('[data-cic="1:w"]', "80");
   ok(d.getElementById("view").textContent.includes("entrega até 80 W"), "Câmeras IP: avisa PoE acima do limite do gravador");
