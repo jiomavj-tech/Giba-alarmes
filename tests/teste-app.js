@@ -355,6 +355,9 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
   ok(w.eval("S.mod") == "alarme", "AX PRO: abre o diagnóstico do AX PRO");
   w.location.hash = "#mod=home:home"; w.eval("abrirAtalho();render();");
   ok(d.querySelector('[data-go="cip:home"]'), "Câmeras IP: atalho na tela inicial da Bancada");
+  { const tx = p => w.eval('cipPassos(' + p + ').map(s=>s.itens.map(i=>i.p).join(" ")).join(" ")');
+    ok(tx('Object.assign(cipNovo(),{nvr:"i2_8p"})').includes("não faz análise de imagem") && !tx('Object.assign(cipNovo(),{nvr:"i2_8p"})').includes("Comparação de rosto")
+      && tx('Object.assign(cipNovo(),{nvr:"k2_8p"})').includes("Comparação de rosto") && w.eval('cipContas(Object.assign(cipNovo(),{nvr:"i2_8p"})).N.poeW') === 120, "Câmeras IP: gravador I2 sem análise de imagem e com 120 W de PoE"); }
   { // Modelo da câmera na lista preenche o consumo pela ficha oficial e entra no material.
     w.eval('S.cip=cipNovo();S.cip.nvr="k2_8p";S.cip.cams=[{nome:"Frente"},{nome:"Fundos"},{nome:"Lado"}];');
     w.location.hash = "#mod=cip:home"; w.eval("abrirAtalho();render();");
