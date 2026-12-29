@@ -388,6 +388,18 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
   if (cli) { cli.value = "Cliente Rel"; cli.dispatchEvent(new w.Event("input", { bubbles: true })); cli.dispatchEvent(new w.Event("change", { bubbles: true })); }
   clicar(w, d.querySelector('[data-relgerar]'));
   ok(w.eval("RELAT.length") == nrel + 1 && /^relatorio-.*\.html$/.test(w.__relNome || "") && (w.__relHtml || "").length > 500 && w.eval("S.tela") == "relLista", "Relatório: Gerar e baixar salva e baixa o HTML");
+  // Meus preços e Orçamento (telas que voltaram a responder em 28/12)
+  ok(w.eval('[numBR("2,50"),numBR("1.200,50"),numBR("1.200"),numBR("R$ 35"),numBR("35.5"),numBR("abc")].join("|")') == "2.5|1200.5|1200|35|35.5|0", "Número digitado com vírgula vira número certo");
+  w.eval('PRECOS={itens:[],horaValor:0};S.orcItens=[];ORC.horas=0;ORC.margem=0;');
+  w.location.hash = "#mod=eu:precos"; w.eval("abrirAtalho();render();");
+  d.getElementById("pr_hora").value = "80,00"; clicar(w, d.querySelector('[data-prhora]'));
+  d.getElementById("pr_nome").value = "Sensor infravermelho"; d.getElementById("pr_preco").value = "89,90"; clicar(w, d.querySelector('[data-pradd]'));
+  ok(w.eval("PRECOS.horaValor") == 80 && w.eval("PRECOS.itens.length") == 1 && w.eval("PRECOS.itens[0].preco") == 89.9, "Meus preços: aceita valor com vírgula");
+  clicar(w, d.querySelector('[data-eu="orcamento"]'));
+  clicar(w, d.querySelector('[data-orcuse="0"]')); clicar(w, d.querySelector('[data-orcmais="0"]'));
+  w.eval('baixar=(n,c)=>{window.__orcNome=n;window.__orcTxt=c;}');
+  clicar(w, d.querySelector('[data-orcbaixar]'));
+  ok(w.eval("S.orcItens[0].qtd") == 2 && /TOTAL: R\$ 179,80/.test(w.__orcTxt || ""), "Orçamento: soma itens e baixa o arquivo com o total");
   { const src = d.documentElement.innerHTML; const m = src.match(/closest\("\[data-nor\][\s\S]*?\);/);
     const sel = new Set((m ? m[0] : "").match(/data-[a-z0-9-]+/g) || []);
     const i0 = src.indexOf(m ? m[0] : "@@"), corpo = src.slice(i0, src.indexOf("\n});", i0));
