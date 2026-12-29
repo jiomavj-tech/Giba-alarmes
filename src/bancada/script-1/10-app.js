@@ -821,10 +821,11 @@ function render(){
         <div class="painel pok"><div class="pval">R$ ${nf(total,2)}</div>
           <div class="plab">com margem de ${ORC.margem||0}%</div>
           <div class="pdet">subtotal R$ ${nf(subtotal,2)}</div></div>
+        ${S.orcAviso?`<div class="block${S.orcAviso.sem?" warn":""}"><p class="porque">Entraram ${S.orcAviso.n} item(ns) do projeto de ${esc(S.orcAviso.origem)}.${S.orcAviso.sem?" "+S.orcAviso.sem+" ficaram sem preço: digite o valor na linha. O preço vem de Meus preços quando o nome cadastrado aparece no nome da peça.":" Os preços vieram de Meus preços."}</p></div>`:""}
         <h2>Itens deste orçamento</h2>
         ${S.orcItens.length?S.orcItens.map((it,i)=>`<div class="linha">
           <span class="linhat">${esc(it.nome)}</span>
-          <span class="linhaq">${it.qtd} × R$ ${nf(it.preco,2)}</span>
+          <span class="linhaq">${it.qtd} × R$ <input class="search orcpr" data-orcpr="${i}" value="${it.preco?nf(it.preco,2):""}" placeholder="preço" inputmode="decimal" aria-label="Preço de ${esc(it.nome)}" autocomplete="off"></span>
           <button class="mini" data-orcmenos="${i}">−</button><button class="mini" data-orcmais="${i}">+</button>
           <button class="del" data-orcdel="${i}">remover</button></div>`).join(""):'<p class="empty">Nenhum item ainda.</p>'}
         <h2>Mão de obra</h2>

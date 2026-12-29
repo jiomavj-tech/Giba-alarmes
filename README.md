@@ -78,6 +78,10 @@ Na tela inicial da Bancada, "Projeto de alarme AX PRO". Começa pelas perguntas 
 
 Na tela inicial da Bancada, "Projeto de câmeras IP". Começa pelas perguntas da visita, escolhe o gravador da linha K com PoE (DS-7604NXI-K1/4P, DS-7608NXI-K2/8P ou DS-7616NXI-K2/16P), lista as câmeras com consumo, taxa de vídeo e metros de cabo, e confere canais, portas e potência PoE, banda de entrada e HD pelos datasheets oficiais. Estima os dias de gravação contínua (conta aproximada, marcada como sugestão da Giba). Câmera sem consumo ou taxa entra na conta com 12,95 W e 4 Mbps e o app avisa. PDF com material, câmeras, roteiro e linhas para senhas à mão.
 
+### Material dos projetos no orçamento
+
+Os três projetos Hikvision têm o botão "Levar o material para o orçamento". As peças entram no Orçamento com a quantidade do projeto. O preço vem de Meus preços quando o nome cadastrado aparece no nome da peça (por exemplo, "Câmera IP" cadastrada pega a linha "Câmera IP"); o que não achar entra sem preço, e o valor é digitado na própria linha do orçamento (`src/bancada/script-1/38-orcmat.js`).
+
 ## Como mudar o app
 
 Os arquivos publicados (`index.html` e `consulta.html`) são montados a partir da pasta `src/`:

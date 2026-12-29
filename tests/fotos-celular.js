@@ -13,12 +13,17 @@ const TELAS = [
   ["cameras-ip", "consulta.html#mod=cip:home"],
   ["hikvision", "consulta.html#mod=hikp:home"],
   ["ligar", "consulta.html#mod=lig:home"],
-  ["manuais", "consulta.html#mod=man:home"]
+  ["manuais", "consulta.html#mod=man:home"],
+  ["orcamento", "consulta.html#mod=eu:orcamento"]
 ];
 (async () => {
   fs.mkdirSync(SAIDA, { recursive: true });
   const nav = await chromium.launch();
   const pag = await nav.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  // Orçamento com itens de nome comprido, como os que vêm dos projetos Hikvision.
+  await pag.addInitScript(() => { try { localStorage.setItem("bc_orc_rascunho", JSON.stringify([
+    { nome: "Módulo externo DS-KV6113-WPE1(C)", preco: 1290.5, qtd: 1 },
+    { nome: "Cabo de rede (metro, com 10% de folga)", preco: 0, qtd: 165 }])); } catch (e) {} });
   const erros = [];
   pag.on("pageerror", e => erros.push(String(e)));
   let largas = 0;
