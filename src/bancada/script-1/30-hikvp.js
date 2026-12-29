@@ -271,7 +271,8 @@ function renderHvp(v,b){
     ${campo("obs","Observações",P.obs,"Ex.: cabo passa pela garagem")}
     <h2>Material</h2>
     <div class="block"><p class="porque">${hvpMateriais(P).map(esc).join("<br>")}</p>
-    <button class="chip cbtn" data-orcmat="hvp">R$ Levar o material para o orçamento</button></div>
+    <button class="chip cbtn" data-orcmat="hvp">R$ Levar o material para o orçamento</button>
+    <button class="chip cbtn" data-relproj="hvp">✓ Relatório de entrega</button></div>
     <h2>Roteiro de configuração</h2>
     ${passos.map(s=>`<div class="block"><div class="block-t">${esc(s.t)}</div>
       ${s.itens.map(it=>`<p class="porque">• ${esc(it.p)}${hvpFonteTxt(it)?` <span style="color:var(--muted,#8992A0);font-size:13px">(${esc(hvpFonteTxt(it))})</span>`:""}</p>`).join("")}

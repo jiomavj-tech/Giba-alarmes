@@ -102,3 +102,25 @@ document.addEventListener("change",e=>{
   const t=e.target; if(!t||t.id!=="orc_cliente") return;
   lsSet("orc_cliente",t.value.trim());
 });
+
+// ══════ RELATÓRIO DE ENTREGA A PARTIR DO PROJETO ══════
+// Abre o "Novo relatório" já com cliente, endereço, o material instalado e os testes de entrega
+// do projeto, tudo desmarcado: o técnico marca o que conferiu na obra.
+function relItensProjeto(k){
+  const tira=t=>String(t).replace(/\s+/g," ").trim();
+  let P, mat, testes=[];
+  if(k==="hvp"){ P=hvpEstado(); mat=orcItensHvp(P);
+    const s=hvpPassos(P).find(x=>x.t==="Teste de entrega"); if(s) testes=s.itens.map(i=>i.p); }
+  else if(k==="axp"){ P=axpEstado(); mat=orcItensAxp(P);
+    const s=axpPassos(P).find(x=>x.t==="Entrega"); if(s) testes=s.itens.map(i=>i.p).filter(t=>!/senhas/i.test(t)); }
+  else { P=cipEstado(); mat=orcItensCip(P);
+    testes=["Cada câmera aberta no celular do cliente","Trecho gravado de cada câmera reproduzido","HD reconhecido pelo gravador e gravando","Data e hora do gravador conferidas"]; }
+  const itens=[...mat.filter(x=>x.q>0).map(x=>"Instalado: "+x.q+" × "+x.n), ...testes, ...CHECKLIST_PADRAO].map(tira);
+  return {P, itens:[...new Set(itens)]};
+}
+document.addEventListener("click",e=>{
+  const el=e.target.closest("[data-relproj]"); if(!el) return;
+  const R=relItensProjeto(el.dataset.relproj);
+  RELF={cliente:R.P.cliente||"",endereco:R.P.endereco||"",checklist:R.itens.map(t=>({item:t,ok:false})),extras:"",assinaturaData:null};
+  S.mod="eu"; S.tela="relForm"; render();
+});

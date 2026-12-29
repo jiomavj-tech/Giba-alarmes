@@ -371,6 +371,19 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
     const mat = w.eval("cipMateriais(S.cip)").join(" | ");
     ok(w.eval("S.cip.cams[0].w") === "18" && w.eval("S.cip.cams[1].w") === "7,5" && mat.includes("2 câmera(s) IP DS-2CD1123G3-LIU") && mat.includes("1 câmera(s) IP DS-2CD2346G3-IZS2UY/SL")
       && d.getElementById("view").textContent.includes("PoE+ (IEEE 802.3at): Frente") && d.getElementById("view").textContent.includes("14/05/2026"), "Câmeras IP: modelo da lista preenche o consumo da ficha e agrupa o material"); }
+  { // Relatório de entrega a partir do projeto: cliente, material e testes, tudo desmarcado.
+    w.eval('S.hvp=hvpNovo();S.hvp.cliente="Cliente Rel";S.hvp.endereco="Rua A, 1";');
+    w.location.hash = "#mod=hvp:home"; w.eval("abrirAtalho();render();");
+    clicar(w, d.querySelector('[data-relproj="hvp"]'));
+    const ck = w.eval("RELF.checklist.map(c=>c.item)");
+    ok(w.eval("S.tela") === "relForm" && w.eval("RELF.cliente") === "Cliente Rel" && d.getElementById("rl_endereco").value === "Rua A, 1"
+      && ck.some(t => t.startsWith("Instalado: 1 × Monitor DS-KH6320")) && ck.some(t => t.startsWith("Chame do módulo externo")) && ck.includes(w.eval("CHECKLIST_PADRAO[0]"))
+      && w.eval("RELF.checklist.every(c=>!c.ok)"), "Relatório: abre do projeto de porteiro com cliente, material e testes");
+    w.eval('S.axp=axpNovo();'); w.location.hash = "#mod=axp:home"; w.eval("abrirAtalho();render();"); clicar(w, d.querySelector('[data-relproj="axp"]'));
+    const ck2 = w.eval("RELF.checklist.map(c=>c.item)");
+    w.eval('S.cip=cipNovo();S.cip.cams=[{nome:"A"}];'); w.location.hash = "#mod=cip:home"; w.eval("abrirAtalho();render();"); clicar(w, d.querySelector('[data-relproj="cip"]'));
+    const ck3 = w.eval("RELF.checklist.map(c=>c.item)");
+    ok(ck2.some(t => t.includes("Central AX PRO")) && !ck2.some(t => /senhas à mão/.test(t)) && ck3.some(t => t.startsWith("Instalado: 1 × Gravador")) && ck3.includes("HD reconhecido pelo gravador e gravando"), "Relatório: abre do AX PRO e das câmeras"); }
   { // Material do projeto de câmeras vai para o orçamento, com preço de Meus preços quando o nome bate.
     w.eval('S.orcItens=[];lsSet("orc_rascunho",[]);PRECOS.itens=[{nome:"câmera ip",preco:350},{nome:"Conector RJ-45",preco:2.5}];');
     w.eval('S.cip=cipNovo();S.cip.nvr="k1_4p";S.cip.hd=1;S.cip.hdTb="2";S.cip.cams=[{nome:"Frente",m:"40"},{nome:"Fundos",m:"60"}];');
