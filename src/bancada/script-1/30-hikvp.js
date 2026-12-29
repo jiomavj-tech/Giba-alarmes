@@ -78,7 +78,19 @@ function hvpPassos(P){
     {p:"Todos precisam estar na mesma faixa de rede.",f:"G 1.2.1"}
   ]);
   sec("Monitor principal ("+I.monitores[0].nome+"), pela própria tela",[
-    ...(hvpMon(P).id==="kh6110"?[{o:"Tela do monitor",p:"Este roteiro segue o guia da linha KH6320. No DS-KH6110-WE1 a primeira ligação abre um assistente: crie a senha de ativação e, no passo das extensões, ative Indoor Extension no principal. Os nomes dos menus podem mudar; a ordem é a mesma.",f:"guia rápido UD35564B, item 3"}]:[]),
+    ...(hvpMon(P).id==="kh6110"?(()=>{const Q="guia rápido UD35564B, item 3", T="Tela do DS-KH6110-WE1";
+      return [
+      {o:T,p:"Na primeira vez que liga, escolha o idioma e toque em OK.",f:Q},
+      {o:T,p:"Crie a senha de ativação, confirme e toque em OK.",f:Q},
+      {o:T,p:"Assistente, passo 1: método para recuperar a senha. Digite um e-mail reserva (de preferência do cliente) e toque em Next.",f:Q},
+      {o:T,p:"Passo 2, rede: IP "+I.monitores[0].ip+", máscara 255.255.255.0, gateway "+I.gw+" e DNS "+I.gw+". Toque em Next.",f:Q,prov:"nomes dos campos de rede (o guia só diz Network parameters)"},
+      {o:T,p:"Passo 3, estação interna: principal, andar "+(P.andar||"1")+", quarto "+(P.quarto||"1")+". Toque em Next.",f:Q,prov:"nomes dos campos (o guia só diz Configure the Indoor Station)"},
+      {o:T,p:"Passo 4, Wi-Fi: "+(P.wifi?"ative, escolha a rede do cliente e digite a senha dela (IP do Wi-Fi do projeto: "+I.monitores[0].ipWifi+")":"deixe desligado se o monitor fica no cabo")+". Toque em Next.",f:Q},
+      {o:T,p:"Passo 5, hora: fuso GMT-03:00 (Brasília). Toque em Next.",f:Q,sug2:"fuso"},
+      {o:T,p:"Passo 6, Hik-Connect: toque para ativar o serviço e depois em Next.",f:Q},
+      {o:T,p:"Passo 7, módulo externo: escolha o "+hvpExt(P).nome+" na lista (IP "+I.externo+") ou digite o número de série para procurar. Toque nele para vincular e depois em Next.",f:Q},
+      ...(n>1?[{o:T,p:"Passo 8, extensões: toque para ativar Indoor Extension. Escolha cada extensão na lista ou digite o número de série, e toque nela para vincular.",f:Q}]:[]),
+      {o:T,p:"Toque em Finish para salvar. Os passos abaixo servem para conferir ou mudar algo depois do assistente.",f:Q}];})():[]),
     {o:"Tela do monitor",p:"Toque em Configurações e depois em Configuração. Aparece o pedido da senha de configuração: a de fábrica é "+HVP_LIM.senhaAdminMonitor+".",f:"G 1.3"},
     {o:"Tela do monitor",p:"Se "+HVP_LIM.senhaAdminMonitor+" não entrar: no firmware mais novo, a senha de configuração é a mesma criada na ativação.",f:"guia do monitor UD30788B 3.3.4"},
     {o:"Tela do monitor",p:"Dentro de Configuração, abra a parte de rede: desligue o DHCP e digite IP "+I.monitores[0].ip+", máscara 255.255.255.0, gateway "+I.gw+" e DNS "+I.gw+". Salve. Sem DNS o celular não recebe a chamada.",f:"G 1.2.1",prov:"nome exato da tela de rede"},
@@ -130,7 +142,7 @@ function hvpPassos(P){
   ]); else sec("TAGs (cartões)",[
     {o:"Antes",p:"O módulo guarda até "+HVP_LIM.pessoas.toLocaleString("pt-BR")+" pessoas e "+HVP_LIM.cartoes.toLocaleString("pt-BR")+" cartões, até 5 cartões por pessoa. Use TAG M1 (Mifare de 13,56 MHz).",f:"D · N 7.4 · N 6.7.14"},
     {o:"Navegador do módulo",p:"Controle de acesso → Configurações de cartão: deixe o M1 habilitado. O manual diz que ativar a criptografia do M1 aumenta a segurança.",f:"N 6.7.14"},
-    {o:"iVMS-4200",p:"Adicione o módulo: Gerenciamento de dispositivos → Dispositivo → + Adicionar. Preencha nome, IP "+I.externo+", porta 8000, usuário admin e a senha. Ele aparece na lista como on-line.",sug:true,prov:"nomes dos campos; a porta 8000 é a padrão da Hikvision"},
+    {o:"iVMS-4200",p:"Adicione o módulo: Gerenciamento de dispositivos → Dispositivo → + Adicionar. Preencha nome, IP "+I.externo+", porta 8000 (a padrão da Hikvision), usuário admin e a senha. Ele aparece na lista como on-line.",sug:true,prov:"nomes dos campos"},
     {o:"iVMS-4200",p:"Na tela inicial, abra Gerenciamento de pessoas. As abas de cima são Controle de acesso, Intercomunicação por vídeo, Pessoa, Dispositivo e Sistema e manutenção. Fique em Pessoa (em algumas versões aparece como Usuários).",c:true},
     {o:"iVMS-4200",p:"Clique em + Adicionar. Abre a tela Adicionar pessoa: digite o nome. Em Validade, deixe o prazo longo ou ponha a data de início e de fim (diarista, obra, temporada).",c:true,f:"N 6.4"},
     {o:"iVMS-4200",p:"Desça até Configuração de certificados (é como o iVMS traduz Credencial). Em Cartão (0/5) aparece \"O modo de coleta é Leitor de cartão\". Clique em + Adicionar cartão e passe a TAG no leitor do módulo, ou digite o número. Tipo Cartão normal.",c:true,f:"M 6.4.1"},

@@ -265,7 +265,7 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
     Object.defineProperty(w.navigator, "standalone", { value: undefined, configurable: true }); }
   { clicar(w, d.querySelector('[data-hvmon="kh6110"]'));
     const tx = w.eval('JSON.stringify(hvpPassos(S.hvp))+JSON.stringify(hvpMateriais(S.hvp))+JSON.stringify(orcItensHvp(S.hvp))');
-    ok(w.eval('S.hvp.monModelo') === "kh6110" && tx.includes("DS-KH6110-WE1") && !tx.includes("NO1/COM1") && tx.includes("até 4 W cada") && tx.includes("AIN1 campainha") && !tx.includes("75 × 75 × 50"),
+    ok(w.eval('S.hvp.monModelo') === "kh6110" && tx.includes("DS-KH6110-WE1") && !tx.includes("NO1/COM1") && tx.includes("até 4 W cada") && tx.includes("AIN1 campainha") && tx.includes("Toque em Finish") && tx.includes("Passo 7, módulo externo") && !tx.includes("75 × 75 × 50"),
       "Porteiro IP: monitor DS-KH6110-WE1 troca potência, caixa, entradas e não promete relé");
     clicar(w, d.querySelector('[data-hvmon="kh6320"]'));
     ok(w.eval('JSON.stringify(hvpPassos(S.hvp))').includes("NO1/COM1"), "Porteiro IP: volta ao DS-KH6320-WTE1"); }
