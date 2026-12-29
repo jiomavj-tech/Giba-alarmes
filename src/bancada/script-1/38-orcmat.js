@@ -27,7 +27,7 @@ function orcItensAxp(P){
 function orcItensCip(P){
   const C=cipContas(P), nc=P.cams.length, L=[{q:1, n:"Gravador "+C.N.nome}];
   if(C.hd&&C.tb) L.push({q:C.hd, n:"HD "+cipFmt(C.tb)+" TB para gravação contínua"});
-  if(nc) L.push({q:nc, n:"Câmera IP"});
+  cipPorModelo(P).forEach(g=>L.push({q:g.q, n:"Câmera IP"+(g.m?" "+g.m.nome.split(" (")[0]:"")}));
   if(C.foraPoe) L.push({q:1, n:"Switch PoE ("+C.foraPoe+" portas ou mais)"});
   const m=P.cams.reduce((s,c)=>s+(cipN(c.m)||0),0);
   if(m) L.push({q:Math.ceil(Math.round(m*110)/100), n:"Cabo de rede (metro, com 10% de folga)"});

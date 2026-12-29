@@ -6265,6 +6265,10 @@ const MANUAIS_OFICIAIS=[
   {n:"DS-PM1-I1-WB (transmissor sem fio do AX PRO, 433 MHz), datasheet V1.0", d:"Liga sensor com fio ou contato seco no AX PRO: 1 entrada, 1300 m, pilhas CR123", u:"https://assets.hikvision.com/prd/public/all/doc/m000050607/DS-PM1-I1-WB_Datasheet_V1.0_202303.pdf"},
   {n:"iDS-2CD7A26G0/P-IZHSY(C) (câmera que lê placa), datasheet", d:"Listas de liberados e bloqueados, saídas de alarme, Wiegand", u:"https://assets.hikvision.com/prd/public/all/doc/m000069961/iDS-2CD7A26G0_P-IZHSY-C_UK_Datasheet_V5.7.80_2025.pdf"},
   {n:"DS-2CD2346G3-IZS2UY/SL (câmera com luz e som), datasheet 15/08/2025", d:"Entrada e saída de alarme, áudio, alimentação", u:"https://assets.hikvision.com/prd/normal/all/doc/m000166891/DS-2CD2346G3-IZS2UY_SLRB_Datasheet_20250815.pdf"},
+  {n:"DS-2CD1123G3-LIU (dome 2 MP), datasheet 14/05/2026", d:"Alimentação e PoE (802.3af, máx. 7,5 W)", u:"https://assets.hikvision.com/prd/normal/all/doc/m000185971/DS-2CD1123G3-LIU_Datasheet_20260514.pdf"},
+  {n:"DS-2CD3043G2-IU (bullet 4 MP), datasheet 20/01/2026", d:"Alimentação e PoE (802.3af, máx. 7,5 W)", u:"https://assets.hikvision.com/prd/normal/all/doc/sm000070921/DS-2CD3043G2-IU_Datasheet_20260120.pdf"},
+  {n:"DS-2CD3023G2-LIU/SL (2 MP com luz e som), datasheet 05/01/2026", d:"Alimentação e PoE (802.3at, máx. 16 W)", u:"https://assets.hikvision.com/prd/normal/all/doc/m000135443/DS-2CD3023G2-LIU_SL_Datasheet_20260105.pdf"},
+  {n:"DS-2CD2023G2-LI2U/SRB (2 MP com luz e som), datasheet 05/01/2026", d:"Alimentação e PoE (802.3at, máx. 16 W)", u:"https://assets.hikvision.com/prd/normal/all/doc/sm000074683/DS-2CD2023G2-LI2U_SRB_Datasheet_20260105.pdf"},
   {n:"DS-K1T342MFX (terminal facial), datasheet 06/05/2026", d:"Capacidade, saída de fechadura, entradas, alimentação", u:"https://assets.hikvision.com/prd/normal/all/doc/m000054134/DS-K1T342MFX_Datasheet_20260506.pdf"},
   {n:"DS-3WF0BC-2NT(B) (ponte para elevador), datasheet 05/03/2026", d:"200 m, PoE passivo, kit em par", u:"https://assets.hikvision.com/prd/normal/all/doc/m000146027/DS-3WF0BC-2NTB_Datasheet_20260305.pdf"},
   {n:"Linha de pontes sem fio para elevador (folheto)", d:"Todos os modelos da linha", u:"https://www.hikvision.com/content/dam/hikvision/en/brochures-download/product-flyer/Flyer---Elevator-Series-Wireless-Bridges.pdf"},
@@ -6368,6 +6372,15 @@ const CIP_LIM={tbPorHd:16, alarmeIn:4, alarmeOut:1, perimetro4mp:2, perimetro8mp
 const CIP_SUG={wCamera:12.95, mbpsCamera:4, caboMax:100, folgaPoe:0.8};
 // Limites da norma na ponta da câmera: PoE (IEEE 802.3af) 12,95 W; PoE+ (IEEE 802.3at) 25,5 W.
 const CIP_NORMA={af:12.95, at:25.5};
+// Câmeras para escolher na lista: consumo máximo em PoE pela ficha oficial (é o PoE do gravador que alimenta).
+const CIP_CAMS=[
+ {id:"1123g3",  nome:"DS-2CD1123G3-LIU (dome 2 MP)",                 w:7.5, poe:"802.3af classe 3", f:"Datasheet DS-2CD1123G3-LIU (Hikvision, 14/05/2026)"},
+ {id:"3043g2",  nome:"DS-2CD3043G2-IU (bullet 4 MP)",                w:7.5, poe:"802.3af classe 3", f:"Datasheet DS-2CD3043G2-IU (Hikvision, 20/01/2026)"},
+ {id:"3023g2sl",nome:"DS-2CD3023G2-LIU/SL (2 MP com luz e som)",      w:16,  poe:"802.3at classe 4", f:"Datasheet DS-2CD3023G2-LIU/SL (Hikvision, 05/01/2026)"},
+ {id:"2023g2",  nome:"DS-2CD2023G2-LI2U/SRB (2 MP com luz e som)",    w:16,  poe:"802.3at classe 4", f:"Datasheet DS-2CD2023G2-LI2U/SRB (Hikvision, 05/01/2026)"},
+ {id:"2346g3",  nome:"DS-2CD2346G3-IZS2UY/SL (4 MP varifocal, luz e som)", w:18, poe:"802.3at classe 4", f:"Datasheet DS-2CD2346G3-IZS2UY/SL (Hikvision, 15/08/2025)"}
+];
+function cipCam(id){ return CIP_CAMS.find(x=>x.id===id)||null; }
 </script>
 <script>// Lê número digitado do jeito brasileiro: "2,50", "1.200,50", "1.200", "R$ 35" ou "35.5".
 function numBR(v){
@@ -9489,11 +9502,15 @@ function cipAvisos(P){
   if(C.wSug||C.mbSug) A.push({p:"Faltou o consumo ou a taxa de "+Math.max(C.wSug,C.mbSug)+" câmera(s): a conta usou "+cipFmt(CIP_SUG.wCamera,2)+" W e "+CIP_SUG.mbpsCamera+" Mbps por câmera. Pegue os valores no datasheet de cada câmera.",sug:true});
   return A;
 }
+function cipPorModelo(P){
+  const g={}; P.cams.forEach(c=>{const m=cipCam(c.mod), k=m?m.id:""; (g[k]=g[k]||{m,q:0}).q++;});
+  return Object.keys(g).sort((a,b)=>(a?0:1)-(b?0:1)).map(k=>g[k]);
+}
 function cipMateriais(P){
   const C=cipContas(P), l=[];
   l.push("1 gravador "+C.N.nome+" ("+C.N.canais+" canais, "+C.N.poe+" portas PoE, até "+C.N.poeW+" W)");
   if(C.hd&&C.tb) l.push(C.hd+" HD de "+cipFmt(C.tb)+" TB (próprio para gravação contínua)");
-  l.push(P.cams.length+" câmera(s) IP");
+  cipPorModelo(P).forEach(g=>l.push(g.q+" câmera(s) IP"+(g.m?" "+g.m.nome.split(" (")[0]:"")));
   if(C.foraPoe) l.push("1 switch PoE com pelo menos "+C.foraPoe+" porta(s) PoE");
   const m=P.cams.reduce((s,c)=>s+(cipN(c.m)||0),0);
   if(m) l.push("Cabo de rede: "+cipFmt(m)+" m somados, mais folga");
@@ -9540,7 +9557,7 @@ function cipFolha(P){
     <h2>Câmeras</h2>
     <table style="border-collapse:collapse;width:100%;font-size:10.5pt">
       <tr><th style="text-align:left;border-bottom:1px solid #999">#</th><th style="text-align:left;border-bottom:1px solid #999">Câmera</th><th style="text-align:left;border-bottom:1px solid #999">Consumo (W)</th><th style="text-align:left;border-bottom:1px solid #999">Taxa (Mbps)</th><th style="text-align:left;border-bottom:1px solid #999">Cabo (m)</th></tr>
-      ${P.cams.map((c,i)=>`<tr><td>${i+1}</td><td>${esc(c.nome||"")}</td><td>${esc(c.w||"—")}</td><td>${esc(c.mbps||"—")}</td><td>${esc(c.m||"—")}</td></tr>`).join("")}
+      ${P.cams.map((c,i)=>`<tr><td>${i+1}</td><td>${esc((c.nome||"")+(cipCam(c.mod)?" ("+cipCam(c.mod).nome.split(" (")[0]+")":""))}</td><td>${esc(c.w||"—")}</td><td>${esc(c.mbps||"—")}</td><td>${esc(c.m||"—")}</td></tr>`).join("")}
     </table>
     ${passos.map(s=>`<h2>${esc(s.t)}</h2><ol>${s.itens.map(it=>`<li>${esc(it.p)}${cipFonteTxt(it)?` <span style="color:#555;font-size:9pt">(${esc(cipFonteTxt(it))})</span>`:""}</li>`).join("")}</ol>`).join("")}
     ${P.obs?`<h2>Observações</h2><p>${esc(P.obs)}</p>`:""}
@@ -9578,6 +9595,8 @@ function renderCip(v,b){
     <h2>Câmeras: ${P.cams.length} de ${C.N.canais}</h2>
     ${P.cams.map((c,i)=>`<div class="block"><div class="block-t">Câmera ${i+1}</div>
       <input class="search" data-cic="${i}:nome" value="${esc(c.nome||"")}" placeholder="Onde fica" aria-label="Nome da câmera ${i+1}" autocomplete="off">
+      <select class="search" data-cicmod="${i}" aria-label="Modelo da câmera ${i+1}"><option value="">Modelo: outro ou não sei (digite o consumo)</option>${CIP_CAMS.map(m=>`<option value="${m.id}"${c.mod===m.id?" selected":""}>${esc(m.nome)} · ${cipFmt(m.w,1)} W</option>`).join("")}</select>
+      ${cipCam(c.mod)?`<p class="leg">${esc("PoE "+cipCam(c.mod).poe+", máx. "+cipFmt(cipCam(c.mod).w,1)+" W ("+cipCam(c.mod).f+")")}</p>`:""}
       <input class="search" data-cic="${i}:w" value="${esc(c.w||"")}" placeholder="Consumo máximo em W (datasheet)" inputmode="decimal" aria-label="Consumo da câmera ${i+1}" autocomplete="off">
       <input class="search" data-cic="${i}:mbps" value="${esc(c.mbps||"")}" placeholder="Taxa de vídeo em Mbps" inputmode="decimal" aria-label="Taxa da câmera ${i+1}" autocomplete="off">
       <input class="search" data-cic="${i}:m" value="${esc(c.m||"")}" placeholder="Metros de cabo" inputmode="decimal" aria-label="Cabo da câmera ${i+1}" autocomplete="off">
@@ -9598,6 +9617,7 @@ function renderCip(v,b){
       <button class="chip cbtn" data-cipdiag="dvr">Gravador com defeito</button></div>
     <div class="block warn"><div class="block-t">De onde vem</div>
       <p class="porque">N = ${esc(C.N.f)}</p>
+      ${[...new Set(P.cams.map(c=>cipCam(c.mod)).filter(Boolean))].map(m=>`<p class="porque">${esc(m.nome.split(" (")[0]+": "+m.f)}</p>`).join("")}
       <p class="porque">Os dias de gravação são uma conta aproximada (sugestão da Giba): dependem da taxa real de cada câmera, da cena e da noite.</p></div>`;
   b.innerHTML=`<button class="btn" data-go="home:home">Início</button>
     <button class="btn" data-cis="1">Salvar</button>
@@ -9632,9 +9652,10 @@ function cipClique(e){
 document.addEventListener("click",cipClique);
 document.addEventListener("change",e=>{
   const t=e.target; if(!t||!t.dataset) return;
-  const d=t.dataset; if(d.cii===undefined&&d.cic===undefined) return;
+  const d=t.dataset; if(d.cii===undefined&&d.cic===undefined&&d.cicmod===undefined) return;
   const P=cipEstado();
-  if(d.cii!==undefined) P[d.cii]=t.value.trim();
+  if(d.cicmod!==undefined){const c=P.cams[+d.cicmod], m=cipCam(t.value); if(c){c.mod=m?m.id:""; if(m) c.w=cipFmt(m.w,1);}}
+  else if(d.cii!==undefined) P[d.cii]=t.value.trim();
   else {const [i,k]=d.cic.split(":"); const c=P.cams[+i]; if(c&&["nome","w","mbps","m"].includes(k)) c[k]=t.value.trim();}
   cipSalvarAtual(); S.mod="cip"; render();
 });
@@ -9710,7 +9731,7 @@ function orcItensAxp(P){
 function orcItensCip(P){
   const C=cipContas(P), nc=P.cams.length, L=[{q:1, n:"Gravador "+C.N.nome}];
   if(C.hd&&C.tb) L.push({q:C.hd, n:"HD "+cipFmt(C.tb)+" TB para gravação contínua"});
-  if(nc) L.push({q:nc, n:"Câmera IP"});
+  cipPorModelo(P).forEach(g=>L.push({q:g.q, n:"Câmera IP"+(g.m?" "+g.m.nome.split(" (")[0]:"")}));
   if(C.foraPoe) L.push({q:1, n:"Switch PoE ("+C.foraPoe+" portas ou mais)"});
   const m=P.cams.reduce((s,c)=>s+(cipN(c.m)||0),0);
   if(m) L.push({q:Math.ceil(Math.round(m*110)/100), n:"Cabo de rede (metro, com 10% de folga)"});

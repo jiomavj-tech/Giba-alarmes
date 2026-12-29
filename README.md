@@ -76,7 +76,7 @@ Na tela inicial da Bancada, "Projeto de alarme AX PRO". Começa pelas perguntas 
 
 ### Projeto de câmeras IP (Hikvision)
 
-Na tela inicial da Bancada, "Projeto de câmeras IP". Começa pelas perguntas da visita, escolhe o gravador da linha K com PoE (DS-7604NXI-K1/4P, DS-7608NXI-K2/8P ou DS-7616NXI-K2/16P), lista as câmeras com consumo, taxa de vídeo e metros de cabo, e confere canais, portas e potência PoE, banda de entrada e HD pelos datasheets oficiais. Estima os dias de gravação contínua (conta aproximada, marcada como sugestão da Giba). Câmera sem consumo ou taxa entra na conta com 12,95 W e 4 Mbps e o app avisa. PDF com material, câmeras, roteiro e linhas para senhas à mão.
+Na tela inicial da Bancada, "Projeto de câmeras IP". Começa pelas perguntas da visita, escolhe o gravador da linha K com PoE (DS-7604NXI-K1/4P, DS-7608NXI-K2/8P ou DS-7616NXI-K2/16P), lista as câmeras com consumo, taxa de vídeo e metros de cabo, e confere canais, portas e potência PoE, banda de entrada e HD pelos datasheets oficiais. Estima os dias de gravação contínua (conta aproximada, marcada como sugestão da Giba). Câmera sem consumo ou taxa entra na conta com 12,95 W e 4 Mbps e o app avisa. PDF com material, câmeras, roteiro e linhas para senhas à mão. Cinco câmeras Hikvision podem ser escolhidas numa lista (DS-2CD1123G3-LIU, DS-2CD3043G2-IU, DS-2CD3023G2-LIU/SL, DS-2CD2023G2-LI2U/SRB e DS-2CD2346G3-IZS2UY/SL): o consumo em PoE sai da ficha oficial de cada uma, e câmera acima de 12,95 W ganha aviso de que precisa de porta PoE+ (802.3at).
 
 ### Material dos projetos no orçamento
 

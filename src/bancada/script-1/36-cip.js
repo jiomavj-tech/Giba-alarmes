@@ -46,11 +46,15 @@ function cipAvisos(P){
   if(C.wSug||C.mbSug) A.push({p:"Faltou o consumo ou a taxa de "+Math.max(C.wSug,C.mbSug)+" câmera(s): a conta usou "+cipFmt(CIP_SUG.wCamera,2)+" W e "+CIP_SUG.mbpsCamera+" Mbps por câmera. Pegue os valores no datasheet de cada câmera.",sug:true});
   return A;
 }
+function cipPorModelo(P){
+  const g={}; P.cams.forEach(c=>{const m=cipCam(c.mod), k=m?m.id:""; (g[k]=g[k]||{m,q:0}).q++;});
+  return Object.keys(g).sort((a,b)=>(a?0:1)-(b?0:1)).map(k=>g[k]);
+}
 function cipMateriais(P){
   const C=cipContas(P), l=[];
   l.push("1 gravador "+C.N.nome+" ("+C.N.canais+" canais, "+C.N.poe+" portas PoE, até "+C.N.poeW+" W)");
   if(C.hd&&C.tb) l.push(C.hd+" HD de "+cipFmt(C.tb)+" TB (próprio para gravação contínua)");
-  l.push(P.cams.length+" câmera(s) IP");
+  cipPorModelo(P).forEach(g=>l.push(g.q+" câmera(s) IP"+(g.m?" "+g.m.nome.split(" (")[0]:"")));
   if(C.foraPoe) l.push("1 switch PoE com pelo menos "+C.foraPoe+" porta(s) PoE");
   const m=P.cams.reduce((s,c)=>s+(cipN(c.m)||0),0);
   if(m) l.push("Cabo de rede: "+cipFmt(m)+" m somados, mais folga");
@@ -97,7 +101,7 @@ function cipFolha(P){
     <h2>Câmeras</h2>
     <table style="border-collapse:collapse;width:100%;font-size:10.5pt">
       <tr><th style="text-align:left;border-bottom:1px solid #999">#</th><th style="text-align:left;border-bottom:1px solid #999">Câmera</th><th style="text-align:left;border-bottom:1px solid #999">Consumo (W)</th><th style="text-align:left;border-bottom:1px solid #999">Taxa (Mbps)</th><th style="text-align:left;border-bottom:1px solid #999">Cabo (m)</th></tr>
-      ${P.cams.map((c,i)=>`<tr><td>${i+1}</td><td>${esc(c.nome||"")}</td><td>${esc(c.w||"—")}</td><td>${esc(c.mbps||"—")}</td><td>${esc(c.m||"—")}</td></tr>`).join("")}
+      ${P.cams.map((c,i)=>`<tr><td>${i+1}</td><td>${esc((c.nome||"")+(cipCam(c.mod)?" ("+cipCam(c.mod).nome.split(" (")[0]+")":""))}</td><td>${esc(c.w||"—")}</td><td>${esc(c.mbps||"—")}</td><td>${esc(c.m||"—")}</td></tr>`).join("")}
     </table>
     ${passos.map(s=>`<h2>${esc(s.t)}</h2><ol>${s.itens.map(it=>`<li>${esc(it.p)}${cipFonteTxt(it)?` <span style="color:#555;font-size:9pt">(${esc(cipFonteTxt(it))})</span>`:""}</li>`).join("")}</ol>`).join("")}
     ${P.obs?`<h2>Observações</h2><p>${esc(P.obs)}</p>`:""}
@@ -135,6 +139,8 @@ function renderCip(v,b){
     <h2>Câmeras: ${P.cams.length} de ${C.N.canais}</h2>
     ${P.cams.map((c,i)=>`<div class="block"><div class="block-t">Câmera ${i+1}</div>
       <input class="search" data-cic="${i}:nome" value="${esc(c.nome||"")}" placeholder="Onde fica" aria-label="Nome da câmera ${i+1}" autocomplete="off">
+      <select class="search" data-cicmod="${i}" aria-label="Modelo da câmera ${i+1}"><option value="">Modelo: outro ou não sei (digite o consumo)</option>${CIP_CAMS.map(m=>`<option value="${m.id}"${c.mod===m.id?" selected":""}>${esc(m.nome)} · ${cipFmt(m.w,1)} W</option>`).join("")}</select>
+      ${cipCam(c.mod)?`<p class="leg">${esc("PoE "+cipCam(c.mod).poe+", máx. "+cipFmt(cipCam(c.mod).w,1)+" W ("+cipCam(c.mod).f+")")}</p>`:""}
       <input class="search" data-cic="${i}:w" value="${esc(c.w||"")}" placeholder="Consumo máximo em W (datasheet)" inputmode="decimal" aria-label="Consumo da câmera ${i+1}" autocomplete="off">
       <input class="search" data-cic="${i}:mbps" value="${esc(c.mbps||"")}" placeholder="Taxa de vídeo em Mbps" inputmode="decimal" aria-label="Taxa da câmera ${i+1}" autocomplete="off">
       <input class="search" data-cic="${i}:m" value="${esc(c.m||"")}" placeholder="Metros de cabo" inputmode="decimal" aria-label="Cabo da câmera ${i+1}" autocomplete="off">
@@ -155,6 +161,7 @@ function renderCip(v,b){
       <button class="chip cbtn" data-cipdiag="dvr">Gravador com defeito</button></div>
     <div class="block warn"><div class="block-t">De onde vem</div>
       <p class="porque">N = ${esc(C.N.f)}</p>
+      ${[...new Set(P.cams.map(c=>cipCam(c.mod)).filter(Boolean))].map(m=>`<p class="porque">${esc(m.nome.split(" (")[0]+": "+m.f)}</p>`).join("")}
       <p class="porque">Os dias de gravação são uma conta aproximada (sugestão da Giba): dependem da taxa real de cada câmera, da cena e da noite.</p></div>`;
   b.innerHTML=`<button class="btn" data-go="home:home">Início</button>
     <button class="btn" data-cis="1">Salvar</button>
@@ -189,9 +196,10 @@ function cipClique(e){
 document.addEventListener("click",cipClique);
 document.addEventListener("change",e=>{
   const t=e.target; if(!t||!t.dataset) return;
-  const d=t.dataset; if(d.cii===undefined&&d.cic===undefined) return;
+  const d=t.dataset; if(d.cii===undefined&&d.cic===undefined&&d.cicmod===undefined) return;
   const P=cipEstado();
-  if(d.cii!==undefined) P[d.cii]=t.value.trim();
+  if(d.cicmod!==undefined){const c=P.cams[+d.cicmod], m=cipCam(t.value); if(c){c.mod=m?m.id:""; if(m) c.w=cipFmt(m.w,1);}}
+  else if(d.cii!==undefined) P[d.cii]=t.value.trim();
   else {const [i,k]=d.cic.split(":"); const c=P.cams[+i]; if(c&&["nome","w","mbps","m"].includes(k)) c[k]=t.value.trim();}
   cipSalvarAtual(); S.mod="cip"; render();
 });
