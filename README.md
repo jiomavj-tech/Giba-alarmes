@@ -29,6 +29,19 @@ Na tela de códigos Contact ID de cada fabricante há um **decodificador**: cole
 monitoradora recebeu (16 dígitos, `E301`, ou só o código) e o app separa conta, qualificador, evento,
 partição e zona ou usuário, e confere o dígito verificador.
 
+**Passo a passo por marca**, dentro de cada fabricante, em Casos específicos, com cada passo dizendo
+onde se faz (placa, teclado, controle ou celular) e as teclas exatas:
+
+- **Intelbras AMT 8000 sem fio**: primeira programação tecla a tecla (cadastro de teclado, sirene,
+  repetidor, atuador, sensor e controle, zonas, tempos, Wi-Fi e senhas), pelo manual revisão 09/20.
+- **JFL Active 8, 20 e 32**: programação pelo teclado LCD (tipo e atributos de zona, 804, tempos,
+  sem fio Duo pelo 883, teclado sem fio e senhas), pelo manual da linha Active.
+- **JFL ECR 18 Plus**: cerca programada pelas teclas PROGRAMAR e APRENDER e pelo controle (zona,
+  modo dividido, sirene, entrada LIGA, tensão, reconhecimento de perímetro e reset), pelo manual
+  versão 2.3 ou superior.
+
+Texto de manual que vinha numerado num parágrafo só ("1. ... 2. ...") aparece como lista.
+
 ### Ligar dois aparelhos
 
 Na Bancada, **Ligar dois aparelhos** cruza os bornes de dois manuais: central de alarme, eletrificador,
