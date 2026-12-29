@@ -47,7 +47,8 @@ const HIK_ETAPAS = [
   {t:"Ativação por Wi-Fi — o modo hotspot", d:"Durante a configuração, o celular se conecta a uma rede criada pelo painel chamada HAP_ seguido do número de série. Quando o painel anuncia por voz a saída do modo hotspot, a configuração avançou."},
   {t:"Wi-Fi precisa ser estável", d:"O manual pede: conecte o celular ao Wi-Fi da casa e garanta que essa rede acesse a internet normalmente e tenha sinal estável. Se o sinal for instável, o painel pode não concluir a conexão antes do fim da contagem."},
   {t:"Botão RESET fica na traseira", d:"Para trocar o Wi-Fi configurado: mude primeiro a rede do celular, depois pressione o RESET na traseira do painel. Ao ouvir a mensagem de entrada em modo hotspot, refaça a configuração."},
-  {t:"Onde ficam o QR Code e a senha", d:"O QR Code normalmente está impresso na etiqueta colada na tampa traseira do painel. A senha de usuário de rede tem de 8 a 16 caracteres; o nome, de 1 a 32."}],
+  {t:"Onde ficam o QR Code e a senha", d:"O QR Code normalmente está impresso na etiqueta colada na tampa traseira do painel. A senha de usuário de rede tem de 8 a 16 caracteres; o nome, de 1 a 32."},
+  {t:"Onde tocar no Hik-Partner Pro", d:"Aba Site (embaixo) → + (Add New Site) → nome, fuso, endereço → OK. Dentro do site: Add Device → Scan QR Code → etiqueta da central → Activate (cria a senha) → Next. O passo a passo completo, com o seu projeto, está em Projeto de alarme AX PRO, parte No celular."}],
  erros:[
   "Ativar direto na conta do cliente e depois não conseguir configurar nada remotamente.",
   "Tentar configurar Wi-Fi num ponto de sinal fraco e culpar o painel pela falha de vínculo.",
@@ -67,7 +68,8 @@ const HIK_ETAPAS = [
   {t:"24-hour Zone", d:"Ativa o tempo todo com saída de som e luz quando há alarme, armada ou não. Usada em áreas de risco de incêndio com detectores de fumaça e sensores de temperatura."},
   {t:"Keyswitch Zone", d:"Zona de chave, para armar e desarmar por acionamento externo. Pode operar por tempo de acionamento ou por estado da zona."},
   {t:"Timeout Zone", d:"Ativa o tempo todo; gera alarme se a zona for acionada ou restaurada além do tempo configurado. Serve para pontos de acesso breve, como a porta de um abrigo de hidrante."},
-  {t:"Disabled", d:"Zona desabilitada, ignorando qualquer evento. Usada para desativar detector com defeito — e é isso que você usa em vez de arrancar o sensor."}],
+  {t:"Disabled", d:"Zona desabilitada, ignorando qualquer evento. Usada para desativar detector com defeito — e é isso que você usa em vez de arrancar o sensor."},
+  {t:"Onde tocar no aplicativo", d:"Tela da central → aba Device → toque no sensor → ícone no canto de cima, à direita → Zone Type → escolha o tipo → OK. Na mesma tela ficam Signal Strength Test, Stay Arm Deactivation e Chime Zone Enabled."}],
  erros:[
   "Deixar a porta principal como zona instantânea: o cliente dispara o alarme toda vez que entra.",
   "Usar zona 24 horas onde deveria ser instantânea, e o cliente não consegue mais desarmar aquele ponto.",
@@ -85,7 +87,8 @@ const HIK_ETAPAS = [
   {t:"Stay Arm Delay Time", d:"O armar em permanência usa um tempo próprio de contagem, separado do tempo de saída normal."},
   {t:"Auto arme com aviso sonoro", d:"Se ativado o aviso de contagem, o buzzer bipa devagar 2 minutos antes do arme automático e rápido 1 minuto antes. Vale ativar quando há arme automático programado."},
   {t:"Double knock reduz alarme falso", d:"Se ativado, o alarme só dispara se o mesmo detector for acionado duas vezes dentro do intervalo configurado. Útil em ponto que dá disparo isolado sem motivo."},
-  {t:"Swinger Limit", d:"Quando o número de acionamentos do detector infravermelho passa do valor configurado, o alarme deixa de ser disparado, exceto alarmes de anti-mascaramento. Evita que um sensor com defeito inunde a monitoradora."}],
+  {t:"Swinger Limit", d:"Quando o número de acionamentos do detector infravermelho passa do valor configurado, o alarme deixa de ser disparado, exceto alarmes de anti-mascaramento. Evita que um sensor com defeito inunde a monitoradora."},
+  {t:"Onde tocar no aplicativo", d:"Tempos: na configuração da zona temporizada, Entry Delay Time e Exit Delay Time. Armar por horário: aba Area → toque na área → Settings → Auto Arm e Auto Disarm (os dois horários não podem ser iguais)."}],
  erros:[
   "Programar 60 segundos de entrada e sair da conformidade com a norma sem perceber.",
   "Não usar double knock num ponto que já demonstrou disparo isolado.",
@@ -122,7 +125,8 @@ const HIK_ETAPAS = [
   {t:"O cliente precisa aceitar", d:"O administrador abre o Hik-Connect, recebe a solicitação em notificações, e aceita. Só então o dispositivo aparece na lista dele."},
   {t:"Combine o acesso do instalador", d:"O administrador pode cancelar a autorização do instalador quando quiser, e depois disso você precisa solicitar de novo. Deixe isso claro com o cliente antes de sair."},
   {t:"Configure a senha de coação", d:"O painel aceita código de coação: ao digitá-lo, o sistema envia alarme de coação para a monitoradora, sem sinal sonoro nem visual. Explique o uso ao cliente."},
-  {t:"PIN do teclado", d:"A senha de teclado tem de 4 a 6 dígitos, sem restrição de combinação."}],
+  {t:"PIN do teclado", d:"A senha de teclado tem de 4 a 6 dígitos, sem restrição de combinação."},
+  {t:"Onde tocar no aplicativo", d:"Teste: ícone de configuração da central → Maintenance → Walk Test → Enable, e passe por cada zona. Entrega: dentro do site → Hand Over Site → Hand Over by Transferring → marque as permissões de manutenção → Next → QR code ou telefone/e-mail. O cliente aceita no Hik-Connect 5.2.3 ou mais novo."}],
  erros:[
   "Sair sem transferir a propriedade — o painel continua vinculado a você.",
   "Transferir antes de terminar a configuração e depois não conseguir mais acessar.",
