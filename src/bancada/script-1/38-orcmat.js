@@ -18,7 +18,7 @@ function orcItensHvp(P){
 function orcItensAxp(P){
   const n=k=>axpNum(P[k],999), L=[{q:1, n:"Central AX PRO DS-PWA96-M-WB"}], cont={};
   P.zonas.forEach(x=>{const d=x.disp||"Outro"; cont[d]=(cont[d]||0)+1;});
-  Object.keys(cont).forEach(d=>L.push({q:cont[d], n:d+" (433 MHz)"}));
+  Object.keys(cont).forEach(d=>L.push({q:cont[d], n:axpDispNome(d)+" (433 MHz)"}));
   [["teclados","Teclado AX PRO"],["tags","Tag AX PRO"],["controles","Controle remoto AX PRO"],["sirenes","Sirene sem fio AX PRO"],
    ["repetidores","Repetidor AX PRO"],["reles","Relé sem fio DS-PM1-O1L-WB"]].forEach(([k,t])=>{ if(n(k)) L.push({q:n(k), n:t}); });
   if(P.chip) L.push({q:1, n:"Chip de celular com dados"});
