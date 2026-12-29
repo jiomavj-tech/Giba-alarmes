@@ -78,9 +78,15 @@ Na tela inicial da Bancada, "Projeto de alarme AX PRO". Começa pelas perguntas 
 
 Na tela inicial da Bancada, "Projeto de câmeras IP". Começa pelas perguntas da visita, escolhe o gravador da linha K com PoE (DS-7604NXI-K1/4P, DS-7608NXI-K2/8P ou DS-7616NXI-K2/16P) ou o DS-7608NI-I2/8P (120 W de PoE, sem análise de imagem no gravador), lista as câmeras com consumo, taxa de vídeo e metros de cabo, e confere canais, portas e potência PoE, banda de entrada e HD pelos datasheets oficiais. Estima os dias de gravação contínua (conta aproximada, marcada como sugestão da Giba). Câmera sem consumo ou taxa entra na conta com 12,95 W e 4 Mbps e o app avisa. PDF com material, câmeras, roteiro e linhas para senhas à mão. Cinco câmeras Hikvision podem ser escolhidas numa lista (DS-2CD1123G3-LIU, DS-2CD3043G2-IU, DS-2CD3023G2-LIU/SL, DS-2CD2023G2-LI2U/SRB e DS-2CD2346G3-IZS2UY/SL): o consumo em PoE sai da ficha oficial de cada uma, e câmera acima de 12,95 W ganha aviso de que precisa de porta PoE+ (802.3at).
 
+### Orçamento e relatório de entrega
+
+O Orçamento sai em texto (Baixar, com a margem, para uso interno) e em PDF para o cliente: a margem vai dentro do preço de cada linha, item sem preço sai como "a combinar" fora do total, e validade e forma de pagamento vêm de Meus preços quando preenchidas. O preço de cada item pode ser digitado na própria linha. O backup leva o orçamento em andamento e o nome do cliente.
+
+O relatório de entrega tem botão PDF no modelo do Relatório 01: capa com logo e foto, seções numeradas (identificação, sistema instalado, testes, fotos em grade, termo de entrega com a assinatura do cliente). As fotos entram pelo Novo relatório, reduzidas a 1400 px, e ficam só na memória até fechar o app (`src/bancada/script-1/39-relpdf.js`).
+
 ### Material dos projetos no orçamento
 
-Os três projetos Hikvision têm o botão "Levar o material para o orçamento". As peças entram no Orçamento com a quantidade do projeto. O preço vem de Meus preços quando o nome cadastrado aparece no nome da peça (por exemplo, "Câmera IP" cadastrada pega a linha "Câmera IP"); o que não achar entra sem preço, e o valor é digitado na própria linha do orçamento (`src/bancada/script-1/38-orcmat.js`).
+Os três projetos Hikvision e o montador de Projeto têm o botão "Levar o material para o orçamento". Levar o mesmo projeto de novo troca o que ele tinha posto, sem dobrar. As peças entram no Orçamento com a quantidade do projeto. O preço vem de Meus preços quando o nome cadastrado aparece no nome da peça (por exemplo, "Câmera IP" cadastrada pega a linha "Câmera IP"); o que não achar entra sem preço, e o valor é digitado na própria linha do orçamento (`src/bancada/script-1/38-orcmat.js`).
 
 O botão "Relatório de entrega" de cada projeto abre o Novo relatório já com o cliente, o endereço, o material instalado e os testes de entrega do projeto, todos desmarcados, mais o checklist padrão.
 
