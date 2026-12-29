@@ -155,7 +155,8 @@ function renderAxp(v,b){
     ${campo("obs","Observações",P.obs,"Ex.: cachorro grande no quintal")}
     ${av.length?`<h2>Atenção</h2>${av.map(a=>`<div class="block"><p class="porque">${a.grave?"⚠ ":""}${esc(a.p)} <span style="opacity:.7">(${esc(axpFonteTxt(a))})</span></p></div>`).join("")}`:""}
     <h2>Material</h2>
-    <div class="block"><p class="porque">${axpMateriais(P).map(esc).join("<br>")}</p></div>
+    <div class="block"><p class="porque">${axpMateriais(P).map(esc).join("<br>")}</p>
+    <button class="chip cbtn" data-orcmat="axp">R$ Levar o material para o orçamento</button></div>
     <h2>Roteiro</h2>
     ${axpPassos(P).filter(s=>s.t!=="Atenção").map(s=>`<div class="block"><div class="block-t">${esc(s.t)}</div>
       ${s.itens.map(it=>`<p class="porque">• ${esc(it.p)}${axpFonteTxt(it)?` <span style="color:var(--muted,#8992A0);font-size:13px">(${esc(axpFonteTxt(it))})</span>`:""}</p>`).join("")}

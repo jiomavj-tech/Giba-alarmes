@@ -355,6 +355,23 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
   ok(w.eval("S.mod") == "alarme", "AX PRO: abre o diagnóstico do AX PRO");
   w.location.hash = "#mod=home:home"; w.eval("abrirAtalho();render();");
   ok(d.querySelector('[data-go="cip:home"]'), "Câmeras IP: atalho na tela inicial da Bancada");
+  { // Material do projeto de câmeras vai para o orçamento, com preço de Meus preços quando o nome bate.
+    w.eval('S.orcItens=[];lsSet("orc_rascunho",[]);PRECOS.itens=[{nome:"câmera ip",preco:350},{nome:"Conector RJ-45",preco:2.5}];');
+    w.eval('S.cip=cipNovo();S.cip.nvr="k1_4p";S.cip.hd=1;S.cip.hdTb="2";S.cip.cams=[{nome:"Frente",m:"40"},{nome:"Fundos",m:"60"}];');
+    w.location.hash = "#mod=cip:home"; w.eval("abrirAtalho();render();");
+    clicar(w, d.querySelector('[data-orcmat="cip"]'));
+    const it = w.eval("JSON.parse(JSON.stringify(S.orcItens))"), ach = n => it.find(x => x.nome.startsWith(n)) || {};
+    ok(w.eval("S.tela") === "orcamento" && ach("Gravador DS-7604NXI-K1/4P").qtd === 1 && ach("Câmera IP").preco === 350 && ach("Câmera IP").qtd === 2
+      && ach("Conector RJ-45").qtd === 4 && ach("Conector RJ-45").preco === 2.5 && ach("Cabo de rede").qtd === 110 && ach("HD 2 TB").preco === 0,
+      "Orçamento: material das câmeras entra com quantidade e preço de Meus preços");
+    ok(d.getElementById("view").textContent.includes("ficaram sem preço"), "Orçamento: avisa os itens sem preço");
+    const inp = d.querySelector('[data-orcpr="0"]'); inp.value = "1.290,50"; inp.dispatchEvent(new w.Event("change", { bubbles: true }));
+    ok(Math.abs(w.eval("S.orcItens[0].preco") - 1290.5) < 0.001 && w.eval('lsGet("orc_rascunho")[0].preco') === 1290.5, "Orçamento: preço digitado na linha com vírgula");
+    w.eval('S.hvp=hvpNovo();'); w.location.hash = "#mod=hvp:home"; w.eval("abrirAtalho();render();"); clicar(w, d.querySelector('[data-orcmat="hvp"]'));
+    w.eval('S.axp=axpNovo();'); w.location.hash = "#mod=axp:home"; w.eval("abrirAtalho();render();"); clicar(w, d.querySelector('[data-orcmat="axp"]'));
+    const n2 = w.eval("S.orcItens.map(x=>x.nome)");
+    ok(n2.some(x => x.startsWith("Monitor DS-KH6320")) && n2.includes("Central AX PRO DS-PWA96-M-WB") && w.eval("S.orcItens.every(x=>x.qtd>0)"), "Orçamento: material do porteiro e do AX PRO também entra");
+    w.eval('S.orcItens=[];lsSet("orc_rascunho",[]);PRECOS.itens=[];S.orcAviso=null;'); }
   // Backup leva os projetos Hikvision
   w.eval('baixar=(n,c)=>{window.__bk=c;}');
   w.location.hash = "#mod=eu:backup"; w.eval("abrirAtalho();render();");
