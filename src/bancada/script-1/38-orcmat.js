@@ -141,3 +141,11 @@ document.addEventListener("click",e=>{
   PRECOS.validade=dias>0&&dias<1000?dias:0; PRECOS.pagamento=String(pg&&pg.value||"").trim().slice(0,200);
   salvarPRECOS(); el.textContent="Salvo ✓";
 });
+
+// Preço digitado numa linha do orçamento pode ir para Meus preços, para a próxima vez.
+document.addEventListener("click",e=>{
+  const el=e.target.closest("[data-orcguarda]"); if(!el) return;
+  const it=S.orcItens[+el.dataset.orcguarda]; if(!it||!it.preco) return;
+  if(!PRECOS.itens.some(x=>orcNorm(x.nome)===orcNorm(it.nome))){ PRECOS.itens.push({nome:it.nome,preco:it.preco}); salvarPRECOS(); }
+  render();
+});
