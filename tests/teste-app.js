@@ -350,6 +350,8 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
   { const ps = w.eval('cipPassos(cipNovo())'), sc = ps.find(s => s.t === "Gravador, pelo celular (Hik-Partner Pro)");
     ok(sc && JSON.stringify(sc).includes("Auto Add") && JSON.stringify(sc).includes("Hand Over by Transferring"), "Câmeras IP: gravador pelo celular com Activate, Auto Add e entrega");
     ok(w.eval('cipFonteTxt({f:"x",prov:"ordem"})').includes("provável, confira na tela"), "Câmeras IP: nome não confirmado aparece como provável"); }
+  { const x = w.eval('FAB.intelbras.extras.find(e=>e.t.startsWith("AMT 8000 sem fio"))');
+    ok(x && x.passos.length >= 12 && JSON.stringify(x).includes("Enter + 61 + zona") && JSON.stringify(x).includes("Enter + 42 + 01"), "Intelbras: AMT 8000 tecla a tecla com cadastro, zonas e tempos"); }
   ok(w.eval('axpPassos(S.axp)[0].t').startsWith("Na visita") && w.eval('cipPassos(cipNovo())[0].t').startsWith("Na visita"), "AX PRO e câmeras: roteiro começa pelas perguntas da visita");
 
   // ── Projeto de câmeras IP (Hikvision) ──
