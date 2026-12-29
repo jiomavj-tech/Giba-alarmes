@@ -17,6 +17,7 @@ function renderHikp(v,b){
     ${card('data-go="axp:home"',"◉","Alarme AX PRO","Zonas, áreas, teclados, sirenes e relés conferidos pelos limites da central, PDF")}
     ${card('data-go="cip:home"',"◎","Câmeras IP","Gravador K ou I2, 5 câmeras com consumo da ficha, potência PoE, banda e dias de gravação, PDF")}
     <p class="porque">Os três levam o material para o Orçamento, que sai em PDF para o cliente.</p>
+    ${card('data-go="casos:home"',"!","Casos de campo do vídeo porteiro","Rede do cliente em outra faixa, fechadura com relé auxiliar e diodo, toque que segue depois de recusar")}
     ${(hvpLista().length+axpLista().length+cipLista().length)?`<p class="porque">Salvos neste aparelho:
       <button class="chip cbtn" data-go="hvp:lista">Porteiro (${hvpLista().length})</button>
       <button class="chip cbtn" data-go="axp:lista">Alarme (${axpLista().length})</button>

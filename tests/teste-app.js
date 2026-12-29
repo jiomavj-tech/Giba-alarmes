@@ -446,6 +446,16 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
     const tx = r => (r.t + " " + r.passos.join(" ") + " " + r.mat.join(" "));
     ok(tx(av("o_cerca")).includes("TX 8000") && tx(av("o_portao")).includes("PGM 8000") && tx(av("o_intrusao")).includes("Multi-box") && !/zona com fio livre|ENTER \+ 50/.test(["o_cerca","o_portao","o_intrusao","o_vpalarme","o_camalarme"].map(o => tx(av(o))).join(" ")),
       "Reforma: AMT 8000 sem fio usa TX 8000 e PGM 8000, sem falar de zona com fio"); }
+  { w.location.hash = "#mod=casos:home"; w.eval("abrirAtalho();render();");
+    const cards = [...d.querySelectorAll('#view [data-go^="casos:"]')];
+    ok(cards.length === 3, "Casos de campo: três casos na lista");
+    clicar(w, d.querySelector('[data-go="casos:fechadura"]'));
+    const tx = d.getElementById("view").textContent;
+    ok(tx.includes("1N4007") && tx.includes("30 Vcc e 2 A") && !!d.querySelector("#view svg") && tx.includes("sugestão da Giba"), "Casos de campo: fechadura com diodo, limite do relé e desenho");
+    clicar(w, d.querySelector('[data-go="casos:home"]')); clicar(w, d.querySelector('[data-go="casos:toque"]'));
+    ok(d.getElementById("view").textContent.includes("15 a 60 segundos"), "Casos de campo: tempo de toque pelo manual");
+    w.location.hash = "#mod=hikp:home"; w.eval("abrirAtalho();render();");
+    ok(!!d.querySelector('#view [data-go="casos:home"]'), "Hikvision: índice leva aos casos de campo"); }
   { // Material do projeto de câmeras vai para o orçamento, com preço de Meus preços quando o nome bate.
     w.eval('S.orcItens=[];lsSet("orc_rascunho",[]);PRECOS.itens=[{nome:"câmera ip",preco:350},{nome:"Conector RJ-45",preco:2.5}];');
     w.eval('S.cip=cipNovo();S.cip.nvr="k1_4p";S.cip.hd=1;S.cip.hdTb="2";S.cip.cams=[{nome:"Frente",m:"40"},{nome:"Fundos",m:"60"}];');

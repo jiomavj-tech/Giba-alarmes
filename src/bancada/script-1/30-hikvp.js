@@ -205,6 +205,8 @@ function hvpPassos(P){
     {p:"TAG de 125 kHz (chaveiro de proximidade comum) não serve: o manual só fala de cartão M1, que é Mifare de 13,56 MHz.",f:"N 6.7.14",sug2:"125 kHz e 13,56 MHz"}]),
     {p:"Fechadura invertida (abre sozinha e trava no comando): trocou NC por NO. Eletroímã vai no NC/COM; fecho elétrico no NO/COM.",f:"M 2.2.1"},
     {p:"Hora errada nas chamadas: fuso GMT-03:00 e NTP no módulo e no monitor.",f:"M 5.3.2 · G 1.4"},
+    {p:"Cancelou no monitor e o módulo segue tocando: é o tempo de toque do módulo (15 a 60 s), não defeito. Veja Casos de campo, no índice Hikvision.",f:"N 7.5.1"},
+    {p:"Kit montado na bancada em outra faixa de rede: troque a faixa aqui no projeto e refaça os IPs e os vínculos no cliente. Passo a passo em Casos de campo.",sug:true},
     {p:"Último recurso no monitor: Configuração → Restaurar padrão (só configurações) ou Restaurar tudo.",f:"G 1.6"}
   ]);
   return G;

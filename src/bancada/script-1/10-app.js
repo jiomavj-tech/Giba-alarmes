@@ -202,6 +202,7 @@ function render(){
   if(S.mod==="axp"){renderAxp(v,b);scrollSeMudou();return;}
   if(S.mod==="cip"){renderCip(v,b);scrollSeMudou();return;}
   if(S.mod==="hikp"){renderHikp(v,b);scrollSeMudou();return;}
+  if(S.mod==="casos"){renderCasos(v,b);scrollSeMudou();return;}
   if(S.mod==="man"){renderMan(v,b);scrollSeMudou();return;}
 
   // ─── HOME GERAL ───
