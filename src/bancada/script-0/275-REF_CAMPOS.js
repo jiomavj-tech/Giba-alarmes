@@ -6,7 +6,8 @@ const REF_CAMPOS = [
 {id:"central", t:"Central de alarme", opcoes:[
   {v:"nenhuma", r:"Não tem"},
   {v:"jfl", r:"JFL linha Active"},
-  {v:"amt", r:"Intelbras AMT"},
+  {v:"amt", r:"Intelbras AMT com fio"},
+  {v:"amt8000", r:"Intelbras AMT 8000 (sem fio)"},
   {v:"anm", r:"Intelbras ANM"},
   {v:"axpro", r:"Hikvision AX PRO"},
   {v:"outra", r:"Outra marca"}]},

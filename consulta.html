@@ -3741,7 +3741,8 @@ const REF_CAMPOS = [
 {id:"central", t:"Central de alarme", opcoes:[
   {v:"nenhuma", r:"Não tem"},
   {v:"jfl", r:"JFL linha Active"},
-  {v:"amt", r:"Intelbras AMT"},
+  {v:"amt", r:"Intelbras AMT com fio"},
+  {v:"amt8000", r:"Intelbras AMT 8000 (sem fio)"},
   {v:"anm", r:"Intelbras ANM"},
   {v:"axpro", r:"Hikvision AX PRO"},
   {v:"outra", r:"Outra marca"}]},
@@ -3801,6 +3802,9 @@ const REF_V = {
 function refAvaliar(objId, T){
   const semCentral = T.central==="nenhuma";
   const centralSemFio = T.central==="axpro";
+  // AMT 8000: sem borne de zona e sem PGM na placa; contato seco entra pelo TX 8000 e a saída é o atuador PGM 8000.
+  const amt8000 = T.central==="amt8000";
+  const TX8 = "Ligue o contato seco no transmissor universal TX 8000, que vira uma zona sem fio da AMT 8000 (manual da central, item 3.9). Cadastre no teclado: Enter + 61 + número da zona + Enter e acione o TX 8000.";
   const centralNaoMonit = T.central==="anm";
   const dvrSemAlarme = ["mhdx1100","mhdx3100"].includes(T.dvr);
   const dvrComAlarme = ["mhdx5000","turbohd"].includes(T.dvr);
@@ -3821,6 +3825,11 @@ function refAvaliar(objId, T){
       ["O aplicativo depende de a central alcançar a internet. Sem rede no local, o único caminho é comunicação por celular, com chip de dados na própria central."],
       ["Módulo de comunicação celular, se a central aceitar","Chip com plano de dados ativo"],
       ["Confirme se a central do cliente aceita módulo celular antes de prometer."]);
+    if(amt8000&&T.com==="nenhuma") return R("config","A AMT 8000 já tem rede na placa",
+      ["Ethernet e Wi-Fi já vêm na central: ligue no roteador ou no Wi-Fi do cliente.",
+       "Para comunicação por celular, o módulo XAG 8000 (GPRS) ou XAG 8000 3G, com até 2 chips.",
+       "Cadastre a central no Intelbras Guardian, dentro de uma Conta Intelbras."],
+      [],["Com o Wi-Fi ligado, a bateria interna dura 8 h; com o Wi-Fi desligado, 16 h (manual rev. 09/20)."]);
     if(T.com==="nenhuma") return R("acess","Falta o módulo de comunicação",
       ["A central está funcionando só localmente. Para chegar ao aplicativo, ela precisa de um caminho de comunicação.",
        "Na JFL, os caminhos são o módulo celular MGP-04 4G ou o módulo Ethernet e Wi-Fi ME-05 WB — confira qual o modelo da central aceita.",
@@ -3860,10 +3869,19 @@ function refAvaliar(objId, T){
     if(centralSemFio) return R("acess","Dá pelo vínculo nativo ou por transmissor sem fio",
       ["A central é totalmente sem fio e não tem régua de bornes para receber o contato seco do gravador.",
        "Se as câmeras forem Hikvision, existe caminho melhor: vincular a câmera à zona dentro do próprio painel, o que é nativo e não usa contato nenhum.",
+       ...(dvrSemAlarme?["O gravador instalado (MHDX 1100 ou 3100) não tem saída de alarme: para usar o transmissor, ele precisa antes do Multi-box, ligado pela RS-485."]:[]),
        "Se as câmeras forem de outra marca, ligue a saída de alarme do gravador (contato seco) no transmissor sem fio DS-PM1-I1-WB, que vira uma zona do AX PRO. A ficha da Hikvision dá 433 MHz, 1 entrada de alarme, até 1300 m em campo aberto e 3 pilhas CR123.",
        "O manual do transmissor não diz se a entrada é NA ou NF nem se pede resistor: ligue só contato seco e teste na bancada."],
       ["Câmera IP Hikvision, para o vínculo nativo","Transmissor DS-PM1-I1-WB, se as câmeras forem de outra marca"],
       ["Aqui a solução nativa é melhor que a improvisada. Vale considerar câmera da mesma marca do painel."]);
+    if(amt8000) return R("acess","Dá pelo transmissor TX 8000",
+      ["A AMT 8000 é sem fio e não tem borne de zona para receber o contato do gravador.",
+       ...(dvrSemAlarme?["O gravador instalado (MHDX 1100 ou 3100) não tem saída de alarme: antes, ele precisa do Multi-box, ligado pela RS-485."]:[]),
+       "Configure a detecção no gravador e vincule o evento à saída de alarme.",
+       TX8,
+       "Programe a zona conforme o uso: disparo só armado, ou 24 horas."],
+      ["Transmissor universal TX 8000",...(dvrSemAlarme?["Multi-box","Fonte 12 V / 1 A para o Multi-box"]:[])],
+      ["Só contato seco no TX 8000: nunca saída com tensão."]);
     if(dvrSemAlarme) return R("acess","Precisa do Multi-box",
       ["O gravador instalado não tem entrada nem saída de alarme embutida.",
        "O acessório Multi-box resolve: 16 entradas e 6 saídas de relé, conectado pela RS-485 do próprio gravador. Um gravador aceita até 4 unidades.",
@@ -3904,6 +3922,11 @@ function refAvaliar(objId, T){
        "O caminho é módulo de comunicação celular com chip de dados."],
       ["Módulo celular compatível com a central","Chip com plano de dados"],
       ["Teste o sinal da operadora no ponto exato onde a central está instalada, antes de fechar."]);
+    if(amt8000&&T.com==="nenhuma") return R("config","A AMT 8000 já tem rede: falta configurar",
+      ["A central reporta em Contact-ID pela Ethernet ou pelo Wi-Fi da placa.",
+       "Para caminho reserva, módulo XAG 8000 (GPRS) ou XAG 8000 3G com até 2 chips, ou linha telefônica com o FXO 8000."],
+      ["Módulo XAG 8000 ou XAG 8000 3G, para o caminho reserva"],
+      ["Confirme qual protocolo e qual caminho a monitoradora do cliente aceita."]);
     if(T.com==="nenhuma") return R("acess","Falta o módulo de comunicação",
       ["A central é monitorável, mas está sem caminho para reportar.",
        "Na JFL, módulo celular MGP-04 4G ou módulo Ethernet e Wi-Fi ME-05 WB.",
@@ -3928,7 +3951,7 @@ function refAvaliar(objId, T){
        "Em Panel Fault Check, marque a opção de desconexão de câmera IP, para o sistema avisar se a câmera cair."],
       [],
       ["Vale só para câmeras compatíveis da própria marca."]);
-    if(T.central==="amt"||T.central==="anm") return R("config","Dá pelo Intelbras Guardian",
+    if(T.central==="amt"||T.central==="anm"||amt8000) return R("config","Dá pelo Intelbras Guardian",
       ["O Guardian tem Regras de Associação: o sensor é associado a uma câmera do mesmo ambiente.",
        "Antes de criar a regra, configure o Main Stream do menu Encoder do gravador ou da câmera para gravação em modo Regular. Sem isso a gravação pode não sair como esperado.",
        "Crie a regra dentro do app e teste abrindo o sensor de propósito.",
@@ -3961,6 +3984,13 @@ function refAvaliar(objId, T){
        "Em muitos casos sai mais barato e confiável usar uma central com fio para o perímetro e deixar o AX PRO na área interna."],
       ["Transmissor sem fio DS-PM1-I1-WB"],
       ["O manual do transmissor não diz se a entrada é NA ou NF nem se pede resistor: ligue só contato seco e teste na bancada antes de vender."]);
+    if(amt8000) return R("acess","Dá com o transmissor TX 8000",
+      ["A AMT 8000 é sem fio e não tem borne de zona para o contato do eletrificador.",
+       TX8,
+       "Programe a zona como 24 horas, para a cerca avisar mesmo com o alarme desarmado.",
+       "Teste a comunicação do TX 8000 no ponto do eletrificador antes de fixar. A ligação está em Ligar dois aparelhos."],
+      ["Transmissor universal TX 8000"],
+      ["Confirme que a saída do eletrificador é contato seco: nunca ligue saída com tensão no TX 8000."]);
     if(T.cerca==="nao_sei") return R("acess","Confirme se a saída é contato seco",
       ["Antes de ligar, confirme no manual do eletrificador que a saída de disparo é contato seco.",
        "O manual do ECR-18 é explícito: nunca ligar saída com nível de tensão nas zonas da central — isso danifica a zona.",
@@ -3991,6 +4021,13 @@ function refAvaliar(objId, T){
        "Confirme antes que a saída do vídeo porteiro é contato seco."],
       ["Transmissor sem fio DS-PM1-I1-WB"],
       ["O manual do transmissor não diz se a entrada é NA ou NF nem se pede resistor: teste na bancada."]);
+    if(amt8000) return R("acess","Dá com o transmissor TX 8000",
+      ["A AMT 8000 não tem borne de zona.",
+       T.vp==="iv7010"?"No IV 7010 HS / HF / HF HD, coloque as chaves 3 e 4 da S2 em On para a função alarme (manual do IV 7010 HS, item 7.15).":"Confirme antes se este vídeo porteiro tem saída DVR/Alarme em contato seco; não é recurso de todos.",
+       "Leve a saída do porteiro ao TX 8000. "+TX8,
+       "Programe a zona como 24 horas, para a violação disparar com o alarme desarmado."],
+      ["Transmissor universal TX 8000"],
+      ["A mesma saída do porteiro serve só para uma função: DVR ou alarme."]);
     if(T.vp==="analog") return R("acess","Confirme se este modelo tem a saída",
       ["A saída DVR/Alarme é confirmada no Intelbras IV 7010 HS, HF e HF HD. Não é recurso de todo vídeo porteiro.",
        "Procure no módulo externo por uma saída identificada como DVR/Alarme e por um conjunto de chaves de configuração.",
@@ -4045,6 +4082,13 @@ function refAvaliar(objId, T){
       ["Câmera com luz de alerta e aviso sonoro, como a DS-2CD2346G2-ISU/SL","Switch PoE ou fonte 12 Vdc"],
       ["Isto não substitui central de alarme: não tem bateria própria, não arma por teclado e não reporta para monitoradora.",
        "Na queda de energia, a câmera para. Preveja no-break se a continuidade importa."]);
+    if(centralSemFio||amt8000) return R("config","Dá, e ainda soma com a central sem fio",
+      ["A câmera faz a dissuasão sozinha e, se quiser, ainda aciona a central pela saída de alarme.",
+       "Configure a detecção de perímetro com classificação de pessoa e veículo e vincule à luz de alerta e ao aviso sonoro.",
+       centralSemFio?"Com AX PRO e câmera Hikvision, prefira vincular a câmera à zona dentro do painel. Para câmera de outra marca, a saída de alarme vai no transmissor sem fio DS-PM1-I1-WB.":TX8,
+       "Confirme antes se a saída da câmera é contato seco."],
+      [centralSemFio?"Transmissor DS-PM1-I1-WB, se a câmera for de outra marca":"Transmissor universal TX 8000","Câmera com luz de alerta e aviso sonoro"],
+      ["A central sem fio não tem zona com fio: o resistor de fim de linha não se aplica aqui."]);
     return R("config","Dá, e ainda soma com a central",
       ["A câmera faz a dissuasão sozinha e, se quiser, ainda aciona a central pela saída de alarme.",
        "Configure a detecção de perímetro com classificação de pessoa e veículo.",
@@ -4090,6 +4134,12 @@ function refAvaliar(objId, T){
        "A ligação com a central do portão está em Ligar dois aparelhos."],
       ["Relé sem fio DS-PM1-O1L-WB","Fonte de 7 a 24 Vcc para o relé"],
       ["O relé e a central têm que ser da mesma frequência (433 MHz)."]);
+    if(amt8000) return R("acess","Precisa do atuador sem fio PGM 8000",
+      ["A AMT 8000 não tem PGM na placa. A automação é feita pelo atuador sem fio PGM 8000.",
+       "Pelo manual do PGM 8000 (02-25): relé de 10 A em 125 ou 250 Vac, alimentação de 100 a 240 Vac ou 12 a 24 Vdc (a fonte não acompanha), até 1.000 m da central em campo aberto.",
+       "Use o contato em paralelo com a botoeira da central do portão. A ligação está em Ligar dois aparelhos."],
+      ["Atuador sem fio PGM 8000","Alimentação para o atuador no local"],
+      ["O manual não dá a corrente do contato em corrente contínua: para carga de 12 V, use o atuador só como comando."]);
     return R("acess","Dá pela PGM, com relé",
       ["Programe uma PGM da central para acionamento remoto.",
        "Na Intelbras AMT, o comando é ENTER + 50 + número da PGM + modo + evento + ENTER. Use modo de pulso para portão.",

@@ -408,6 +408,10 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
     ok(temN && goN.length >= 5 && !d.getElementById("view").textContent.includes("Novidades de"), "Início: novidades aparecem e somem no Já vi");
     goN.forEach(g => { w.location.hash = "#mod=" + g; w.eval("abrirAtalho();render();"); });
     ok(goN.every(g => /^(eu|hikp|axp|cip|proj):/.test(g)), "Início: novidades levam a telas que existem"); }
+  { const av = o => w.eval('refAvaliar("' + o + '",{central:"amt8000",com:"nenhuma",dvr:"mhdx1100",vp:"iv7010",cerca:"sim",net:"boa"})');
+    const tx = r => (r.t + " " + r.passos.join(" ") + " " + r.mat.join(" "));
+    ok(tx(av("o_cerca")).includes("TX 8000") && tx(av("o_portao")).includes("PGM 8000") && tx(av("o_intrusao")).includes("Multi-box") && !/zona com fio livre|ENTER \+ 50/.test(["o_cerca","o_portao","o_intrusao","o_vpalarme","o_camalarme"].map(o => tx(av(o))).join(" ")),
+      "Reforma: AMT 8000 sem fio usa TX 8000 e PGM 8000, sem falar de zona com fio"); }
   { // Material do projeto de câmeras vai para o orçamento, com preço de Meus preços quando o nome bate.
     w.eval('S.orcItens=[];lsSet("orc_rascunho",[]);PRECOS.itens=[{nome:"câmera ip",preco:350},{nome:"Conector RJ-45",preco:2.5}];');
     w.eval('S.cip=cipNovo();S.cip.nvr="k1_4p";S.cip.hd=1;S.cip.hdTb="2";S.cip.cams=[{nome:"Frente",m:"40"},{nome:"Fundos",m:"60"}];');
