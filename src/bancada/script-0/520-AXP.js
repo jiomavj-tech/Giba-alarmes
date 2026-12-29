@@ -11,8 +11,11 @@ const AXP_FONTES={
  T:"Datasheet DS-PM1-I1-WB V1.0 (Hikvision, 03/2023) e manual UD23557B-A",
  MC:"Datasheet DS-PDMC-EG2-WB(B) (Hikvision, 11/11/2025)",
  PIR:"Datasheet DS-PDP15P-EG2-WB(B) (Hikvision, 11/11/2025)",
- PC:"Datasheet DS-PDPC12P-EG2-WB(B) (Hikvision, 11/11/2025)"
+ PC:"Datasheet DS-PDPC12P-EG2-WB(B) (Hikvision, 11/11/2025)",
+ H:"Hik-Partner Pro Mobile Client User Manual (Hikvision, 2023)"
 };
+// Nome de cada tipo de zona como aparece em Zone Type no aplicativo (manual U, Device Management).
+const AXP_ZONA_APP={delay:"Delay Zone",follow:"Follow Zone",instant:"Instant Zone",panic:"Panic Zone",fire:"Fire Zone",gas:"Gas Zone",medical:"Medical Alarm",h24:"24-hour Zone",key:"Keyswitch Zone",timeout:"Timeout Zone",off:"Disabled"};
 // Aparelho de referência da Hikvision (433 MHz) para cada tipo de zona, pela ficha oficial.
 const AXP_FICHA={
  "Contato magnético":{m:"DS-PDMC-EG2-WB(B)", f:"MC",
