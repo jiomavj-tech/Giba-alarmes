@@ -56,7 +56,7 @@ fumaca:{
    fonte:"Confirmar no manual do modelo"},
   {m:"—", mod:"Detector de 2 fios", nota:"Usa a própria zona para alimentar e sinalizar. Mais econômico em cabo, porém mais difícil de diagnosticar quando dá problema.", conf:false,
    fonte:"Confirmar no manual do modelo"},
-  {m:"Hikvision", mod:"Detector sem fio da linha AX PRO", nota:"Para o painel AX PRO, use detector da própria linha: o painel trabalha em 868 MHz com protocolo Tri-X e não aceita dispositivo de outra marca. Tipo de zona Fire, ativo 24 horas.", conf:true,
+  {m:"Hikvision", mod:"Detector sem fio da linha AX PRO", nota:"Para o painel AX PRO, use detector da própria linha e da mesma frequência (433 MHz na -WB vendida no Brasil, 868 MHz na -WE): o painel usa o protocolo Tri-X e não aceita dispositivo de outra marca. Tipo de zona Fire, ativo 24 horas.", conf:true,
    fonte:"AX PRO User Manual, Hikvision"}
  ]},
 

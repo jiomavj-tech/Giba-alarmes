@@ -18,6 +18,6 @@ const MODELOS_CENTRAL = {
   {mod:"ANM 2004 MF", nota:"Linha não monitorada, com receptor."},
   {mod:"ANM 2008 MF", nota:"Idem, com mais zonas."}]},
  axpro:{t:"Centrais Hikvision AX PRO", itens:[
-  {mod:"AX PRO série 64", nota:"Até 64 zonas sem fio, protocolo Tri-X em 868 MHz."},
-  {mod:"AX PRO série 96", nota:"Versão maior. Sem borne de zona com fio em nenhuma das duas."}]}
+  {mod:"AX PRO série 64", nota:"Até 64 zonas sem fio, protocolo Tri-X: 433 MHz na versão -WB (a vendida no Brasil), 868 MHz na -WE."},
+  {mod:"AX PRO série 96", nota:"Até 96 zonas ou saídas sem fio (DS-PWA96-M-WB, datasheet 09/12/2025). Sem borne de zona com fio em nenhuma das duas: fio entra pelo transmissor DS-PM1-I1-WB."}]}
 };
