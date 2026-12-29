@@ -8,7 +8,19 @@ const AXP_FONTES={
  D:"Datasheet DS-PWA96-M-WB (Hikvision, arquivo de 09/12/2025)",
  U:"AX PRO User Manual UD25814B v1.2.9 (Hikvision)",
  R:"Datasheet DS-PM1-O1L-WB (Hikvision, 12/11/2025)",
- T:"Datasheet DS-PM1-I1-WB V1.0 (Hikvision, 03/2023) e manual UD23557B-A"
+ T:"Datasheet DS-PM1-I1-WB V1.0 (Hikvision, 03/2023) e manual UD23557B-A",
+ MC:"Datasheet DS-PDMC-EG2-WB(B) (Hikvision, 11/11/2025)",
+ PIR:"Datasheet DS-PDP15P-EG2-WB(B) (Hikvision, 11/11/2025)",
+ PC:"Datasheet DS-PDPC12P-EG2-WB(B) (Hikvision, 11/11/2025)"
+};
+// Aparelho de referência da Hikvision (433 MHz) para cada tipo de zona, pela ficha oficial.
+const AXP_FICHA={
+ "Contato magnético":{m:"DS-PDMC-EG2-WB(B)", f:"MC",
+   t:"Abre até 43 mm entre ímã e sensor, 1 pilha CR123A (até 5 anos em repouso), 1,2 km em campo aberto. Tem entrada com fio NF, NA ou contagem de pulsos."},
+ "Infravermelho":{m:"DS-PDP15P-EG2-WB(B)", f:"PIR",
+   t:"Alcance de 15 m, imune a animal de até 30 kg, altura de 1,8 a 2,4 m, 1 pilha CR123A (até 5 anos em repouso), 1,2 km em campo aberto."},
+ "Infravermelho com câmera (PIRCAM)":{m:"DS-PDPC12P-EG2-WB(B)", f:"PC",
+   t:"Alcance de 12 m, imune a animal de até 30 kg, foto de até 640 × 480, altura de 1,8 a 2,4 m, 3 pilhas CR123A (até 6 anos em repouso), 800 m em campo aberto."}
 };
 const AXP_LIM={
  zonas:96,        // D: 96 zonas ou saídas sem fio

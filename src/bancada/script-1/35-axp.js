@@ -75,6 +75,11 @@ function axpPassos(P){
     {p:"A central tem rede com fio, Wi-Fi e 3G/4G com dois chips. Este projeto usa: "+[P.lan&&"rede com fio",P.wifi&&"Wi-Fi",P.chip&&"chip 3G/4G"].filter(Boolean).join(", ")+(P.lan||P.wifi||P.chip?".":"nenhuma."),f:"D"},
     {p:"Para central de monitoramento: protocolo SIA DC-09 com Contact ID. O datasheet cita também o receptor Hik-IP Receiver.",f:"D"}
   ]);
+  const usados=[...new Set(P.zonas.map(x=>x.disp))].filter(d=>AXP_FICHA[d]);
+  if(usados.length){ const it=usados.map(d=>({p:axpDispNome(d)+": "+AXP_FICHA[d].m+". "+AXP_FICHA[d].t,f:AXP_FICHA[d].f}));
+    if(usados.some(d=>/^Infravermelho/.test(d))) it.push({p:"Infravermelho e PIRCAM: fixe entre 1,8 e 2,4 m de altura, como pede a ficha.",f:usados.includes("Infravermelho")?"PIR":"PC"});
+    if(usados.includes("Contato magnético")) it.push({p:"A entrada com fio do contato magnético aceita NF ou NA: dá para aproveitar um sensor com fio ou a saída da cerca sem comprar o transmissor. Teste na bancada antes.",sug:true});
+    sec("Aparelhos de referência (Hikvision, 433 MHz)",it); }
   const nt=P.zonas.filter(x=>x.disp===AXP_TRANSM).length;
   if(nt){ sec("Transmissor sem fio (cerca ou sensor com fio)",[
     {p:nt+" zona(s) com o transmissor DS-PM1-I1-WB: 1 entrada de alarme e 1 de tamper, 433 MHz, até 1300 m em campo aberto, 3 pilhas CR123 (até 5 anos em repouso).",f:"T"},
@@ -142,6 +147,7 @@ function renderAxp(v,b){
     ${P.zonas.map((z,i)=>`<div class="block"><div class="block-t">Zona ${i+1}</div>
       <input class="search" data-axz="${i}:nome" value="${esc(z.nome||"")}" placeholder="Onde fica (ex.: Cozinha)" aria-label="Nome da zona ${i+1}" autocomplete="off">
       <select class="search" data-axz="${i}:disp" aria-label="Aparelho da zona ${i+1}">${AXP_DISP.map(d=>`<option value="${esc(d)}"${z.disp===d?" selected":""}>${esc(axpDispNome(d))}</option>`).join("")}</select>
+      ${AXP_FICHA[z.disp]?`<p class="leg">${esc("Ex.: "+AXP_FICHA[z.disp].m+". "+AXP_FICHA[z.disp].t+" (fonte "+AXP_FICHA[z.disp].f+")")}</p>`:""}
       <select class="search" data-axz="${i}:tipo" aria-label="Tipo da zona ${i+1}">${AXP_TIPOS.map(t=>`<option value="${t.id}"${z.tipo===t.id?" selected":""}>${esc(t.t)}</option>`).join("")}</select>
       <p class="porque">${esc(axpTipo(z.tipo).d)}</p>
       ${P.areas.length>1?`<select class="search" data-axz="${i}:area" aria-label="Área da zona ${i+1}">${P.areas.map((a,k)=>`<option value="${k}"${(z.area||0)===k?" selected":""}>${esc(a.nome||"Área "+(k+1))}</option>`).join("")}</select>`:""}

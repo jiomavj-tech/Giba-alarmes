@@ -313,6 +313,9 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
   { const P = 'Object.assign(axpNovo(),{zonas:[{nome:"Cerca",tipo:"24h",disp:AXP_TRANSM,area:0},{nome:"Porta",tipo:"delay",disp:"Contato magnético",area:0}]})';
     const ps = w.eval('axpPassos(' + P + ')'), sec = ps.find(s => s.t.startsWith("Transmissor sem fio"));
     ok(sec && sec.link === "elc6012:pm1i1wb" && w.eval('axpMateriais(' + P + ')').join(" ").includes("Transmissor DS-PM1-I1-WB") && w.eval('orcItensAxp(' + P + ')').some(x => x.n.startsWith("Transmissor DS-PM1-I1-WB")), "AX PRO: zona com transmissor mostra o DS-PM1-I1-WB, a ligação e o material"); }
+  { const ps = w.eval('axpPassos(Object.assign(axpNovo(),{zonas:[{nome:"Porta",tipo:"delay",disp:"Contato magnético",area:0},{nome:"Sala",tipo:"follow",disp:"Infravermelho com câmera (PIRCAM)",area:0}]}))');
+    const ap = ps.find(s => s.t.startsWith("Aparelhos de referência")), tx = ap ? ap.itens.map(i => i.p).join(" ") : "";
+    ok(ap && tx.includes("DS-PDMC-EG2-WB(B)") && tx.includes("43 mm") && tx.includes("DS-PDPC12P-EG2-WB(B)") && tx.includes("1,8 e 2,4 m") && ap.itens.some(i => i.f === "MC"), "AX PRO: aparelhos de referência com a ficha de cada sensor"); }
   ok(w.eval('axpPassos(S.axp)[0].t').startsWith("Na visita") && w.eval('cipPassos(cipNovo())[0].t').startsWith("Na visita"), "AX PRO e câmeras: roteiro começa pelas perguntas da visita");
 
   // ── Projeto de câmeras IP (Hikvision) ──
