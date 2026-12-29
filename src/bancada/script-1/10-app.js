@@ -897,9 +897,11 @@ function render(){
         <textarea class="ta" id="rl_extras" rows="3" placeholder="Ex.: RSSI de todos os sensores acima de 66">${esc(RELF.extras||"")}</textarea>
         <div class="block"><div class="block-t">Assinatura do cliente</div>
           <canvas id="sigpad" width="300" height="150" style="width:100%;height:150px;background:#fff;border-radius:8px;touch-action:none;display:block"></canvas>
-          <button class="btn" data-sigclear="1" style="margin-top:8px">Limpar assinatura</button></div>`;
+          <button class="btn" data-sigclear="1" style="margin-top:8px">Limpar assinatura</button></div>
+        ${relFotosHTML()}`;
       b.innerHTML=`<button class="btn" data-eu="relLista">Cancelar</button>
-        <button class="btn btn-p" data-relgerar="1">Gerar e baixar</button>`;
+        <button class="btn" data-relpdf="1">PDF</button>
+        <button class="btn btn-p" data-relgerar="1">Salvar e baixar</button>`;
     }
     else if(S.tela==="relView"){
       const r=RELAT.find(x=>x.id===S.relVerId);
@@ -914,7 +916,8 @@ function render(){
         <h2>Agendar retorno</h2>
         <div class="chips">${[30,60,90,180].map(d=>`<button class="chip cbtn" data-lembrete="${d}|${esc(r.cliente)}">em ${d} dias</button>`).join("")}</div>`;
       b.innerHTML=`<button class="btn" data-eu="relLista">Voltar</button>
-        <button class="btn" data-relbaixar="${r.id}">Baixar de novo</button>
+        <button class="btn" data-relpdfsalvo="${r.id}">PDF</button>
+        <button class="btn" data-relbaixar="${r.id}">Baixar</button>
         <button class="btn" data-reldel="${r.id}" style="color:var(--red)">Excluir</button>`;
     }
 
@@ -2064,7 +2067,7 @@ document.addEventListener("click",e=>{
   else if(d.pradd){const nome=($("pr_nome").value||"").trim(); const preco=numBR($("pr_preco").value);
     if(nome){PRECOS.itens.push({nome,preco}); salvarPRECOS();}}
   else if(d.prdel){PRECOS.itens.splice(+d.prdel,1); salvarPRECOS();}
-  else if(d.relnovo){RELF={cliente:"",endereco:"",checklist:CHECKLIST_PADRAO.map(t=>({item:t,ok:false})),extras:"",assinaturaData:null};
+  else if(d.relnovo){RFOTOS=[];RELF={cliente:"",endereco:"",checklist:CHECKLIST_PADRAO.map(t=>({item:t,ok:false})),extras:"",assinaturaData:null};
     S.mod="eu";S.tela="relForm";}
   else if(d.relchk){syncRELF(); RELF.checklist[+d.relchk].ok=!RELF.checklist[+d.relchk].ok;}
   else if(d.relgerar){

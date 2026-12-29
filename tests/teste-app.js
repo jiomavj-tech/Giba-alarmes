@@ -387,6 +387,13 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
     w.eval('S.cip=cipNovo();S.cip.cams=[{nome:"A"}];'); w.location.hash = "#mod=cip:home"; w.eval("abrirAtalho();render();"); clicar(w, d.querySelector('[data-relproj="cip"]'));
     const ck3 = w.eval("RELF.checklist.map(c=>c.item)");
     ok(ck2.some(t => t.includes("Central AX PRO")) && !ck2.some(t => /senhas à mão/.test(t)) && ck3.some(t => t.startsWith("Instalado: 1 × Gravador")) && ck3.includes("HD reconhecido pelo gravador e gravando"), "Relatório: abre do AX PRO e das câmeras"); }
+    // PDF do relatório no modelo Relatório 01: material numa tabela, testes noutra, termo no fim.
+    w.eval('RELF.checklist[0].ok=true; RFOTOS=[{src:"data:image/png;base64,AAAA",leg:"Gravador",capa:true}];');
+    w.__imprimiu = 0; clicar(w, d.querySelector('[data-relpdf]'));
+    const pf = d.getElementById("lig-print").textContent.replace(/\s+/g, " ");
+    ok(w.__imprimiu === 1 && pf.includes("Relatório de entrega") && pf.includes("Sistema instalado") && pf.includes("Gravador DS-7608NXI-K2/8P") && pf.includes("Testes e conferências na entrega")
+      && pf.includes("Foto 1 · Gravador") && pf.includes("Termo de entrega") && d.querySelectorAll("#lig-print .rg-s h2").length >= 4, "Relatório: PDF no modelo Relatório 01 com material, testes, fotos e termo");
+    w.eval('RFOTOS=[];');
   { // Material do projeto de câmeras vai para o orçamento, com preço de Meus preços quando o nome bate.
     w.eval('S.orcItens=[];lsSet("orc_rascunho",[]);PRECOS.itens=[{nome:"câmera ip",preco:350},{nome:"Conector RJ-45",preco:2.5}];');
     w.eval('S.cip=cipNovo();S.cip.nvr="k1_4p";S.cip.hd=1;S.cip.hdTb="2";S.cip.cams=[{nome:"Frente",m:"40"},{nome:"Fundos",m:"60"}];');

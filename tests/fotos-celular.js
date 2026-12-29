@@ -14,7 +14,8 @@ const TELAS = [
   ["hikvision", "consulta.html#mod=hikp:home"],
   ["ligar", "consulta.html#mod=lig:home"],
   ["manuais", "consulta.html#mod=man:home"],
-  ["orcamento", "consulta.html#mod=eu:orcamento"]
+  ["orcamento", "consulta.html#mod=eu:orcamento"],
+  ["relatorio", "consulta.html#mod=eu:relForm"]
 ];
 (async () => {
   fs.mkdirSync(SAIDA, { recursive: true });
