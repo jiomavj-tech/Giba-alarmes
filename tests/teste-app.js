@@ -250,6 +250,12 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
   ok(w.eval('!!hvpIPs(S.hvp).externo2') && ipAntes === ipDepois, "Porteiro IP: segundo módulo ganha IP sem mudar os outros");
   ok(w.eval('hvpPassos(S.hvp).some(g=>/Segundo módulo externo \\(Garagem\\)/.test(g.t))') && w.eval('hvpMateriais(S.hvp)[0].startsWith("2 módulos externos")'), "Porteiro IP: roteiro e material do segundo módulo");
   w.eval('S.hvp.ext2=false;');
+  { clicar(w, d.querySelector('[data-hvmon="kh6110"]'));
+    const tx = w.eval('JSON.stringify(hvpPassos(S.hvp))+JSON.stringify(hvpMateriais(S.hvp))+JSON.stringify(orcItensHvp(S.hvp))');
+    ok(w.eval('S.hvp.monModelo') === "kh6110" && tx.includes("DS-KH6110-WE1") && !tx.includes("NO1/COM1") && tx.includes("até 4 W cada") && tx.includes("AIN1 campainha") && !tx.includes("75 × 75 × 50"),
+      "Porteiro IP: monitor DS-KH6110-WE1 troca potência, caixa, entradas e não promete relé");
+    clicar(w, d.querySelector('[data-hvmon="kh6320"]'));
+    ok(w.eval('JSON.stringify(hvpPassos(S.hvp))').includes("NO1/COM1"), "Porteiro IP: volta ao DS-KH6320-WTE1"); }
   const tagsAntes = w.eval('JSON.stringify(S.hvp.tags)');
   w.eval('S.hvp.tags=[{nome:"Diarista",num:"",ini:"2027-01-04",fim:"2027-03-31",hor:"seg a sex, 8h às 17h"}];');
   ok(w.eval('hvpValTxt(S.hvp.tags[0])')==="de 04/01/2027 até 31/03/2027 · seg a sex, 8h às 17h", "Porteiro IP: validade e horário da TAG em texto");

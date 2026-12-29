@@ -5,9 +5,9 @@ function orcNorm(t){ return String(t||"").toLowerCase().normalize("NFD").replace
 function orcItensHvp(P){
   const n=P.monitores.length, nc=hvpCams(P), L=[];
   L.push({q:P.ext2?2:1, n:"Módulo externo "+hvpExt(P).nome});
-  L.push({q:n, n:"Monitor DS-KH6320-WTE1"});
+  L.push({q:n, n:"Monitor "+hvpMon(P).nome});
   L.push({q:1, n:"Switch PoE ("+(n+2+nc+(P.ext2?1:0))+" portas ou mais)"});
-  L.push({q:n, n:"Caixa de embutir 75 × 75 × 50 mm"});
+  if(hvpMon(P).id==="kh6320") L.push({q:n, n:"Caixa de embutir 75 × 75 × 50 mm"});
   L.push({q:1, n:(HVP_FECH[P.fech]||HVP_FECH.ima).t});
   if(P.fech==="ima") L.push({q:1, n:"Fonte com bateria para o eletroímã"});
   if(nc) L.push({q:nc, n:"Câmera IP"});
