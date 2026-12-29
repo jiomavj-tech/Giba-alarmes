@@ -258,6 +258,11 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
     w.__imprimiu = 0; clicar(w, d.querySelector('[data-hvp]'));
     ok(d.getElementById("lig-print").textContent.includes("IP do Wi-Fi") && d.getElementById("lig-print").textContent.includes(I.monitores[0].ipWifi), "Porteiro IP: PDF com coluna do IP do Wi-Fi");
     clicar(w, d.querySelector('[data-hvt="wifi"]')); }
+  { Object.defineProperty(w.navigator, "standalone", { value: true, configurable: true });
+    w.eval("imprimir()"); w.eval("avisoImprimir()");
+    ok(!!d.getElementById("aviso-imprimir"), "Imprimir: no iPhone em modo app aparece o aviso do Safari");
+    clicar(w, d.querySelector("[data-avimp]")); ok(!d.getElementById("aviso-imprimir"), "Imprimir: aviso fecha no Ok");
+    Object.defineProperty(w.navigator, "standalone", { value: undefined, configurable: true }); }
   { clicar(w, d.querySelector('[data-hvmon="kh6110"]'));
     const tx = w.eval('JSON.stringify(hvpPassos(S.hvp))+JSON.stringify(hvpMateriais(S.hvp))+JSON.stringify(orcItensHvp(S.hvp))');
     ok(w.eval('S.hvp.monModelo') === "kh6110" && tx.includes("DS-KH6110-WE1") && !tx.includes("NO1/COM1") && tx.includes("até 4 W cada") && tx.includes("AIN1 campainha") && !tx.includes("75 × 75 × 50"),

@@ -9069,7 +9069,7 @@ function ligClique(e){
     const r=ligAchaChave(d.lgp), area=document.getElementById("lig-print");
     if(r&&area){ area.innerHTML=ligFolha(r);
       const t0=document.title; document.title="Ligacao "+ligCurto(r.A)+" - "+ligCurto(r.B);
-      window.print(); document.title=t0; }
+      imprimir(); document.title=t0; }
     return;
   }
   else if(d.lgt){
@@ -9511,7 +9511,7 @@ function hvpClique(e){
     el.textContent="Salvo ✓"; hvpSalvarAtual(); return;}
   else if(d.hvp){const area=document.getElementById("lig-print");
     if(area){area.innerHTML=hvpFolha(P); const t0=document.title;
-      document.title="Projeto video porteiro"+(P.cliente?" - "+P.cliente:""); window.print(); document.title=t0;}
+      document.title="Projeto video porteiro"+(P.cliente?" - "+P.cliente:""); imprimir(); document.title=t0;}
     return;}
   else if(d.hvx){S.hvp=hvpNovo(); S.tela="home";}
   else if(d.hvo){const p=hvpLista().find(x=>x.id===d.hvo); if(p){S.hvp=JSON.parse(JSON.stringify(p)); S.tela="home";}}
@@ -9738,7 +9738,7 @@ function axpClique(e){
     el.textContent="Salvo ✓"; axpSalvarAtual(); return;}
   else if(d.axp){const area=document.getElementById("lig-print");
     if(area){area.innerHTML=axpFolha(P); const t0=document.title;
-      document.title="Projeto alarme AX PRO"+(P.cliente?" - "+P.cliente:""); window.print(); document.title=t0;}
+      document.title="Projeto alarme AX PRO"+(P.cliente?" - "+P.cliente:""); imprimir(); document.title=t0;}
     return;}
   else if(d.axx){S.axp=axpNovo(); S.tela="home";}
   else if(d.axo){const p=axpLista().find(x=>x.id===d.axo); if(p){S.axp=JSON.parse(JSON.stringify(p)); S.tela="home";}}
@@ -9947,7 +9947,7 @@ function cipClique(e){
     el.textContent="Salvo ✓"; cipSalvarAtual(); return;}
   else if(d.cip){const area=document.getElementById("lig-print");
     if(area){area.innerHTML=cipFolha(P); const t0=document.title;
-      document.title="Projeto câmeras IP"+(P.cliente?" - "+P.cliente:""); window.print(); document.title=t0;}
+      document.title="Projeto câmeras IP"+(P.cliente?" - "+P.cliente:""); imprimir(); document.title=t0;}
     return;}
   else if(d.cix){S.cip=cipNovo(); S.tela="home";}
   else if(d.cio){const p=cipLista().find(x=>x.id===d.cio); if(p){S.cip=JSON.parse(JSON.stringify(p)); S.tela="home";}}
@@ -10117,7 +10117,7 @@ document.addEventListener("click",e=>{
   if(!S.orcItens.length&&!(ORC.horas&&PRECOS.horaValor)){ el.textContent="Sem itens"; return; }
   const area=document.getElementById("lig-print"); if(!area) return;
   area.innerHTML=orcFolha(); const t0=document.title, cli=lsGet("orc_cliente","")||"";
-  document.title="Orçamento Giba Soluções"+(cli?" - "+cli:""); window.print(); document.title=t0;
+  document.title="Orçamento Giba Soluções"+(cli?" - "+cli:""); imprimir(); document.title=t0;
 });
 document.addEventListener("change",e=>{
   const t=e.target; if(!t||t.id!=="orc_cliente") return;
@@ -10226,7 +10226,7 @@ function relImprimir(r,fotos){
   const area=document.getElementById("lig-print"); if(!area) return;
   area.innerHTML=relPdfHTML(r,fotos); const t0=document.title;
   document.title="Relatório de entrega "+String(r.cliente||"").replace(/[\\/:*?"<>|]+/g," ").trim();
-  window.print(); document.title=t0;
+  imprimir(); document.title=t0;
 }
 document.addEventListener("click",e=>{
   const el=e.target.closest("[data-relpdf],[data-relpdfsalvo],[data-rfcapa],[data-rftira]"); if(!el) return;
@@ -10288,6 +10288,25 @@ function novidadesHTML(){
 document.addEventListener("click",e=>{
   const el=e.target.closest("[data-novok]"); if(!el) return;
   lsSet("nov_visto",novidades().data); render();
+});
+// ══════ IMPRIMIR / SALVAR EM PDF ══════
+// No iPhone, com o app aberto pela tela inicial (modo app), a tela de imprimir pode não abrir.
+// Nesse caso fica um aviso com o caminho pelo Safari. Nos outros aparelhos, nada muda.
+function imprimir(){
+  window.print();
+  if(window.navigator&&window.navigator.standalone===true) setTimeout(avisoImprimir,1500);
+}
+function avisoImprimir(){
+  if(document.getElementById("aviso-imprimir")) return;
+  const d=document.createElement("div");
+  d.id="aviso-imprimir"; d.setAttribute("role","status");
+  d.style.cssText="position:fixed;left:12px;right:12px;bottom:90px;z-index:50;background:var(--card,#1b1f26);border:1px solid var(--line,#333);border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.4";
+  d.innerHTML='Se a tela de imprimir não abriu: abra este mesmo endereço no Safari, entre na tela de novo e toque no botão. No Safari, escolha Imprimir e, na prévia, Compartilhar para salvar em PDF. <button class="chip cbtn" data-avimp="1">Ok</button>';
+  document.body.appendChild(d);
+}
+document.addEventListener("click",e=>{
+  if(!e.target.closest("[data-avimp]")) return;
+  const d=document.getElementById("aviso-imprimir"); if(d) d.remove();
 });
 </script>
 <a id="voltadiag" href="index.html">← Diagnóstico de centrais</a>
