@@ -92,6 +92,7 @@ function axpPassos(P){
     {p:"Para lâmpada ou motor em 127/220 V, comande uma contactora pelo relé.",sug:true},
     {p:"Para abrir portão, use o modo pulso. A ligação com a central do portão está em Ligar dois aparelhos.",sug:true}
   ]); G[G.length-1].link="pm1o1lwb:cp1001"; }
+  axpAppPassos(P,sec);
   sec("Entrega",[
     {p:"Acione cada zona com o sistema armado e desarmado: o comportamento tem que bater com o tipo escolhido.",f:"U"},
     {p:"O cliente arma e desarma sozinho, na sua frente, sem você tocar no app nem no teclado.",sug:true},
@@ -99,7 +100,62 @@ function axpPassos(P){
   ]);
   return G;
 }
-function axpFonteTxt(it){ return it.f?"fonte "+it.f:(it.sug?"sugestão da Giba":""); }
+function axpFonteTxt(it){
+  const pv=it.prov?(it.f||it.sug?" · ":"")+it.prov+": provável, confira na tela":"";
+  return (it.f?"fonte "+it.f:(it.sug?"sugestão da Giba":""))+pv;
+}
+// Configuração no celular, clique a clique, pelo manual da central (U) e do Hik-Partner Pro (H).
+function axpAppPassos(P,sec){
+  const HPP="Hik-Partner Pro", CEN="Tela da central", CFG="Tela da central, ícone de configuração";
+  const nomeSite=(P.cliente||"").trim()||"o nome do cliente";
+  const ent=axpNum(P.entrada,999), sai=axpNum(P.saida,999);
+  sec("No celular: criar o local e adicionar a central",[
+    {o:"Celular",p:"Instale o Hik-Partner Pro e entre com a sua conta de instalador. Conta nova pede código de convite, que o suporte da Hikvision fornece.",f:"U 5.1.1"},
+    {o:"Central",p:"Ligue a central"+(P.lan?" com o cabo de rede no roteador":"")+(P.chip?" com o chip já colocado":"")+". A luz de energia fica verde; a luz de rede fica verde quando a central entra na internet.",f:"U 3.2.1"},
+    {o:HPP+", aba Site (embaixo)",p:"Toque no + (Add New Site). Preencha o nome ("+nomeSite+"), o fuso horário, o endereço, a cidade e o estado. O fuso não muda depois: escolha o de Brasília. Marque Sync Time & Time Zone to Device e toque em OK.",f:"H 5.5",prov:"nomes em português, se o app estiver em português"},
+    {o:"Dentro do site",p:"Toque em Add Device e depois em Scan QR Code. Aponte para a etiqueta atrás da central. Se não ler, toque em Manual Adding e digite o número de série e o código de verificação da etiqueta.",f:"U 5.1.1 · H 7.2.3"},
+    {o:"Janela que abre",p:"Se aparecer Activate, crie a senha de administrador da central e toque em Activate (o DHCP liga sozinho). Se pedir Enable do Hik-Connect, crie o código de verificação e toque em Enable. Escreva as duas à mão na folha, não neste app.",f:"H 7.2.3"},
+    {o:HPP,p:"Toque em Next. Dá para editar os dados agora ou pular. A central fica no site da sua conta de instalador: é assim que o manual manda, e só depois você passa para o cliente.",f:"U 3.2.1"}
+  ]);
+  if(P.wifi&&!P.lan) sec("Central só no Wi-Fi (sem cabo)",[
+    {o:"Celular",p:"Conecte o celular no Wi-Fi do cliente, que precisa ter internet e sinal firme no ponto da central.",f:"U 3.2.2"},
+    {o:HPP,p:"Toque no +, depois Scan QR Code, leia a etiqueta e toque em Next. Escolha Wireless Connection, marque The device is started e toque em Next.",f:"U 3.2.2"},
+    {o:HPP,p:"O app já traz o nome do Wi-Fi do celular. Confira a senha e toque em Next, depois em Connect to a Network e em Join. O celular entra numa rede chamada HAP_ e o número de série da central, troca informações e volta sozinho para o Wi-Fi da casa.",f:"U 3.2.2"},
+    {o:"Central",p:"A central fala Exit hotspot mode e entra no Wi-Fi. Espere a contagem terminar com Adding Completed.",f:"U 3.2.2"},
+    {o:"Se não conectar",p:"Com senha e sinal bons, toque em Refresh Network e espere outra contagem. Para trocar de Wi-Fi: troque o Wi-Fi do celular, aperte o botão RESET atrás da central, espere a voz Enter hotspot mode e toque em Reload.",f:"U 3.2.2"}
+  ]);
+  const zon=P.zonas.map((z,i)=>{ const t=axpTipo(z.tipo), a=P.areas.length>1?" na área "+((P.areas[z.area||0]||{}).nome||"Área "+((z.area||0)+1)):"";
+    return {o:"Zona "+(i+1),p:(z.nome||"Sem nome")+" ("+axpDispNome(z.disp||"Outro")+"): em Zone Type escolha "+(AXP_ZONA_APP[t.id]||t.t)+a+".",f:"U 5.1.1"}; });
+  sec("No celular: áreas e sensores",[
+    {o:CEN,p:"No site, toque na central (se pedir, entre com a senha). Na aba Area, toque no + para criar área. Este projeto tem "+P.areas.length+" área(s): "+P.areas.map((a,k)=>a.nome||"Área "+(k+1)).join(", ")+".",f:"U 5.1.1 · H 7.9.1"},
+    {o:CEN+", aba Device",p:"Toque no + e leia o QR code de cada sensor, teclado, sirene e controle, um por vez. Sem QR code, toque para digitar o número de série e escolha o tipo do aparelho.",f:"U 5.1.1"},
+    {o:"Cada sensor",p:"Toque no sensor e depois no ícone do canto de cima, à direita: abre a configuração da zona. Escolha o tipo em Zone Type, como na lista abaixo, e toque em OK no fim.",f:"U 5.1.1",prov:"desenho do ícone"},
+    ...zon,
+    ...(P.zonas.some(z=>z.tipo==="delay")?[{o:"Zona temporizada",p:"Ajuste Entry Delay Time em "+ent+" s e Exit Delay Time em "+sai+" s. O limite do manual é 45 s (EN 50131-1).",f:"U 5.1.1"}]:[]),
+    {o:"Configuração da zona",p:"Antes do OK, toque em Signal Strength Test. Se o sinal vier fraco, mude o sensor de lugar.",f:"U 5.1.1"},
+    {o:"Configuração da zona",p:"Stay Arm Deactivation deixa a zona de fora quando o cliente arma em casa (Stay). Chime Zone Enabled liga o aviso de porta aberta (campainha), bom para contato magnético.",f:"U 5.1.1"},
+    {o:"Configuração da zona",p:"Ligue Stay Arm Deactivation nos infravermelhos de dentro de casa e deixe as portas e janelas armando, para o cliente dormir com o alarme ligado.",sug:true}
+  ]);
+  sec("No celular: usuários, senha do teclado, tags e controles",[
+    {o:CFG,p:"Entre em User Management e toque em Add. Escolha Lifetime (fixo), One-Time User (vence depois de usar ou em 24 h) ou Valid Time Period (com prazo).",f:"U 5.1.1",prov:"desenho do ícone"},
+    {o:"User Management",p:"Em Keypad, crie a senha do teclado, de 4 a 6 números, e a senha de coação (Duress), que arma e desarma mas manda alarme de coação. Em Permission, marque as áreas que o usuário arma e desarma. Toque em Next e escolha quais avisos vão por mensagem ou ligação.",f:"U 5.1.1"},
+    {o:"User Management",p:"Toque no usuário, depois em tag/keyfob e em Add. Controle: leia o QR code. Tag: quando a central falar Swipe Tag, encoste a tag na área de leitura da central; o bip confirma.",f:"U 5.1.1"},
+    {o:"User Management",p:"Senha do teclado, de coação e dados de usuário: anote à mão na folha do cliente, nunca neste app.",sug:true}
+  ]);
+  sec("No celular: testar antes de entregar",[
+    {o:CFG,p:"Entre em Maintenance, depois Walk Test, e ligue em Enable. Passe por cada zona. Só entra em teste se nenhum detector estiver com falha.",f:"U 5.1.1"},
+    {o:HPP,p:"Pelo app também dá: Maintenance, Device Maintenance, Test, Start Walk Test. Ande pelas zonas e toque em End Walk Test: aparece cada detector como normal ou com problema.",f:"H 7.9.2"},
+    {o:CEN+", aba Area",p:"Teste os três botões com o cliente olhando: arme fora de casa (Away), arme em casa (Stay) e desarme. Na aba Device, o botão Bypass tira uma zona do armar; na aba Status aparecem a energia, a rede e o Wi-Fi.",f:"H 7.9.1 · U 5.1.1"},
+    {o:CFG,p:"Em System, Configuration, Device Language, escolha o idioma da central. A troca leva alguns minutos: não feche o app nem desligue a central.",f:"H 7.9.2"},
+    {o:CFG,p:"Em System, Configuration, DST, deixe o horário de verão desligado: o Brasil não usa desde 2019.",sug:true,prov:"caminho do menu"}
+  ]);
+  sec("No celular: passar a central para o cliente",[
+    {o:HPP+", dentro do site",p:"Toque em Hand Over Site e depois em Hand Over by Transferring. Marque as permissões que você quer manter para manutenção (Configuration, Live View, Playback) e o prazo, e toque em Next.",f:"H 5.8",prov:"no manual da central o caminho aparece como Hand Over by Sharing e depois Transfer; muda com a versão"},
+    {o:HPP,p:"Escolha Hand Over via QR Code e mostre o QR code ao cliente, ou Hand Over via Phone/Email, digite o telefone ou e-mail dele e toque em Submit Application. São até 5 pedidos por dia, e cada novo cancela o anterior.",f:"H 5.8"},
+    {o:"Celular do cliente, Hik-Connect",p:"O cliente cria a conta no Hik-Connect (versão 5.2.3 ou mais nova), lê o QR code ou abre o pedido, e aceita. Ele vira dono do site. As permissões que você marcou passam para você sozinhas quando ele aceita.",f:"H 5.8"},
+    {o:"Celular do cliente, Hik-Connect",p:"Para a família usar: toque nos três pontinhos, Share, Share with User, e digite a conta da pessoa. Ela entra como operador (usa o app, não entra no web client).",f:"U 4.1.3"}
+  ]);
+}
 function axpFolha(P){
   const passos=axpPassos(P);
   return `<h1>Projeto de alarme Hikvision AX PRO${P.cliente?" · "+esc(P.cliente):""}</h1>
