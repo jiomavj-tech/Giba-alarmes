@@ -85,15 +85,25 @@ function cipPassos(P){
     {p:"Câmera Hikvision com saída de alarme pode virar zona da central de alarme. A ligação está em Ligar dois aparelhos.",sug:true}
   ]);
   G[G.length-1].link="cam2346g3:amt2018eg";
-  sec("Na obra",[
-    {p:"Cada lance de cabo de rede vai até 100 m, do gravador ou switch até a câmera.",sug:true},
-    {p:"Ative o gravador e as câmeras com senha forte e anote à mão na folha, não neste app.",sug:true},
-    {p:"Use HD próprio para gravação contínua (linha de vigilância).",sug:true},
-    {p:"Na entrega, abra cada câmera no celular do cliente e reproduza um trecho gravado.",sug:true}
+  const GM="manual do gravador Hikvision 061220NA";
+  sec("Gravador, pela tela (monitor HDMI e mouse)",[
+    {o:"Bancada",p:"Ligue o HD dentro do gravador, um monitor na saída HDMI ou VGA e um mouse na USB. Ainda sem câmeras.",sug:true},
+    {o:"Tela do gravador",p:"Na primeira vez abre a ativação: digite a senha em Create New Password e de novo em Confirm New Password e clique em OK. Mínimo de 8 caracteres, misturando 3 tipos.",f:GM+" 2.1.2"},
+    {o:"Tela do gravador",p:"Se pedir, exporte o arquivo GUID para um pendrive: ele serve para zerar a senha depois. Guarde com o cliente.",f:GM+" 2.1.5"},
+    {o:"Tela do gravador",p:"O desenho de desbloqueio é opcional: ligue pelo menos 4 dos 9 pontos e repita para confirmar.",f:GM+" 2.1.3"},
+    {o:"Assistente do gravador",p:"O assistente abre sozinho, nesta ordem: data e hora (fuso GMT-03:00), rede (IP fixo da faixa do cliente, gateway e DNS do roteador), Hik-Connect, rede avançada, HDD Management, Adding IP Camera e gravação. Clique em OK no fim.",f:GM+" 2.2",sug2:"fuso e IP"},
+    {o:"Assistente do gravador",p:"Em HDD Management, marque o HD e clique em Init. Isso apaga tudo o que tiver no HD.",f:GM+" 2.2 · 5.1"},
+    {o:"Bancada",p:"Ligue cada câmera numa porta PoE do gravador. Em Menu → Camera → IP Camera ela aparece sozinha como Plug-and-Play (só nos gravadores /P, com PoE).",f:GM+" 2.3.4"},
+    {o:"Tela do gravador",p:"Câmera fora das portas PoE (num switch): ative a câmera antes (SADP) e, em Menu → Camera → Camera, use One-touch Adding ou Custom Adding com o IP, o protocolo e a porta.",f:GM+" 2.3.1 · 2.3.2"},
+    {o:"Tela do gravador",p:"Gravação: de fábrica já vem contínua o dia todo. Para mudar: Menu → Record → Schedule → Record Schedule, escolha a câmera, marque Enable Schedule, clique em Edit, ajuste os horários (até 8 por dia) e o tipo Continuous ou por evento. OK e Apply.",f:GM+" 5.2"},
+    {o:"Tela do gravador",p:"Firmware mais novo pode trocar os nomes dos menus (ex.: Configuração → Gravação). A ordem dos passos é a mesma.",sug:true},
+    {o:"Obra",p:"Cada lance de cabo de rede vai até 100 m, do gravador ou switch até a câmera.",sug:true},
+    {o:"Obra",p:"Use HD próprio para gravação contínua (linha de vigilância). Anote as senhas à mão na folha, não neste app.",sug:true},
+    {o:"Celular do cliente",p:"Na entrega, abra cada câmera no Hik-Connect do cliente, no 4G, e reproduza um trecho gravado.",sug:true}
   ]);
   return G;
 }
-function cipFonteTxt(it){ return it.f?"fonte "+it.f:(it.sug?"sugestão da Giba":""); }
+function cipFonteTxt(it){ return it.f?"fonte "+it.f+(it.sug2?" · "+it.sug2+": sugestão da Giba":""):(it.sug?"sugestão da Giba":""); }
 function cipFolha(P){
   const C=cipContas(P), passos=cipPassos(P);
   return `<h1>Projeto de câmeras IP Hikvision${P.cliente?" · "+esc(P.cliente):""}</h1>
@@ -104,7 +114,7 @@ function cipFolha(P){
       <tr><th style="text-align:left;border-bottom:1px solid #999">#</th><th style="text-align:left;border-bottom:1px solid #999">Câmera</th><th style="text-align:left;border-bottom:1px solid #999">Consumo (W)</th><th style="text-align:left;border-bottom:1px solid #999">Taxa (Mbps)</th><th style="text-align:left;border-bottom:1px solid #999">Cabo (m)</th></tr>
       ${P.cams.map((c,i)=>`<tr><td>${i+1}</td><td>${esc((c.nome||"")+(cipCam(c.mod)?" ("+cipCam(c.mod).nome.split(" (")[0]+")":""))}</td><td>${esc(c.w||"—")}</td><td>${esc(c.mbps||"—")}</td><td>${esc(c.m||"—")}</td></tr>`).join("")}
     </table>
-    ${passos.map(s=>`<h2>${esc(s.t)}</h2><ol>${s.itens.map(it=>`<li>${esc(it.p)}${cipFonteTxt(it)?` <span style="color:#555;font-size:9pt">(${esc(cipFonteTxt(it))})</span>`:""}</li>`).join("")}</ol>`).join("")}
+    ${passos.map(s=>`<h2>${esc(s.t)}</h2><ol>${s.itens.map(it=>`<li>${it.o?"<b>"+esc(it.o)+":</b> ":""}${esc(it.p)}${cipFonteTxt(it)?` <span style="color:#555;font-size:9pt">(${esc(cipFonteTxt(it))})</span>`:""}</li>`).join("")}</ol>`).join("")}
     ${P.obs?`<h2>Observações</h2><p>${esc(P.obs)}</p>`:""}
     <h2>Senhas (escreva à mão)</h2>
     <p>Gravador: ______________ &nbsp; Câmeras: ______________ &nbsp; Conta do app: ______________</p>
@@ -155,7 +165,7 @@ function renderCip(v,b){
     <button class="chip cbtn" data-relproj="cip">✓ Relatório de entrega</button></div>
     <h2>Roteiro</h2>
     ${cipPassos(P).filter(s=>s.t!=="Atenção").map(s=>`<div class="block"><div class="block-t">${esc(s.t)}</div>
-      ${s.itens.map(it=>`<p class="porque">• ${esc(it.p)}${cipFonteTxt(it)?` <span style="color:var(--muted,#8992A0);font-size:13px">(${esc(cipFonteTxt(it))})</span>`:""}</p>`).join("")}
+      ${s.itens.map((it,k)=>`<p class="porque"><b>${k+1}.</b> ${it.o?`<b>${esc(it.o)}:</b> `:""}${esc(it.p)}${cipFonteTxt(it)?` <span style="color:var(--muted,#8992A0);font-size:13px">(${esc(cipFonteTxt(it))})</span>`:""}</p>`).join("")}
       ${s.link?`<button class="chip cbtn" data-lgr="${esc(s.link)}">⇄ Ver a ligação borne a borne</button>`:""}</div>`).join("")}
     <div class="block"><div class="block-t">Se der problema</div>
       <p class="porque">Diagnóstico passo a passo de câmera e de gravador.</p>

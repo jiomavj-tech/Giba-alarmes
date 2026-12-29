@@ -110,7 +110,7 @@ function axpFolha(P){
       <tr><th style="text-align:left;border-bottom:1px solid #999">#</th><th style="text-align:left;border-bottom:1px solid #999">Zona</th><th style="text-align:left;border-bottom:1px solid #999">Aparelho</th><th style="text-align:left;border-bottom:1px solid #999">Tipo</th><th style="text-align:left;border-bottom:1px solid #999">Área</th></tr>
       ${P.zonas.map((z,i)=>`<tr><td>${i+1}</td><td>${esc(z.nome||"")}</td><td>${esc(axpDispNome(z.disp||""))}</td><td>${esc(axpTipo(z.tipo).t)}</td><td>${esc((P.areas[z.area]||P.areas[0]||{}).nome||"")}</td></tr>`).join("")}
     </table>
-    ${passos.map(s=>`<h2>${esc(s.t)}</h2><ol>${s.itens.map(it=>`<li>${esc(it.p)}${axpFonteTxt(it)?` <span style="color:#555;font-size:9pt">(${esc(axpFonteTxt(it))})</span>`:""}</li>`).join("")}</ol>`).join("")}
+    ${passos.map(s=>`<h2>${esc(s.t)}</h2><ol>${s.itens.map(it=>`<li>${it.o?"<b>"+esc(it.o)+":</b> ":""}${esc(it.p)}${axpFonteTxt(it)?` <span style="color:#555;font-size:9pt">(${esc(axpFonteTxt(it))})</span>`:""}</li>`).join("")}</ol>`).join("")}
     ${P.obs?`<h2>Observações</h2><p>${esc(P.obs)}</p>`:""}
     <h2>Senhas (escreva à mão)</h2>
     <p>Instalador: ______________ &nbsp; Administrador: ______________ &nbsp; Teclado: ______________</p>
@@ -174,7 +174,7 @@ function renderAxp(v,b){
     <button class="chip cbtn" data-relproj="axp">✓ Relatório de entrega</button></div>
     <h2>Roteiro</h2>
     ${axpPassos(P).filter(s=>s.t!=="Atenção").map(s=>`<div class="block"><div class="block-t">${esc(s.t)}</div>
-      ${s.itens.map(it=>`<p class="porque">• ${esc(it.p)}${axpFonteTxt(it)?` <span style="color:var(--muted,#8992A0);font-size:13px">(${esc(axpFonteTxt(it))})</span>`:""}</p>`).join("")}
+      ${s.itens.map((it,k)=>`<p class="porque"><b>${k+1}.</b> ${it.o?`<b>${esc(it.o)}:</b> `:""}${esc(it.p)}${axpFonteTxt(it)?` <span style="color:var(--muted,#8992A0);font-size:13px">(${esc(axpFonteTxt(it))})</span>`:""}</p>`).join("")}
       ${s.link?`<button class="chip cbtn" data-lgr="${esc(s.link)}">⇄ Ver a ligação borne a borne</button>`:""}</div>`).join("")}
     <div class="block"><div class="block-t">Se der problema</div>
       <p class="porque">Diagnóstico do AX PRO pelo apêndice de solução de problemas do manual.</p>
