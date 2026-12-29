@@ -59,11 +59,12 @@ function refAvaliar(objId, T){
        "Na Hikvision, a linha DS-7200 costuma ter alarme no painel — confirme o sufixo exato do modelo."],
       ["Gravador com saída de alarme, ou gravador + Multi-box","Câmeras","Resistor de fim de linha da central"],
       ["Some o Multi-box ao orçamento antes de fechar preço, se for pela linha básica."]);
-    if(centralSemFio) return R("nao","O AX PRO não tem borne de zona",
+    if(centralSemFio) return R("acess","Dá pelo vínculo nativo ou por transmissor sem fio",
       ["A central é totalmente sem fio e não tem régua de bornes para receber o contato seco do gravador.",
        "Se as câmeras forem Hikvision, existe caminho melhor: vincular a câmera à zona dentro do próprio painel, o que é nativo e não usa contato nenhum.",
-       "Se as câmeras forem de outra marca, seria preciso um módulo transmissor sem fio com entrada de contato — confirme disponibilidade antes de vender."],
-      ["Câmera IP Hikvision, para o vínculo nativo"],
+       "Se as câmeras forem de outra marca, ligue a saída de alarme do gravador (contato seco) no transmissor sem fio DS-PM1-I1-WB, que vira uma zona do AX PRO. A ficha da Hikvision dá 433 MHz, 1 entrada de alarme, até 1300 m em campo aberto e 3 pilhas CR123.",
+       "O manual do transmissor não diz se a entrada é NA ou NF nem se pede resistor: ligue só contato seco e teste na bancada."],
+      ["Câmera IP Hikvision, para o vínculo nativo","Transmissor DS-PM1-I1-WB, se as câmeras forem de outra marca"],
       ["Aqui a solução nativa é melhor que a improvisada. Vale considerar câmera da mesma marca do painel."]);
     if(dvrSemAlarme) return R("acess","Precisa do Multi-box",
       ["O gravador instalado não tem entrada nem saída de alarme embutida.",
@@ -154,12 +155,13 @@ function refAvaliar(objId, T){
       ["Não há eletrificador instalado."],["Eletrificador com saída de contato seco"],[]);
     if(semCentral) return R("troca","Precisa de central",
       ["O eletrificador precisa de uma zona para acionar."],["Central com zona com fio"],[]);
-    if(centralSemFio) return R("nao","O AX PRO não recebe contato seco",
+    if(centralSemFio) return R("acess","Dá com o transmissor sem fio DS-PM1-I1-WB",
       ["A central é sem fio e não tem borne de zona para o contato do eletrificador.",
-       "Seria preciso um módulo transmissor sem fio com entrada de contato — confirme disponibilidade antes de vender.",
+       "Ligue a saída de disparo do eletrificador (contato seco) na entrada de zona do transmissor DS-PM1-I1-WB. Ele manda o disparo sem fio para o AX PRO, que trata como zona. A ligação está em Ligar dois aparelhos.",
+       "O transmissor é de 433 MHz: confira se a central é da mesma frequência. A ficha dá até 1300 m em campo aberto e 3 pilhas CR123.",
        "Em muitos casos sai mais barato e confiável usar uma central com fio para o perímetro e deixar o AX PRO na área interna."],
-      ["Módulo transmissor sem fio com entrada de contato"],
-      ["Não force a integração se o módulo não existir para a sua região."]);
+      ["Transmissor sem fio DS-PM1-I1-WB"],
+      ["O manual do transmissor não diz se a entrada é NA ou NF nem se pede resistor: ligue só contato seco e teste na bancada antes de vender."]);
     if(T.cerca==="nao_sei") return R("acess","Confirme se a saída é contato seco",
       ["Antes de ligar, confirme no manual do eletrificador que a saída de disparo é contato seco.",
        "O manual do ECR-18 é explícito: nunca ligar saída com nível de tensão nas zonas da central — isso danifica a zona.",
@@ -185,9 +187,11 @@ function refAvaliar(objId, T){
        "Se o painel também for Hikvision, os dois convivem no mesmo Hik-Connect, mas isso é convivência de aplicativo, não vínculo elétrico de zona.",
        "Para gerar zona de verdade a partir da violação, seria preciso um módulo com entrada de contato compatível com o painel."],
       ["Módulo com entrada de contato, se disponível"],[]);
-    if(centralSemFio) return R("nao","O AX PRO não tem borne de zona",
-      ["Mesmo com vídeo porteiro que tenha a saída, não há onde ligar o contato no painel."],
-      ["Módulo transmissor sem fio com entrada de contato"],[]);
+    if(centralSemFio) return R("acess","Precisa do transmissor sem fio DS-PM1-I1-WB",
+      ["O painel não tem borne de zona. Se o vídeo porteiro tiver a saída de violação, ligue essa saída na entrada de zona do transmissor DS-PM1-I1-WB, que manda o aviso sem fio para o AX PRO.",
+       "Confirme antes que a saída do vídeo porteiro é contato seco."],
+      ["Transmissor sem fio DS-PM1-I1-WB"],
+      ["O manual do transmissor não diz se a entrada é NA ou NF nem se pede resistor: teste na bancada."]);
     if(T.vp==="analog") return R("acess","Confirme se este modelo tem a saída",
       ["A saída DVR/Alarme é confirmada no Intelbras IV 7010 HS, HF e HF HD. Não é recurso de todo vídeo porteiro.",
        "Procure no módulo externo por uma saída identificada como DVR/Alarme e por um conjunto de chaves de configuração.",
@@ -281,10 +285,12 @@ function refAvaliar(objId, T){
        "Ligue o contato do relé em paralelo com a botoeira do automatizador."],
       ["Relé de 12 V com bobina de baixo consumo"],
       ["Confirme o consumo da bobina antes de comprar o relé."]);
-    if(centralSemFio) return R("acess","Precisa de módulo de saída sem fio",
-      ["O AX PRO não tem régua de PGM. A automação é feita por módulo de saída sem fio, com regra criada no aplicativo.",
-       "Confirme a disponibilidade do módulo na sua região antes de vender."],
-      ["Módulo de saída sem fio da linha AX PRO","Relé, conforme a carga"],[]);
+    if(centralSemFio) return R("acess","Precisa do relé sem fio DS-PM1-O1L-WB",
+      ["O AX PRO não tem régua de PGM. A automação é feita pelo relé sem fio DS-PM1-O1L-WB, com regra criada no aplicativo.",
+       "Pela ficha da Hikvision: 1 contato NO/NC de até 36 Vcc e 5 A, alimentado com 7 a 24 Vcc, 433 MHz. Use modo pulso e ligue o contato em paralelo com a botoeira do automatizador.",
+       "A ligação com a central do portão está em Ligar dois aparelhos."],
+      ["Relé sem fio DS-PM1-O1L-WB","Fonte de 7 a 24 Vcc para o relé"],
+      ["O relé e a central têm que ser da mesma frequência (433 MHz)."]);
     return R("acess","Dá pela PGM, com relé",
       ["Programe uma PGM da central para acionamento remoto.",
        "Na Intelbras AMT, o comando é ENTER + 50 + número da PGM + modo + evento + ENTER. Use modo de pulso para portão.",
