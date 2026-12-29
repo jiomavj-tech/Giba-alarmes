@@ -7433,7 +7433,8 @@ function render(){
           <span class="linhat">${esc(it.nome)}</span>
           <span class="linhaq">${it.qtd} × R$ <input class="search orcpr" data-orcpr="${i}" value="${it.preco?nf(it.preco,2):""}" placeholder="preço" inputmode="decimal" aria-label="Preço de ${esc(it.nome)}" autocomplete="off"></span>
           <button class="mini" data-orcmenos="${i}">−</button><button class="mini" data-orcmais="${i}">+</button>
-          <button class="del" data-orcdel="${i}">remover</button></div>`).join(""):'<p class="empty">Nenhum item ainda.</p>'}
+          <button class="del" data-orcdel="${i}">remover</button>
+          ${it.preco&&!PRECOS.itens.some(x=>orcNorm(x.nome)===orcNorm(it.nome))?`<button class="chip cbtn" data-orcguarda="${i}">Guardar em Meus preços</button>`:""}</div>`).join(""):'<p class="empty">Nenhum item ainda.</p>'}
         <h2>Mão de obra</h2>
         ${sld("Horas","ORC.horas",ORC.horas||0,"h",[0,80],1)}
         <p class="leg">Valor da hora: R$ ${nf(PRECOS.horaValor||0,2)} — ajuste em Meus preços</p>
@@ -10102,6 +10103,14 @@ document.addEventListener("click",e=>{
   const dias=parseInt(String(v&&v.value||"").replace(/\D/g,""),10);
   PRECOS.validade=dias>0&&dias<1000?dias:0; PRECOS.pagamento=String(pg&&pg.value||"").trim().slice(0,200);
   salvarPRECOS(); el.textContent="Salvo ✓";
+});
+
+// Preço digitado numa linha do orçamento pode ir para Meus preços, para a próxima vez.
+document.addEventListener("click",e=>{
+  const el=e.target.closest("[data-orcguarda]"); if(!el) return;
+  const it=S.orcItens[+el.dataset.orcguarda]; if(!it||!it.preco) return;
+  if(!PRECOS.itens.some(x=>orcNorm(x.nome)===orcNorm(it.nome))){ PRECOS.itens.push({nome:it.nome,preco:it.preco}); salvarPRECOS(); }
+  render();
 });
 // ══════ RELATÓRIO DE ENTREGA EM PDF (MODELO RELATÓRIO 01) ══════
 // Capa com foto, seções numeradas, tabelas, fotos em grade e termo de entrega com a assinatura.

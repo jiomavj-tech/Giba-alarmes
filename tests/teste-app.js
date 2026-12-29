@@ -428,6 +428,8 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
       ok(a2("Câmera IP").qtd === 2 && a2("HD 2 TB").preco === 690 && it2.length === it.length, "Orçamento: levar o mesmo projeto de novo não dobra e guarda o preço digitado"); }
     const inp = d.querySelector('[data-orcpr="0"]'); inp.value = "1.290,50"; inp.dispatchEvent(new w.Event("change", { bubbles: true }));
     ok(Math.abs(w.eval("S.orcItens[0].preco") - 1290.5) < 0.001 && w.eval('lsGet("orc_rascunho")[0].preco') === 1290.5, "Orçamento: preço digitado na linha com vírgula");
+    { const nome = w.eval("S.orcItens[0].nome"); clicar(w, d.querySelector('[data-orcguarda="0"]'));
+      ok(w.eval('lsGet("precos").itens').some(x => x.nome === nome && Math.abs(x.preco - 1290.5) < 0.001) && !d.querySelector('[data-orcguarda="0"]'), "Orçamento: guardar o preço da linha em Meus preços"); }
     w.eval('S.hvp=hvpNovo();'); w.location.hash = "#mod=hvp:home"; w.eval("abrirAtalho();render();"); clicar(w, d.querySelector('[data-orcmat="hvp"]'));
     w.eval('S.axp=axpNovo();'); w.location.hash = "#mod=axp:home"; w.eval("abrirAtalho();render();"); clicar(w, d.querySelector('[data-orcmat="axp"]'));
     const n2 = w.eval("S.orcItens.map(x=>x.nome)");

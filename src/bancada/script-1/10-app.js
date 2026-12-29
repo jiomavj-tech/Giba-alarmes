@@ -833,7 +833,8 @@ function render(){
           <span class="linhat">${esc(it.nome)}</span>
           <span class="linhaq">${it.qtd} × R$ <input class="search orcpr" data-orcpr="${i}" value="${it.preco?nf(it.preco,2):""}" placeholder="preço" inputmode="decimal" aria-label="Preço de ${esc(it.nome)}" autocomplete="off"></span>
           <button class="mini" data-orcmenos="${i}">−</button><button class="mini" data-orcmais="${i}">+</button>
-          <button class="del" data-orcdel="${i}">remover</button></div>`).join(""):'<p class="empty">Nenhum item ainda.</p>'}
+          <button class="del" data-orcdel="${i}">remover</button>
+          ${it.preco&&!PRECOS.itens.some(x=>orcNorm(x.nome)===orcNorm(it.nome))?`<button class="chip cbtn" data-orcguarda="${i}">Guardar em Meus preços</button>`:""}</div>`).join(""):'<p class="empty">Nenhum item ainda.</p>'}
         <h2>Mão de obra</h2>
         ${sld("Horas","ORC.horas",ORC.horas||0,"h",[0,80],1)}
         <p class="leg">Valor da hora: R$ ${nf(PRECOS.horaValor||0,2)} — ajuste em Meus preços</p>
