@@ -14,7 +14,7 @@ const HVP_FONTES={
  N:"Manual do módulo externo villa V2.2.65 (Hikvision, 13/03/2025), exemplo DS-KV6113-WPE1"
 };
 const HVP_EXTERNOS=[
- {id:"kv6113", nome:"DS-KV6113-WPE1(C)", rele:{v:30,i:2},
+ {id:"kv6113", nome:"DS-KV6113-WPE1(C)", rele:{v:30,i:2}, wifi:true,
   d:"Villa, 1 botão, PoE ou 12 Vdc, leitor de cartão (até 10.000 cartões e 2.000 pessoas), 1 relé (NO, NC, COM) de até 30 Vcc e 2 A. O manual novo fala em cartão M1 (Mifare).", f:"D · N 6.7.14"},
  {id:"kb8113", nome:"Campainha DS-KB8113-IME1", rele:null,
   cartao:false,

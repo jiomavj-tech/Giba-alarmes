@@ -250,6 +250,14 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
   ok(w.eval('!!hvpIPs(S.hvp).externo2') && ipAntes === ipDepois, "Porteiro IP: segundo módulo ganha IP sem mudar os outros");
   ok(w.eval('hvpPassos(S.hvp).some(g=>/Segundo módulo externo \\(Garagem\\)/.test(g.t))') && w.eval('hvpMateriais(S.hvp)[0].startsWith("2 módulos externos")'), "Porteiro IP: roteiro e material do segundo módulo");
   w.eval('S.hvp.ext2=false;');
+  { const antes = w.eval('JSON.stringify(hvpIPs(S.hvp).monitores.map(m=>m.ip))+hvpIPs(S.hvp).externo');
+    clicar(w, d.querySelector('[data-hvt="wifi"]'));
+    const I = w.eval('hvpIPs(S.hvp)'), todos = [I.externo, ...I.monitores.map(m => m.ip), ...I.cams.map(c => c.ip), I.externoWifi, ...I.monitores.map(m => m.ipWifi)];
+    ok(w.eval('JSON.stringify(hvpIPs(S.hvp).monitores.map(m=>m.ip))+hvpIPs(S.hvp).externo') === antes && I.externoWifi && I.monitores.every(m => m.ipWifi) && new Set(todos).size === todos.length,
+      "Porteiro IP: Wi-Fi dá um IP a mais por aparelho, sem repetir nem mudar os do cabo");
+    w.__imprimiu = 0; clicar(w, d.querySelector('[data-hvp]'));
+    ok(d.getElementById("lig-print").textContent.includes("IP do Wi-Fi") && d.getElementById("lig-print").textContent.includes(I.monitores[0].ipWifi), "Porteiro IP: PDF com coluna do IP do Wi-Fi");
+    clicar(w, d.querySelector('[data-hvt="wifi"]')); }
   { clicar(w, d.querySelector('[data-hvmon="kh6110"]'));
     const tx = w.eval('JSON.stringify(hvpPassos(S.hvp))+JSON.stringify(hvpMateriais(S.hvp))+JSON.stringify(orcItensHvp(S.hvp))');
     ok(w.eval('S.hvp.monModelo') === "kh6110" && tx.includes("DS-KH6110-WE1") && !tx.includes("NO1/COM1") && tx.includes("até 4 W cada") && tx.includes("AIN1 campainha") && !tx.includes("75 × 75 × 50"),
