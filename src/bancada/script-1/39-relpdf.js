@@ -44,6 +44,7 @@ function relPdfHTML(r,fotos){
   const corpo=[
     sec("Identificação",tab(["Item","Dados"],[["Cliente",r.cliente||"—"],["Endereço",r.endereco||"—"],["Data da entrega",dt],["Empresa","Giba Soluções · (48) 98476-2698"]])),
     inst.length?sec("Sistema instalado",tab(["Qtd.","Item","Situação"],inst)):"",
+    relRedePdf(r,tab,sec),
     sec("Testes e conferências na entrega",test.length?tab(["Item","Situação"],test):"<p>—</p>"),
     sec("Registro fotográfico",(fotos||[]).length?"<div class='rg-grade'>"+fotos.map((f,i)=>"<figure><img alt='' src='"+f.src+"'><figcaption>Foto "+(i+1)+(f.leg?" · "+h(f.leg):"")+"</figcaption></figure>").join("")+"</div>":"<p>Sem fotos neste relatório.</p>"),
     sec("Termo de entrega","<p>Declaro que recebi o sistema descrito neste relatório funcionando, depois dos testes feitos na minha presença, e que fui orientado sobre o uso e os cuidados com o equipamento.</p>"+
@@ -67,7 +68,7 @@ document.addEventListener("click",e=>{
   const el=e.target.closest("[data-relpdf],[data-relpdfsalvo],[data-rfcapa],[data-rftira]"); if(!el) return;
   const d=el.dataset;
   if(d.relpdf){ syncRELF(); const ex=(RELF.extras||"").split("\n").map(l=>l.trim()).filter(Boolean).map(l=>({item:l,ok:true}));
-    relImprimir({cliente:RELF.cliente,endereco:RELF.endereco,data:new Date().toISOString().slice(0,10),checklist:[...RELF.checklist,...ex],assinatura:RELF.assinaturaData},RFOTOS); return; }
+    relImprimir({cliente:RELF.cliente,endereco:RELF.endereco,data:new Date().toISOString().slice(0,10),checklist:[...RELF.checklist,...ex],assinatura:RELF.assinaturaData,rede:RELF.rede,redeGw:RELF.redeGw},RFOTOS); return; }
   if(d.relpdfsalvo){ const r=RELAT.find(x=>x.id===d.relpdfsalvo); if(r) relImprimir(r,[]); return; }
   syncRELF();
   if(d.rfcapa!==undefined) RFOTOS.forEach((f,k)=>f.capa=k===+d.rfcapa);

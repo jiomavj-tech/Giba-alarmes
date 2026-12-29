@@ -70,6 +70,7 @@ function syncRELF(){
   const g=id=>{const e=$(id); return (e&&e.value!==undefined)?e.value:undefined;};
   const c=g("rl_cliente"), en=g("rl_endereco"), ex=g("rl_extras");
   if(c!==undefined)RELF.cliente=c; if(en!==undefined)RELF.endereco=en; if(ex!==undefined)RELF.extras=ex;
+  relRedeSync();
 }
 function scrollSeMudou(){
   const k=S.mod+":"+S.tela+":"+(S.pInt||"")+":"+(S.f?S.f.id:"")+":"+(S.inst?S.inst.id:"")+":"+(S.aula?S.aula.id:"")+":"+(S.catAula?S.catAula.id:"");
@@ -121,7 +122,7 @@ let cdEcoTmp=0;
 const ORC={horas:0,margem:0};
 let LOTE=[{nome:"Câmera 1",d:20,i:210,b:4},{nome:"Câmera 2",d:35,i:210,b:4}];
 let EQF={id:null,cat:"sensor",lig:"Com fio",fam:"",nome:"",marca:"",specsTxt:"",comoTxt:"",avisosTxt:"",fonte:""};
-let RELF={cliente:"",endereco:"",checklist:CHECKLIST_PADRAO.map(t=>({item:t,ok:false})),extras:"",assinaturaData:null};
+let RELF={cliente:"",endereco:"",checklist:CHECKLIST_PADRAO.map(t=>({item:t,ok:false})),extras:"",assinaturaData:null,rede:[],redeGw:""};
 
 function leds(a,b,c,d,txt){
   [["L1",a],["L2",b],["L3",c],["L4",d]].forEach(([i,v])=>{
@@ -900,6 +901,7 @@ function render(){
         <h2>Outros itens conferidos</h2>
         <p class="leg">Um por linha — entram já marcados</p>
         <textarea class="ta" id="rl_extras" rows="3" placeholder="Ex.: RSSI de todos os sensores acima de 66">${esc(RELF.extras||"")}</textarea>
+        ${relRedeFormHTML()}
         <div class="block"><div class="block-t">Assinatura do cliente</div>
           <canvas id="sigpad" width="300" height="150" style="width:100%;height:150px;background:#fff;border-radius:8px;touch-action:none;display:block"></canvas>
           <button class="btn" data-sigclear="1" style="margin-top:8px">Limpar assinatura</button></div>
@@ -916,6 +918,7 @@ function render(){
         <h3>${esc(r.cliente)}</h3><div class="cap">${esc(r.endereco||"")}</div></div>
         <div class="block"><div class="block-t">Checklist</div>
           ${r.checklist.map(c=>`<div class="step"><span class="step-n">${c.ok?"✓":"—"}</span><span>${esc(c.item)}</span></div>`).join("")}</div>
+        ${relRedeLimpa(r.rede).length?`<div class="block"><div class="block-t">Endereços na rede</div>${relRedeLimpa(r.rede).map(x=>`<div class="step"><span>${esc(x.ap)}: ${esc(x.cabo||"—")}${x.wifi?" · Wi-Fi "+esc(x.wifi):""}</span></div>`).join("")}${r.redeGw?`<div class="step"><span>Gateway: ${esc(r.redeGw)}</span></div>`:""}</div>`:""}
         ${r.assinatura?`<div class="block"><div class="block-t">Assinatura</div>
           <img src="${r.assinatura}" style="max-width:100%;background:#fff;border-radius:8px;padding:6px"></div>`:""}
         <h2>Agendar retorno</h2>
@@ -2073,14 +2076,14 @@ document.addEventListener("click",e=>{
   else if(d.pradd){const nome=($("pr_nome").value||"").trim(); const preco=numBR($("pr_preco").value);
     if(nome){PRECOS.itens.push({nome,preco}); salvarPRECOS();}}
   else if(d.prdel){PRECOS.itens.splice(+d.prdel,1); salvarPRECOS();}
-  else if(d.relnovo){RFOTOS=[];RELF={cliente:"",endereco:"",checklist:CHECKLIST_PADRAO.map(t=>({item:t,ok:false})),extras:"",assinaturaData:null};
+  else if(d.relnovo){RFOTOS=[];RELF={cliente:"",endereco:"",checklist:CHECKLIST_PADRAO.map(t=>({item:t,ok:false})),extras:"",assinaturaData:null,rede:[],redeGw:""};
     S.mod="eu";S.tela="relForm";}
   else if(d.relchk){syncRELF(); RELF.checklist[+d.relchk].ok=!RELF.checklist[+d.relchk].ok;}
   else if(d.relgerar){
     syncRELF();
     const extras=(RELF.extras||"").split("\n").map(l=>l.trim()).filter(Boolean).map(l=>({item:l,ok:true}));
     const rel={id:uid(),cliente:RELF.cliente||"(sem nome)",endereco:RELF.endereco||"",data:new Date().toISOString().slice(0,10),
-      checklist:[...RELF.checklist,...extras],assinatura:RELF.assinaturaData||null,criado:Date.now()};
+      checklist:[...RELF.checklist,...extras],assinatura:RELF.assinaturaData||null,rede:relRedeLimpa(RELF.rede),redeGw:String(RELF.redeGw||"").slice(0,40),criado:Date.now()};
     RELAT.push(rel); salvarRELAT();
     baixar("relatorio-"+String(rel.cliente||"cliente").replace(/[^a-z0-9]+/gi,"-").toLowerCase()+".html", gerarHTMLRelatorio(rel), "text/html;charset=utf-8");
     S.mod="eu";S.tela="relLista";

@@ -129,7 +129,8 @@ document.addEventListener("click",e=>{
   const el=e.target.closest("[data-relproj]"); if(!el) return;
   const R=relItensProjeto(el.dataset.relproj);
   if(typeof RFOTOS!=="undefined") RFOTOS=[];
-  RELF={cliente:R.P.cliente||"",endereco:R.P.endereco||"",checklist:R.itens.map(t=>({item:t,ok:false})),extras:"",assinaturaData:null};
+  const RD=relRedeDoProjeto(el.dataset.relproj,R.P);
+  RELF={cliente:R.P.cliente||"",endereco:R.P.endereco||"",checklist:R.itens.map(t=>({item:t,ok:false})),extras:"",assinaturaData:null,rede:RD.rede,redeGw:RD.gw};
   S.mod="eu"; S.tela="relForm"; render();
 });
 
