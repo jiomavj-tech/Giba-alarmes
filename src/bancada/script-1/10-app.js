@@ -2077,7 +2077,7 @@ document.addEventListener("click",e=>{
   else if(d.lembrete){const [dias,cliente]=d.lembrete.split("|");
     baixar("lembrete.ics", gerarICS("Retorno técnico — "+cliente, +dias, "Gerado pelo Giba Alarmes"), "text/calendar;charset=utf-8");}
   else if(d.bkexport){
-    const pacote={versao:1,exportadoEm:new Date().toISOString(),equip:EQ,projetos:PROJ,precos:PRECOS,relatorios:RELAT,ligTestes:lsGet("lig_testes",{}),porteiros:hvpLista(),alarmesAxpro:axpLista(),cameras:cipLista()};
+    const pacote={versao:1,exportadoEm:new Date().toISOString(),equip:EQ,projetos:PROJ,precos:PRECOS,relatorios:RELAT,ligTestes:lsGet("lig_testes",{}),porteiros:hvpLista(),alarmesAxpro:axpLista(),cameras:cipLista(),orcamento:{itens:S.orcItens,cliente:lsGet("orc_cliente","")||""}};
     baixar("bancada-backup-"+new Date().toISOString().slice(0,10)+".json", JSON.stringify(pacote,null,2), "application/json");
   }
   else if(d.bkimport){
@@ -2106,6 +2106,10 @@ document.addEventListener("click",e=>{
           if(p.porteiros!=null) lsSet("hvp_lista",soObj(p.porteiros,"monitores"));
           if(p.alarmesAxpro!=null) lsSet("axp_lista",soObj(p.alarmesAxpro,"zonas"));
           if(p.cameras!=null) lsSet("cip_lista",soObj(p.cameras,"cams"));
+          if(ehObj(p.orcamento)){
+            S.orcItens=(Array.isArray(p.orcamento.itens)?p.orcamento.itens:[]).filter(ehObj).slice(0,300).map(x=>({nome:String(x.nome||"").slice(0,200),
+              preco:Math.max(0,+x.preco||0), qtd:Math.max(1,Math.min(100000,Math.round(+x.qtd||1)))})).filter(x=>x.nome);
+            lsSet("orc_rascunho",S.orcItens); lsSet("orc_cliente",String(p.orcamento.cliente||"").slice(0,200));}
           alert("Importado.");render();
         }catch(e){alert("Arquivo inválido.");}
       };
