@@ -101,9 +101,23 @@ function cipPassos(P){
     {o:"Obra",p:"Use HD próprio para gravação contínua (linha de vigilância). Anote as senhas à mão na folha, não neste app.",sug:true},
     {o:"Celular do cliente",p:"Na entrega, abra cada câmera no Hik-Connect do cliente, no 4G, e reproduza um trecho gravado.",sug:true}
   ]);
+  const HP="manual do Hik-Partner Pro (Hikvision, 2023)";
+  sec("Gravador, pelo celular (Hik-Partner Pro)",[
+    {o:"Obra",p:"Ligue o gravador e as câmeras na rede do cliente e ponha o celular no Wi-Fi dessa mesma rede. Assim que você entra no Hik-Partner Pro, ele procura sozinho os aparelhos da rede (SADP).",f:HP+" 6.1"},
+    {o:"Hik-Partner Pro",p:"Abre uma janela com os aparelhos não ativados. No gravador, toque em Activate. Crie a senha e o código de verificação (Set as Default Password and Verification Code usa os mesmos para os próximos) e toque em Next.",f:HP+" 6.2"},
+    {o:"Device Initialization",p:"O app faz sozinho: ativa o gravador, ativa e adiciona as câmeras (no gravador com PoE as portas PoE já entram sozinhas), liga o DHCP e testa a rede, procura firmware novo, acerta a hora pelo celular e formata HD novo. HD com gravação não é apagado.",f:HP+" 6.2"},
+    {o:"Add Channel",p:"Câmera fora das portas PoE: toque em Auto Add para adicionar todas as não ativadas, ou em Manually Select, marque as câmeras e toque em Confirm. O app fixa o IP de cada câmera e liga a detecção de movimento.",f:HP+" 6.5"},
+    {o:"Sort Channels",p:"Se aparecer, arraste os canais para a ordem que o cliente vai ver (por exemplo, Frente no canal 1). Só alguns gravadores têm essa tela.",f:HP+" 6.6"},
+    {o:"Hik-Partner Pro, aba Site",p:"Toque em Complete, depois em Add to Hik-Connect, marque o gravador e toque em OK. Ele entra no site do cliente.",f:HP+" 6.10",prov:"ordem das telas depois do Complete"},
+    {o:"Hik-Partner Pro, dentro do site",p:"Entrega: Hand Over Site → Hand Over by Transferring → marque as permissões que você mantém (Live View, Playback, Configuration) → Next → QR code ou telefone/e-mail. O cliente aceita no Hik-Connect 5.2.3 ou mais novo.",f:HP+" 5.8"},
+    {o:"Obra",p:"Ping alto (acima de 200 ms no SADP do app) faz falhar o ao vivo e a reprodução: confira cabo e switch antes de culpar o gravador.",f:HP+" 6.1"}
+  ]);
   return G;
 }
-function cipFonteTxt(it){ return it.f?"fonte "+it.f+(it.sug2?" · "+it.sug2+": sugestão da Giba":""):(it.sug?"sugestão da Giba":""); }
+function cipFonteTxt(it){
+  const b=it.f?"fonte "+it.f+(it.sug2?" · "+it.sug2+": sugestão da Giba":""):(it.sug?"sugestão da Giba":"");
+  return b+(it.prov?(b?" · ":"")+it.prov+": provável, confira na tela":"");
+}
 function cipFolha(P){
   const C=cipContas(P), passos=cipPassos(P);
   return `<h1>Projeto de câmeras IP Hikvision${P.cliente?" · "+esc(P.cliente):""}</h1>

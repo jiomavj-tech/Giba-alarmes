@@ -347,6 +347,9 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
     ok(w.eval('axpFonteTxt({f:"U 5.1.1",prov:"desenho do ícone"})').includes("provável, confira na tela"), "AX PRO: nome não confirmado aparece como provável"); }
   { const h = w.eval('textoEmPassos("1. Evite metal. 2. Evite o chão. 3. Vertical.")'), q = w.eval('textoEmPassos("Pergunta 1: por quê? Resposta: veja. Pergunta 2: e agora? Resposta: troque.")');
     ok((h.match(/<li>/g) || []).length === 3 && h.includes("<li>Evite metal.</li>") && (q.match(/<p /g) || []).length === 4 && q.includes("<b>Resposta:</b>"), "Texto do manual corrido vira lista numerada e perguntas separadas"); }
+  { const ps = w.eval('cipPassos(cipNovo())'), sc = ps.find(s => s.t === "Gravador, pelo celular (Hik-Partner Pro)");
+    ok(sc && JSON.stringify(sc).includes("Auto Add") && JSON.stringify(sc).includes("Hand Over by Transferring"), "Câmeras IP: gravador pelo celular com Activate, Auto Add e entrega");
+    ok(w.eval('cipFonteTxt({f:"x",prov:"ordem"})').includes("provável, confira na tela"), "Câmeras IP: nome não confirmado aparece como provável"); }
   ok(w.eval('axpPassos(S.axp)[0].t').startsWith("Na visita") && w.eval('cipPassos(cipNovo())[0].t').startsWith("Na visita"), "AX PRO e câmeras: roteiro começa pelas perguntas da visita");
 
   // ── Projeto de câmeras IP (Hikvision) ──
