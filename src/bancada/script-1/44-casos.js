@@ -7,13 +7,13 @@ function casosDados(){ return [
   sint:"Na casa do cliente os aparelhos chamam e abrem entre si, mas o app do celular fica desconectado e nada sai para a internet.",
   causa:"Os IPs fixos foram postos na faixa da bancada. No cliente, o roteador é de outra faixa, então o gateway e o DNS gravados não existem ali.",
   passos:[
-   {p:"Descubra o IP do roteador do cliente: com o celular no Wi-Fi da casa, veja o roteador (gateway) nos detalhes da rede. Roteador de operadora muitas vezes usa outra faixa, como 192.168.15.x.",sug:true},
-   {p:"No roteador, veja a faixa do DHCP. Se os finais que você usou ficam fora dela, mantenha os finais e troque só a faixa. Se caem dentro, use finais altos, acima de 200, fora do DHCP.",sug:true},
-   {p:"Monitores: troque IP, máscara, gateway e DNS pela própria tela (Configurações → Configuração → Rede).",f:"G 1.2.1 · G 1.3"},
-   {p:"Módulo externo e ponto de acesso: pelo notebook na rede do cliente, com o SADP ou o iVMS-4200, ou pelo navegador. Depois de mudar a rede de um aparelho, adicione-o de novo na lista de dispositivos do iVMS-4200.",f:"N 4.3.1"},
-   {p:"Refaça os vínculos: no módulo externo, o Main Station IP é o IP do monitor principal; na extensão, o IP do principal. Se o módulo passou para o cabo, use o IP do cabo.",f:"N 5.5 · N 6.7.15 · G 2.4.3"},
-   {p:"Teste a chamada, a abertura e o Hik-Connect com o celular no 4G, fora do Wi-Fi da casa.",sug:true},
-   {p:"Atalho no app: no projeto de vídeo porteiro, troque a faixa da rede e o app refaz o plano de IP, com cabo e Wi-Fi.",sug:true},
+   {o:"Celular no Wi-Fi do cliente",p:"Descubra o IP do roteador do cliente: com o celular no Wi-Fi da casa, veja o roteador (gateway) nos detalhes da rede. Roteador de operadora muitas vezes usa outra faixa, como 192.168.15.x.",sug:true},
+   {o:"Página do roteador",p:"No roteador, veja a faixa do DHCP. Se os finais que você usou ficam fora dela, mantenha os finais e troque só a faixa. Se caem dentro, use finais altos, acima de 200, fora do DHCP.",sug:true},
+   {o:"Tela de cada monitor",p:"Monitores: troque IP, máscara, gateway e DNS pela própria tela (Configurações → Configuração → Rede).",f:"G 1.2.1 · G 1.3"},
+   {o:"SADP ou navegador",p:"Módulo externo e ponto de acesso: pelo notebook na rede do cliente, com o SADP ou o iVMS-4200, ou pelo navegador. Depois de mudar a rede de um aparelho, adicione-o de novo na lista de dispositivos do iVMS-4200.",f:"N 4.3.1"},
+   {o:"Navegador do módulo e tela da extensão",p:"Refaça os vínculos (no firmware novo: Intercom → Video Intercom Network → Main Station IP → Save): no módulo externo, o Main Station IP é o IP do monitor principal; na extensão, o IP do principal. Se o módulo passou para o cabo, use o IP do cabo.",f:"N 5.5 · N 6.7.15 · G 2.4.3"},
+   {o:"Celular no 4G",p:"Teste a chamada, a abertura e o Hik-Connect com o celular no 4G, fora do Wi-Fi da casa.",sug:true},
+   {o:"Este app",p:"Atalho no app: no projeto de vídeo porteiro, troque a faixa da rede e o app refaz o plano de IP, com cabo e Wi-Fi.",sug:true},
    {p:"Ponto de acesso de teto (como o DS-3WAP622G-SI) é para dentro de casa. Para fora, caixa de proteção ou um modelo para área externa; confira na ficha do modelo. Outra saída é cabo com switch PoE alimentando o ponto de acesso e o módulo.",sug:true}
   ], go:"hvp:home", goT:"Abrir o projeto de vídeo porteiro"},
  {id:"fechadura", t:"Fechadura eletromecânica pelo relé do módulo externo",
@@ -31,8 +31,8 @@ function casosDados(){ return [
   sint:"Ao recusar a chamada no monitor, o módulo lá fora segue tocando por perto de um minuto. Atendendo, para na hora.",
   causa:"Não é defeito: o módulo toca até acabar o tempo de toque configurado nele.",
   passos:[
-   {p:"O manual dá o tempo máximo de toque de 15 a 60 segundos, mudado pela configuração remota (iVMS-4200).",f:"N 7.5.1"},
-   {p:"No navegador do módulo: Intercom → Prioridade de chamada, tempo de toque de cada tipo de chamada.",f:"N 6.7.15"},
+   {o:"iVMS-4200",p:"O manual dá o tempo máximo de toque de 15 a 60 segundos, mudado pela configuração remota (iVMS-4200).",f:"N 7.5.1"},
+   {o:"Navegador do módulo",p:"Intercom → Call Priority (Prioridade de chamada): marque cada tipo de chamada e ajuste o Ring Duration dele; clique em Save.",f:"N 6.7.15"},
    {p:"Para tocar menos depois de recusar, diminua o tempo de toque. Avise o cliente na entrega, para ele não achar que é defeito.",sug:true},
    {p:"Na mesma bancada: a extensão só registra com a senha que o principal pede escrita igualzinha (maiúscula e minúscula contam), e a extensão nova sai com IP de fábrica, que deve ser trocado antes de registrar.",sug:true}
   ], go:"hvp:home", goT:"Abrir o projeto de vídeo porteiro"}
@@ -79,7 +79,7 @@ function renderCasos(v,b){
     <div class="block"><div class="block-t">O que aparece</div><p class="porque">${esc(c.sint)}</p></div>
     <div class="block"><div class="block-t">Por quê</div><p class="porque">${esc(c.causa)}</p></div>
     <h2>O que fazer</h2>
-    ${c.passos.map((it,i)=>`<p class="porque">${i+1}. ${esc(it.p)} <span style="color:var(--muted,#8992A0);font-size:13px">(${esc(casosFonteTxt(it))})</span></p>`).join("")}
+    ${c.passos.map((it,i)=>`<p class="porque"><b>${i+1}.</b> ${it.o?`<b>${esc(it.o)}:</b> `:""}${esc(it.p)} <span style="color:var(--muted,#8992A0);font-size:13px">(${esc(casosFonteTxt(it))})</span></p>`).join("")}
     ${c.desenho?`<h2>Desenho do circuito</h2>${casosDesenhoSVG()}`:""}
     <button class="card" data-go="${esc(c.go)}"><span class="tag t-hik">›</span><span class="card-b"><span class="card-t">${esc(c.goT)}</span></span><span class="chev">›</span></button>`;
   b.innerHTML=`<button class="btn" data-go="casos:home">Casos</button><button class="btn" data-go="hikp:home">Hikvision</button>`;
