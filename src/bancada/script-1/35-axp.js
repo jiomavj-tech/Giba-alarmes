@@ -137,6 +137,13 @@ function axpAppPassos(P,sec){
     {o:"Configuração da zona",p:"Stay Arm Deactivation deixa a zona de fora quando o cliente arma em casa (Stay). Chime Zone Enabled liga o aviso de porta aberta (campainha), bom para contato magnético.",f:"U 5.1.1"},
     {o:"Configuração da zona",p:"Ligue Stay Arm Deactivation nos infravermelhos de dentro de casa e deixe as portas e janelas armando, para o cliente dormir com o alarme ligado.",sug:true}
   ]);
+  sec("No celular: comunicação e falhas",[
+    ...(P.wifi?[{o:CFG,p:"Network Settings → Wi-Fi: toque na rede do cliente para conectar.",f:"U 5.1.1"}]:[]),
+    ...(P.chip?[{o:CFG,p:"Network Settings → Cellular: escolha o SIM, ligue Cellular e preencha APN, usuário, senha e PIN da operadora, se ela pedir.",f:"U 5.1.1"},
+      {o:"Push Notifications",p:"Nunca coloque como destino de SMS ou ligação o número do chip que está dentro da central: dá cobrança fora do normal para o cliente.",f:"U 5.1.1"}]:[]),
+    {o:CFG,p:"System Settings: marque em Panel Fault Check o que a central deve vigiar (energia, bateria, rede, Wi-Fi, celular). Entregar tudo desmarcado é entregar uma central que não avisa quando para.",f:"U 5.1.1"},
+    {o:CFG,p:"ARC Settings → escolha a central de monitoramento e ligue → Push Notifications: marque os avisos (alarme de zona, tampa aberta, pânico, falta de energia e bateria) que vão para o celular.",f:"U 5.1.1",prov:"ordem das telas (o manual põe Push Notifications dentro de ARC Settings)"}
+  ]);
   sec("No celular: usuários, senha do teclado, tags e controles",[
     {o:CFG,p:"Entre em User Management e toque em Add. Escolha Lifetime (fixo), One-Time User (vence depois de usar ou em 24 h) ou Valid Time Period (com prazo).",f:"U 5.1.1",prov:"desenho do ícone"},
     {o:"User Management",p:"Em Keypad, crie a senha do teclado, de 4 a 6 números, e a senha de coação (Duress), que arma e desarma mas manda alarme de coação. Em Permission, marque as áreas que o usuário arma e desarma. Toque em Next e escolha quais avisos vão por mensagem ou ligação.",f:"U 5.1.1"},

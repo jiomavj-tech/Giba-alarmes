@@ -342,7 +342,7 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
     ok(ap && tx.includes("DS-PDMC-EG2-WB(B)") && tx.includes("43 mm") && tx.includes("DS-PDPC12P-EG2-WB(B)") && tx.includes("1,8 e 2,4 m") && ap.itens.some(i => i.f === "MC"), "AX PRO: aparelhos de referência com a ficha de cada sensor"); }
   { const ps = w.eval('axpPassos(Object.assign(axpNovo(),{cliente:"Casa X",lan:false,wifi:true,entrada:30,saida:40}))'), tt = ps.map(s => s.t), txt = JSON.stringify(ps);
     ok(tt.some(t => t.startsWith("No celular: criar o local")) && tt.includes("Central só no Wi-Fi (sem cabo)") && tt.some(t => t.startsWith("No celular: passar"))
-      && txt.includes("Delay Zone") && txt.includes("Follow Zone") && txt.includes("Entry Delay Time em 30 s") && txt.includes("Exit Delay Time em 40 s") && txt.includes("Casa X")
+      && txt.includes("Delay Zone") && txt.includes("Follow Zone") && txt.includes("Entry Delay Time em 30 s") && txt.includes("Exit Delay Time em 40 s") && txt.includes("Casa X") && txt.includes("Panel Fault Check") && txt.includes("Network Settings → Wi-Fi")
       && tt.indexOf("Entrega") === tt.length - 1, "AX PRO: passo a passo no celular com tipo de zona do app, tempos, Wi-Fi e entrega ao cliente");
     ok(w.eval('axpFonteTxt({f:"U 5.1.1",prov:"desenho do ícone"})').includes("provável, confira na tela"), "AX PRO: nome não confirmado aparece como provável"); }
   { const h = w.eval('textoEmPassos("1. Evite metal. 2. Evite o chão. 3. Vertical.")'), q = w.eval('textoEmPassos("Pergunta 1: por quê? Resposta: veja. Pergunta 2: e agora? Resposta: troque.")');

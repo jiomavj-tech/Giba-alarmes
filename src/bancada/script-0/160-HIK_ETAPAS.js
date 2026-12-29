@@ -106,7 +106,8 @@ const HIK_ETAPAS = [
   {t:"Nunca coloque o número do próprio SIM", d:"O manual avisa: não configure como destino o número do SIM que está dentro do painel, senão haverá cobrança anormal e o usuário vai arcar com ela."},
   {t:"Vídeo por e-mail exige câmera vinculada", d:"O e-mail de alarme só vem com vídeo anexado se a zona estiver vinculada a uma câmera de rede."},
   {t:"Monitoradora, quando houver", d:"O painel envia para ARC por SIA DC-09, com Contact ID e formato SIA. Ative o teste periódico para garantir que a conexão está viva, e configure o polling — se passar do tempo, o sistema reporta falha e aparece como offline."},
-  {t:"Detecção de interferência", d:"O painel detecta interferência de RF e envia mensagem quando ela atrapalha a comunicação. A sensibilidade dessa detecção é ajustável."}],
+  {t:"Detecção de interferência", d:"O painel detecta interferência de RF e envia mensagem quando ela atrapalha a comunicação. A sensibilidade dessa detecção é ajustável."},
+  {t:"Onde tocar no aplicativo", d:"Tela da central → ícone de configuração → System Settings: lá ficam Panel Fault Check e a lista de falhas ao armar. Wi-Fi: Network Settings → Wi-Fi. Chip: Network Settings → Cellular, escolha o SIM e ligue Cellular (APN e PIN na mesma tela). Monitoradora e avisos no celular: ARC Settings → escolha a ARC → Push Notifications."}],
  erros:[
   "Entregar com Panel Fault Check todo desmarcado: o painel cai e ninguém fica sabendo.",
   "Usar o número do próprio SIM do painel como destino de SMS e gerar conta para o cliente.",
