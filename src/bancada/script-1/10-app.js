@@ -859,7 +859,13 @@ function render(){
         <input class="search" id="pr_nome" placeholder="Ex.: Cabo UTP CAT5 (metro)">
         <div style="height:8px"></div>
         <input class="search" id="pr_preco" placeholder="Preço em R$" inputmode="decimal">
-        <button class="btn btn-p" data-pradd="1" style="width:100%;margin-top:8px">Adicionar</button>`;
+        <button class="btn btn-p" data-pradd="1" style="width:100%;margin-top:8px">Adicionar</button>
+        <h2>Condições no PDF do orçamento</h2>
+        <p class="leg">Em branco, o PDF sai com a linha para preencher à mão.</p>
+        <input class="search" id="pr_validade" placeholder="Validade em dias (ex.: 15)" inputmode="numeric" value="${esc(String(PRECOS.validade||""))}">
+        <div style="height:8px"></div>
+        <input class="search" id="pr_pagamento" placeholder="Forma de pagamento (ex.: 50% na aprovação e 50% na entrega)" value="${esc(PRECOS.pagamento||"")}">
+        <button class="btn btn-p" data-prcond="1" style="width:100%;margin-top:8px">Salvar condições</button>`;
       b.innerHTML=`<button class="btn" data-eu="orcamento">Voltar ao orçamento</button>`;
     }
 

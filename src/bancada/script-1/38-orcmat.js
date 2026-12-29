@@ -87,8 +87,8 @@ function orcFolha(){
       <tr><td colspan="3" style="padding:6pt 4pt;font-weight:bold;text-align:right">Total</td><td style="padding:6pt 4pt;font-weight:bold;text-align:right;white-space:nowrap">R$ ${nf(O.total,2)}</td></tr>
     </table>
     ${O.sem?`<p style="font-size:10pt">${O.sem} item(ns) com valor a combinar, fora do total.</p>`:""}
-    <p style="margin-top:16pt">Validade deste orçamento: ______ dias.</p>
-    <p>Forma de pagamento: ________________________________</p>
+    <p style="margin-top:16pt">Validade deste orçamento: ${PRECOS.validade?esc(String(PRECOS.validade))+" dias":"______ dias"}.</p>
+    <p>Forma de pagamento: ${PRECOS.pagamento?esc(PRECOS.pagamento):"________________________________"}</p>
     <div class="lp-foot">Giba Soluções · segurança eletrônica, automação e elétrica · (48) 98476-2698</div>`;
 }
 document.addEventListener("click",e=>{
@@ -123,4 +123,13 @@ document.addEventListener("click",e=>{
   const R=relItensProjeto(el.dataset.relproj);
   RELF={cliente:R.P.cliente||"",endereco:R.P.endereco||"",checklist:R.itens.map(t=>({item:t,ok:false})),extras:"",assinaturaData:null};
   S.mod="eu"; S.tela="relForm"; render();
+});
+
+// Condições padrão (validade e pagamento) guardadas em Meus preços.
+document.addEventListener("click",e=>{
+  const el=e.target.closest("[data-prcond]"); if(!el) return;
+  const v=document.getElementById("pr_validade"), pg=document.getElementById("pr_pagamento");
+  const dias=parseInt(String(v&&v.value||"").replace(/\D/g,""),10);
+  PRECOS.validade=dias>0&&dias<1000?dias:0; PRECOS.pagamento=String(pg&&pg.value||"").trim().slice(0,200);
+  salvarPRECOS(); el.textContent="Salvo ✓";
 });

@@ -410,6 +410,12 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
     const fo = d.getElementById("lig-print").textContent.replace(/\s+/g, " ");
     ok(w.__imprimiu === 1 && fo.includes("Cliente Teste") && fo.includes("R$ 115,00") && fo.includes("R$ 345,00") && fo.includes("Mão de obra (2 h)") && fo.includes("R$ 184,00")
       && fo.includes("R$ 529,00") && fo.includes("a combinar") && !/margem/i.test(fo), "Orçamento: PDF para o cliente com margem dentro do preço e sem mostrar margem");
+    w.location.hash = "#mod=eu:precos"; w.eval("abrirAtalho();render();");
+    d.getElementById("pr_validade").value = "15 dias"; d.getElementById("pr_pagamento").value = "50% na aprovação e 50% na entrega";
+    clicar(w, d.querySelector('[data-prcond]'));
+    const fo2 = w.eval("orcFolha()").replace(/\s+/g, " ");
+    ok(w.eval('lsGet("precos").validade') === 15 && fo2.includes("Validade deste orçamento: 15 dias") && fo2.includes("50% na aprovação e 50% na entrega"), "Orçamento: validade e pagamento de Meus preços saem no PDF");
+    w.eval('PRECOS.validade=0;PRECOS.pagamento="";salvarPRECOS();');
     w.eval('ORC.margem=0;ORC.horas=0;PRECOS.horaValor=0;lsSet("orc_cliente","");');
     w.eval('S.orcItens=[];lsSet("orc_rascunho",[]);PRECOS.itens=[];S.orcAviso=null;'); }
   // Backup leva os projetos Hikvision
