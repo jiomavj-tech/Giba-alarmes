@@ -394,6 +394,8 @@ const digitar = (w, el, v) => { el.value = v; el.dispatchEvent(new w.Event("inpu
     ok(w.__imprimiu === 1 && pf.includes("Relatório de entrega") && pf.includes("Sistema instalado") && pf.includes("Gravador DS-7608NXI-K2/8P") && pf.includes("Testes e conferências na entrega")
       && pf.includes("Foto 1 · Gravador") && pf.includes("Termo de entrega") && d.querySelectorAll("#lig-print .rg-s h2").length >= 4, "Relatório: PDF no modelo Relatório 01 com material, testes, fotos e termo");
     w.eval('RFOTOS=[];');
+  { const falta = w.eval('FAMILIAS.flatMap(f=>COMPONENTES.map(c=>f.id+"__"+c.id)).filter(k=>!INTEG[k]||!VIAB[INTEG[k].v])');
+    ok(falta.length === 0 && w.eval('FAMILIAS.some(f=>f.id==="amt8000")'), "Projeto: toda central tem ficha para todo periférico (faltam: " + falta.join(", ") + ")"); }
   { // Material do projeto de câmeras vai para o orçamento, com preço de Meus preços quando o nome bate.
     w.eval('S.orcItens=[];lsSet("orc_rascunho",[]);PRECOS.itens=[{nome:"câmera ip",preco:350},{nome:"Conector RJ-45",preco:2.5}];');
     w.eval('S.cip=cipNovo();S.cip.nvr="k1_4p";S.cip.hd=1;S.cip.hdTb="2";S.cip.cams=[{nome:"Frente",m:"40"},{nome:"Fundos",m:"60"}];');
